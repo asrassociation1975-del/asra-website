@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /forum/
+
+Sitemap: https://www.asrassociation.org/sitemap.xml
