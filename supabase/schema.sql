@@ -1,25 +1,54 @@
--- ASRA Member Forum tables for Supabase. Run once in the Supabase SQL editor.
-create table if not exists public.forum_posts (
+-- ASRA Member Forum, social style feed with collapsible reply chains. Run once in the Supabase SQL editor.
+create table if not exists public.forum_messages (
   id uuid primary key default gen_random_uuid(),
-  title text not null,
+  parent_id uuid references public.forum_messages(id) on delete cascade,
   body text not null,
-  author_id uuid not null references auth.users(id) on delete cascade,
+  author_id uuid references auth.users(id) on delete set null,
   author_name text not null,
   created_at timestamptz not null default now()
 );
-create table if not exists public.forum_replies (
-  id uuid primary key default gen_random_uuid(),
-  post_id uuid not null references public.forum_posts(id) on delete cascade,
-  body text not null,
-  author_id uuid not null references auth.users(id) on delete cascade,
-  author_name text not null,
-  created_at timestamptz not null default now()
+create index if not exists forum_messages_parent on public.forum_messages(parent_id);
+create table if not exists public.forum_likes (
+  message_id uuid not null references public.forum_messages(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (message_id, user_id)
 );
-alter table public.forum_posts enable row level security;
-alter table public.forum_replies enable row level security;
-create policy "anyone can read posts" on public.forum_posts for select using (true);
-create policy "members can post" on public.forum_posts for insert to authenticated with check (author_id = auth.uid());
-create policy "authors can delete own posts" on public.forum_posts for delete to authenticated using (author_id = auth.uid());
-create policy "anyone can read replies" on public.forum_replies for select using (true);
-create policy "members can reply" on public.forum_replies for insert to authenticated with check (author_id = auth.uid());
-create policy "authors can delete own replies" on public.forum_replies for delete to authenticated using (author_id = auth.uid());
+alter table public.forum_messages enable row level security;
+alter table public.forum_likes enable row level security;
+create policy "anyone can read messages" on public.forum_messages for select using (true);
+create policy "members can post" on public.forum_messages for insert to authenticated with check (author_id = auth.uid());
+create policy "authors can delete own messages" on public.forum_messages for delete to authenticated using (author_id = auth.uid());
+create policy "anyone can read likes" on public.forum_likes for select using (true);
+create policy "members can like" on public.forum_likes for insert to authenticated with check (user_id = auth.uid());
+create policy "members can unlike" on public.forum_likes for delete to authenticated using (user_id = auth.uid());
+
+-- Photos shared in posts
+insert into storage.buckets (id, name, public) values ('forum-images', 'forum-images', true) on conflict (id) do nothing;
+create policy "anyone can view forum photos" on storage.objects for select using (bucket_id = 'forum-images');
+create policy "members can upload forum photos" on storage.objects for insert to authenticated
+  with check (bucket_id = 'forum-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- The original welcome thread
+insert into public.forum_messages (id, parent_id, body, author_name, created_at) values
+ ('00000000-0000-4000-8000-000000000001', null, '<p><strong>Hello fellow ASRA Members!</strong></p><p>Introducing our Member Forum – a dedicated space for industry professionals to connect, share insights, and collaborate. Engage in discussions, ask questions, and exchange ideas with fellow members to stay informed and strengthen your network. Join the conversation today!</p>', 'asrassociation@outlook.com', now() - interval '380 days'),
+ ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001', '<p>Great feature Jamie! A wonderful way to share ideas, job openings, etc.</p>', 'Kathleen Russo', now() - interval '379 days'),
+ ('00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000001', '<p>Thanks Kathleen. It’s great to have a place where ASRA members can come and collaborate!</p>', 'asrassociation@outlook.com', now() - interval '379 days' + interval '1 hour')
+on conflict (id) do nothing;
+
+-- Member link click tracking (outbound clicks from line pages, glossary and directory)
+create table if not exists public.link_clicks (
+  id bigint generated always as identity primary key,
+  clicked_at timestamptz not null default now(),
+  member text not null,
+  line text,
+  page text,
+  url text
+);
+alter table public.link_clicks enable row level security;
+drop policy if exists "anyone can record a click" on public.link_clicks;
+create policy "anyone can record a click" on public.link_clicks for insert to anon with check (true);
+-- Monthly summary: run in the SQL editor. Reads need the service role, so visitors cannot see it.
+create or replace view public.monthly_clicks as
+  select date_trunc('month', clicked_at) as month, member, line, page, count(*) as clicks
+  from public.link_clicks group by 1,2,3,4 order by 1 desc, 5 desc;

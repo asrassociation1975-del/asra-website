@@ -160,7 +160,7 @@ window.ASRA_FORM_ENDPOINT='';
   function authView(){
     var box=el('div',{class:'box'});
     var tabs=el('div',{class:'tabs',role:'tablist'});
-    [['signin','Sign in'],['register','Register']].forEach(function(t){
+    [['signin','Member sign in'],['register','Register']].forEach(function(t){
       tabs.appendChild(el('button',{type:'button',role:'tab','aria-selected':ui.auth===t[0]?'true':'false',text:t[1],onclick:function(){ui.auth=t[0];ui.msg='';ui.err='';render()}}));
     });
     box.appendChild(tabs);
@@ -170,7 +170,7 @@ window.ASRA_FORM_ENDPOINT='';
       var f=el('form',{class:'f',novalidate:'novalidate',style:'border:0;padding:0'});
       f.appendChild(field('fi_email','Email','email',{autocomplete:'email'}));
       f.appendChild(field('fi_pw','Password','password',{autocomplete:'current-password'}));
-      f.appendChild(el('button',{class:'btn',type:'submit',text:'Sign in'}));
+      f.appendChild(el('button',{class:'btn',type:'submit',text:'Member sign in'}));
       f.appendChild(el('button',{class:'small',type:'button',text:'Forgot password?',onclick:function(){ui.msg='In the live site, a reset link is emailed to the address on the account.';ui.err='';render()}}));
       f.addEventListener('submit',function(ev){
         ev.preventDefault();
@@ -513,4 +513,40 @@ window.ASRA_FORM_ENDPOINT='';
     }).join('')||'<div class="empty"><h3>No jobs match</h3><p style="margin-inline:auto">Try a different search.</p></div>';
   }
   q.addEventListener('input',draw);c.addEventListener('change',draw);draw();
+})();
+/* Left side page list: filter, hide and show, phone drawer */
+(function(){
+  var nav=document.getElementById('sideNav');if(!nav)return;
+  var fab=document.getElementById('sideFab'),cls=document.getElementById('sideClose'),find=document.getElementById('sideFind'),none=document.getElementById('sideNone');
+  var root=document.documentElement,phone=window.matchMedia('(max-width:900px)');
+  function store(v){try{localStorage.setItem('asraSide',v)}catch(e){}}
+  function read(){try{return localStorage.getItem('asraSide')}catch(e){return null}}
+  if(read()==='hidden'&&!phone.matches)root.classList.add('side-collapsed');
+  function hh(){var h=document.querySelector('header.top');if(h)root.style.setProperty('--hh',h.offsetHeight+'px')}
+  hh();window.addEventListener('resize',hh);window.addEventListener('load',hh);
+  function openDrawer(o){nav.classList.toggle('open',o);fab.setAttribute('aria-expanded',o?'true':'false')}
+  fab.addEventListener('click',function(){
+    if(phone.matches){openDrawer(!nav.classList.contains('open'))}
+    else{root.classList.remove('side-collapsed');store('shown')}
+  });
+  cls.addEventListener('click',function(){
+    if(phone.matches){openDrawer(false)}
+    else{root.classList.add('side-collapsed');store('hidden')}
+  });
+  nav.addEventListener('click',function(e){if(phone.matches&&e.target.closest('a'))openDrawer(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('open'))openDrawer(false)});
+  find.addEventListener('input',function(){
+    var q=find.value.toLowerCase().trim(),any=false;
+    [].forEach.call(nav.querySelectorAll('.sidegrp'),function(g){
+      var shown=0;
+      [].forEach.call(g.querySelectorAll('a'),function(a){var m=!q||a.textContent.toLowerCase().indexOf(q)>-1;a.style.display=m?'':'none';if(m)shown++});
+      g.style.display=shown?'':'none';if(shown)any=true;
+    });
+    var hmatch=false;[].forEach.call(nav.querySelectorAll('.sidehome'),function(h){var m=!q||h.textContent.toLowerCase().indexOf(q)>-1;h.style.display=m?'':'none';if(m)hmatch=true});
+    none.hidden=any||hmatch;
+  });
+  if(!window.ASRA_PREVIEW){
+    var cur=nav.querySelector('a[href="'+location.pathname+'"]');
+    if(cur){[].forEach.call(nav.querySelectorAll('[aria-current]'),function(a){a.removeAttribute('aria-current')});cur.setAttribute('aria-current','page')}
+  }
 })();

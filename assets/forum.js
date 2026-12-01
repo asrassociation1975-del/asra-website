@@ -1,40 +1,222 @@
+/* ASRA Member Forum: a social style feed with rich posts, photos, links, likes and collapsible reply chains.
+   Works with Supabase (see supabase/schema.sql). Without it the feed is read only. */
 (function(){
   var A=window.ASRAAuth,$=function(i){return document.getElementById(i)};
-  function name(u){return (u.user_metadata&&u.user_metadata.full_name)||u.email}
-  function fmt(d){return new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}
+  var feed=$('feed');if(!feed)return;
+  var DEMO=!!window.ASRA_FORUM_DEMO;
+  var DAY=86400000;
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-  function load(){
-    if(!A.client)return;
-    A.client.from('forum_posts').select('*').order('created_at',{ascending:false}).then(function(r){
-      var box=$('newposts');box.innerHTML='';
-      (r.data||[]).forEach(function(p){
-        var s=el('section','thread');s.appendChild(el('h2','',p.title));
-        s.appendChild(el('p','meta',p.author_name+' · '+fmt(p.created_at)));s.appendChild(el('p','',p.body));
-        var rb=el('div','');s.appendChild(rb);box.appendChild(s);
-        A.client.from('forum_replies').select('*').eq('post_id',p.id).order('created_at').then(function(q){
-          (q.data||[]).forEach(function(x){var d=el('div','reply');d.appendChild(el('p','meta',x.author_name+' · '+fmt(x.created_at)));d.appendChild(el('p','',x.body));rb.appendChild(d)});
-          if(A.user){
-            var f=el('form','f');var ta=el('textarea');ta.placeholder='Write a reply';ta.required=true;var b=el('button','btn','Reply');b.type='submit';
-            f.appendChild(ta);f.appendChild(b);
-            f.addEventListener('submit',function(e){e.preventDefault();if(!ta.value.trim())return;
-              A.client.from('forum_replies').insert({post_id:p.id,body:ta.value.trim(),author_id:A.user.id,author_name:name(A.user)}).then(load)});
-            rb.appendChild(f);
-          }
-        });
-      });
-    });
+  function nameOf(u){return (u.user_metadata&&u.user_metadata.full_name)||u.email||'Member'}
+  function initials(n){var p=String(n).replace(/@.*/,'').split(/[\s._]+/).filter(Boolean);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
+  function hue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return h}
+  function ago(d){var s=(Date.now()-new Date(d).getTime())/1000;
+    if(s<60)return 'Just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' hr ago';
+    if(s<86400*30)return Math.floor(s/86400)+' d ago';if(s<86400*365)return Math.floor(s/86400/30)+' mo ago';
+    var y=Math.floor(s/86400/365);return y+(y===1?' year ago':' years ago')}
+
+  /* ---------- safe HTML ---------- */
+  var OK={B:1,STRONG:1,I:1,EM:1,U:1,UL:1,OL:1,LI:1,BR:1,P:1,DIV:1,A:1,IMG:1};
+  function clean(node,out){
+    Array.prototype.forEach.call(node.childNodes,function(n){
+      if(n.nodeType===3){out.appendChild(document.createTextNode(n.nodeValue));return}
+      if(n.nodeType!==1)return;
+      var t=n.tagName;
+      if(t==='SCRIPT'||t==='STYLE'||t==='IFRAME'||t==='OBJECT')return;
+      if(!OK[t]){clean(n,out);return}
+      var c=document.createElement(t.toLowerCase());
+      if(t==='A'){var h=n.getAttribute('href')||'';if(!/^(https?:\/\/|mailto:)/i.test(h)){clean(n,out);return}
+        c.setAttribute('href',h);c.setAttribute('target','_blank');c.setAttribute('rel','noopener noreferrer nofollow')}
+      if(t==='IMG'){var s=n.getAttribute('src')||'';if(!/^(https:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(s))return;
+        c.setAttribute('src',s);c.setAttribute('alt',n.getAttribute('alt')||'Photo shared in the forum');c.setAttribute('loading','lazy')}
+      clean(n,c);out.appendChild(c)});
+    return out}
+  function sanitize(html){var d=new DOMParser().parseFromString('<body>'+html+'</body>','text/html');return clean(d.body,document.createElement('div')).innerHTML}
+  var URLRE=/\b((?:https?:\/\/|www\.)[^\s<]+[^\s<.,;:!?)\]'"])/gi;
+  function linkify(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),list=[],n;
+    while((n=w.nextNode())){if(!n.parentNode.closest('a')&&URLRE.test(n.nodeValue))list.push(n);URLRE.lastIndex=0}
+    list.forEach(function(t){
+      var f=document.createDocumentFragment(),s=t.nodeValue,last=0,m;URLRE.lastIndex=0;
+      while((m=URLRE.exec(s))){f.appendChild(document.createTextNode(s.slice(last,m.index)));
+        var a=el('a','',m[1]);a.href=/^www\./i.test(m[1])?'https://'+m[1]:m[1];a.target='_blank';a.rel='noopener noreferrer nofollow';f.appendChild(a);last=m.index+m[0].length}
+      f.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(f,t)});
+    return root}
+  function show(html){var d=el('div','fbody');d.innerHTML=sanitize(html);return linkify(d)}
+  function textOf(html){var d=document.createElement('div');d.innerHTML=sanitize(html);return d.textContent.trim()}
+
+  /* ---------- seed (the original welcome thread) ---------- */
+  var SEED=[
+    {id:'seed1',parent_id:null,author_id:null,author_name:'asrassociation@outlook.com',created_at:new Date(Date.now()-380*DAY).toISOString(),
+     body:'<p><strong>Hello fellow ASRA Members!</strong></p><p>Introducing our Member Forum – a dedicated space for industry professionals to connect, share insights, and collaborate. Engage in discussions, ask questions, and exchange ideas with fellow members to stay informed and strengthen your network. Join the conversation today!</p>'},
+    {id:'seed2',parent_id:'seed1',author_id:null,author_name:'Kathleen Russo',created_at:new Date(Date.now()-379*DAY).toISOString(),
+     body:'<p>Great feature Jamie! A wonderful way to share ideas, job openings, etc.</p>'},
+    {id:'seed3',parent_id:'seed1',author_id:null,author_name:'asrassociation@outlook.com',created_at:new Date(Date.now()-379*DAY+3600000).toISOString(),
+     body:'<p>Thanks Kathleen. It’s great to have a place where ASRA members can come and collaborate!</p>'}
+  ];
+
+  /* ---------- data layer ---------- */
+  var me=null,msgs=[],likes={},store;
+  var DEMOUSER={id:'demo-user',email:'member@example.com',user_metadata:{full_name:'You (preview)'}};
+  if(DEMO){
+    var mem={msgs:SEED.slice(),likes:{}};
+    store={
+      load:function(){return Promise.resolve({msgs:mem.msgs.slice(),likes:JSON.parse(JSON.stringify(mem.likes))})},
+      add:function(m){m.id='m'+Date.now()+Math.floor(Math.random()*1000);m.created_at=new Date().toISOString();mem.msgs.push(m);return Promise.resolve()},
+      del:function(id){var kill={};kill[id]=1;var ch=true;while(ch){ch=false;mem.msgs.forEach(function(m){if(!kill[m.id]&&kill[m.parent_id]){kill[m.id]=1;ch=true}})}
+        mem.msgs=mem.msgs.filter(function(m){return !kill[m.id]});return Promise.resolve()},
+      like:function(id,uid){var a=mem.likes[id]||(mem.likes[id]=[]);var i=a.indexOf(uid);if(i<0)a.push(uid);else a.splice(i,1);return Promise.resolve()},
+      upload:function(blob){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.readAsDataURL(blob)})}
+    };
+  }else if(A&&A.configured){
+    store={
+      load:function(){return Promise.all([
+        A.client.from('forum_messages').select('*').order('created_at'),
+        A.client.from('forum_likes').select('*')]).then(function(r){
+          var lk={};(r[1].data||[]).forEach(function(x){(lk[x.message_id]||(lk[x.message_id]=[])).push(x.user_id)});
+          return {msgs:r[0].data||[],likes:lk}})},
+      add:function(m){return A.client.from('forum_messages').insert({parent_id:m.parent_id,body:m.body,author_id:me.id,author_name:m.author_name}).then(function(r){if(r.error)throw r.error})},
+      del:function(id){return A.client.from('forum_messages').delete().eq('id',id)},
+      like:function(id,uid){var q=A.client.from('forum_likes');
+        return q.select('message_id').eq('message_id',id).eq('user_id',uid).then(function(r){
+          return (r.data&&r.data.length)?A.client.from('forum_likes').delete().eq('message_id',id).eq('user_id',uid):A.client.from('forum_likes').insert({message_id:id,user_id:uid})})},
+      upload:function(blob){var path=me.id+'/'+Date.now()+'.jpg';
+        return A.client.storage.from('forum-images').upload(path,blob,{contentType:'image/jpeg'}).then(function(r){
+          if(r.error)throw r.error;return A.client.storage.from('forum-images').getPublicUrl(path).data.publicUrl})}
+    };
+  }else{
+    store={load:function(){return Promise.resolve({msgs:SEED.slice(),likes:{}})}};
   }
-  A.onChange(function(u){
-    $('gate').hidden=!!u;$('joinbox').hidden=!!u;$('postForm').hidden=!u;
-    var w=$('who');w.hidden=!u;if(u){w.textContent='Signed in as '+name(u)}
-    load();
-  });
-  $('postForm').addEventListener('submit',function(e){
-    e.preventDefault();var t=$('p_title').value.trim(),b=$('p_body').value.trim();
-    if(!t||!b||!A.user)return;
-    A.client.from('forum_posts').insert({title:t,body:b,author_id:A.user.id,author_name:name(A.user)}).then(function(r){
-      var o=$('postOut');o.className='out show';
-      if(r.error){o.textContent='Your post could not be saved: '+r.error.message}else{o.textContent='Posted.';$('p_title').value='';$('p_body').value='';load()}
-    });
-  });
+
+  /* ---------- rich editor ---------- */
+  var EMOJI=['😀','😊','🙂','😉','😍','😂','🤔','🙌','👏','👍','🙏','🎉','🔥','💡','✅','❤️','⭐','📅','📍','💼','✈️','🤝','💬','📈'];
+  function resize(file){return new Promise(function(res,rej){
+    var img=new Image(),u=URL.createObjectURL(file);
+    img.onload=function(){var m=1200,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
+      c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('Could not read that photo'))},'image/jpeg',.82)};
+    img.onerror=function(){rej(new Error('Could not read that photo'))};img.src=u})}
+
+  function editor(o){
+    var wrap=el('div','fed'+(o.compact?' compact':'')),area=el('div','fedit'),saved=null;
+    area.contentEditable='true';area.setAttribute('role','textbox');area.setAttribute('aria-multiline','true');
+    area.setAttribute('aria-label',o.placeholder||'Write here');area.setAttribute('data-ph',o.placeholder||'');
+    var tb=el('div','ftb'),note=el('div','fnote');note.setAttribute('role','status');
+    function keep(){var s=getSelection();if(s.rangeCount&&area.contains(s.anchorNode))saved=s.getRangeAt(0).cloneRange()}
+    function restore(){area.focus();if(saved){var s=getSelection();s.removeAllRanges();s.addRange(saved)}}
+    function btn(label,title,fn,cls){var b=el('button','ftool'+(cls?' '+cls:''),label);b.type='button';b.title=title;b.setAttribute('aria-label',title);
+      b.addEventListener('mousedown',function(e){e.preventDefault()});b.addEventListener('click',function(e){e.preventDefault();fn()});tb.appendChild(b);return b}
+    function cmd(c){return function(){restore();document.execCommand(c,false,null);upd()}}
+    btn('B','Bold',cmd('bold'),'b');btn('I','Italic',cmd('italic'),'i');btn('U','Underline',cmd('underline'),'u');
+    btn('• List','Bulleted list',cmd('insertUnorderedList'));btn('1. List','Numbered list',cmd('insertOrderedList'));
+    var lrow=el('div','flink');lrow.hidden=true;
+    var li=el('input');li.type='url';li.placeholder='Paste a link, for example https://www.example.com';li.setAttribute('aria-label','Link address');
+    var la=el('button','btn','Add link');la.type='button';var lc=el('button','btn line','Cancel');lc.type='button';
+    lrow.appendChild(li);lrow.appendChild(la);lrow.appendChild(lc);
+    btn('Link','Insert a link',function(){keep();lrow.hidden=false;li.value='';li.focus()});
+    la.addEventListener('click',function(){var v=li.value.trim();if(!v)return;if(!/^(https?:\/\/|mailto:)/i.test(v))v='https://'+v;
+      restore();var s=getSelection();
+      if(s.isCollapsed){document.execCommand('insertHTML',false,'<a href="'+v.replace(/"/g,'&quot;')+'">'+v.replace(/</g,'&lt;')+'</a>&nbsp;')}
+      else document.execCommand('createLink',false,v);
+      lrow.hidden=true;upd()});
+    lc.addEventListener('click',function(){lrow.hidden=true;restore()});
+    li.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();la.click()}if(e.key==='Escape')lc.click()});
+    var ep=el('div','femoji');ep.hidden=true;
+    EMOJI.forEach(function(e){var b=el('button','',e);b.type='button';b.setAttribute('aria-label','Insert '+e);
+      b.addEventListener('mousedown',function(ev){ev.preventDefault()});
+      b.addEventListener('click',function(){restore();document.execCommand('insertText',false,e);upd()});ep.appendChild(b)});
+    btn('😊','Add an emoji',function(){keep();ep.hidden=!ep.hidden});
+    var fi=el('input');fi.type='file';fi.accept='image/*';fi.hidden=true;
+    if(store&&store.upload)btn('Photo','Add a photo',function(){keep();fi.click()});
+    fi.addEventListener('change',function(){var f=fi.files[0];if(!f)return;note.textContent='Adding your photo…';
+      resize(f).then(function(b){return store.upload(b)}).then(function(url){restore();
+        document.execCommand('insertHTML',false,'<img src="'+url+'" alt="Photo shared in the forum"><br>');note.textContent='';upd()})
+        .catch(function(e){note.textContent=(e&&e.message)||'The photo could not be added.'});fi.value=''});
+    var foot=el('div','ffoot'),send=el('button','btn',o.submit||'Post');send.type='button';send.disabled=true;foot.appendChild(note);
+    if(o.cancel){var cb=el('button','btn line','Cancel');cb.type='button';cb.addEventListener('click',o.cancel);foot.appendChild(cb)}
+    foot.appendChild(send);
+    function empty(){return !textOf(area.innerHTML)&&!area.querySelector('img')}
+    function upd(){send.disabled=empty()}
+    area.addEventListener('input',upd);area.addEventListener('keyup',keep);area.addEventListener('mouseup',keep);area.addEventListener('blur',keep);
+    area.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData).getData('text/plain');e.preventDefault();document.execCommand('insertText',false,t)});
+    send.addEventListener('click',function(){if(empty())return;send.disabled=true;o.onSubmit(sanitize(area.innerHTML),function(ok){if(ok){area.innerHTML='';}upd()})});
+    wrap.appendChild(area);wrap.appendChild(tb);wrap.appendChild(lrow);wrap.appendChild(ep);wrap.appendChild(fi);wrap.appendChild(foot);
+    return {el:wrap,area:area,html:function(){return sanitize(area.innerHTML)},set:function(h){area.innerHTML=sanitize(h);upd()},focus:function(){area.focus()}}}
+
+  /* ---------- feed ---------- */
+  var open={},replying=null,drafts={},eds={};
+  function avatar(n,small){var a=el('span','fav'+(small?' sm':''),initials(n));a.style.background='hsl('+hue(n)+',45%,38%)';a.setAttribute('aria-hidden','true');return a}
+  function kids(id){return msgs.filter(function(m){return m.parent_id===id})}
+  function count(id){var n=0;kids(id).forEach(function(k){n+=1+count(k.id)});return n}
+  function gate(){var u=$('composer');u.scrollIntoView&&u.scrollIntoView({behavior:'smooth',block:'center'})}
+
+  function actions(m,depth){
+    var bar=el('div','facts'),L=likes[m.id]||[],liked=me&&L.indexOf(me.id)>-1;
+    var lb=el('button','fact'+(liked?' on':''),liked?'Liked':'Like');lb.type='button';lb.setAttribute('aria-pressed',liked?'true':'false');
+    lb.addEventListener('click',function(){if(!me||!store.like){gate();return}snap();store.like(m.id,me.id).then(refresh)});bar.appendChild(lb);
+    var rb=el('button','fact','Reply');rb.type='button';
+    rb.addEventListener('click',function(){if(!me||!store.add){gate();return}snap();replying=(replying===m.id)?null:m.id;open[m.id]=true;if(depth>=2)open[m.parent_id]=true;render()});bar.appendChild(rb);
+    if(L.length)bar.appendChild(el('span','fstat',L.length+(L.length===1?' like':' likes')));
+    bar.appendChild(el('span','fstat',ago(m.created_at)));
+    if(me&&m.author_id&&m.author_id===me.id&&store.del){var db=el('button','fact del','Delete');db.type='button';
+      db.addEventListener('click',function(){if(!db.dataset.sure){db.dataset.sure='1';db.textContent='Tap again to delete';setTimeout(function(){db.dataset.sure='';db.textContent='Delete'},3500);return}
+        store.del(m.id).then(refresh)});bar.appendChild(db)}
+    return bar}
+
+  function replyBox(m,depth){
+    var parent=depth>=2?m.parent_id:m.id;
+    var box=el('div','freplybox');box.appendChild(avatar(nameOf(me),true));
+    var ed=editor({compact:true,placeholder:'Write a reply…',submit:'Reply',cancel:function(){replying=null;delete drafts[m.id];render()},
+      onSubmit:function(html,done){store.add({parent_id:parent,body:html,author_name:nameOf(me)}).then(function(){replying=null;delete drafts[m.id];open[parent]=true;refresh()}).catch(function(){done(false)})}});
+    if(drafts[m.id])ed.set(drafts[m.id]);eds[m.id]=ed;box.appendChild(ed.el);setTimeout(function(){if(replying===m.id)ed.focus()},0);return box}
+
+  function node(m,depth){
+    var li=el('div',depth?'freply':'fpost');
+    if(depth){li.appendChild(avatar(m.author_name,true))}
+    var main=el('div',depth?'fmain':'');
+    var head=el('div','fhead');if(!depth)head.appendChild(avatar(m.author_name));
+    var who=el('div','fwho');who.appendChild(el('strong','',m.author_name));if(!depth)who.appendChild(el('span','ftime',ago(m.created_at)));head.appendChild(who);
+    var bubble=el('div',depth?'fbubble':'fcard');
+    if(depth){bubble.appendChild(el('strong','',m.author_name));bubble.appendChild(show(m.body))}
+    else{main.appendChild(head);main.appendChild(show(m.body))}
+    if(depth)main.appendChild(bubble);
+    main.appendChild(actions(m,depth));
+    var ch=kids(m.id),n=count(m.id);
+    if(ch.length){
+      var t=el('button','ftoggle',open[m.id]?'Hide replies':(n===1?'View 1 reply':'View all '+n+' replies'));t.type='button';t.setAttribute('aria-expanded',open[m.id]?'true':'false');
+      t.addEventListener('click',function(){snap();open[m.id]=!open[m.id];render()});main.appendChild(t);
+      if(open[m.id]){var chain=el('div','fchain');ch.forEach(function(k){chain.appendChild(node(k,Math.min(depth+1,2)))});main.appendChild(chain)}}
+    if(replying===m.id&&me)main.appendChild(replyBox(m,depth));
+    li.appendChild(main);return li}
+
+  function snap(){Object.keys(eds).forEach(function(k){if(eds[k]&&eds[k].area.isConnected)drafts[k]=eds[k].html()});eds={}}
+  function render(){
+    feed.innerHTML='';
+    var tops=msgs.filter(function(m){return !m.parent_id}).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
+    if(!tops.length)feed.appendChild(el('p','fempty','No posts yet. Be the first to start a conversation.'));
+    tops.forEach(function(m){feed.appendChild(node(m,0))});
+    var seedOnly=!(store.add);
+    if(seedOnly)feed.appendChild(el('p','fnote2','Sign in to like and reply once the member forum is open.'));
+  }
+  function refresh(){snap();store.load().then(function(r){msgs=r.msgs;likes=r.likes;render()})}
+
+  /* ---------- composer ---------- */
+  var comp=$('composer'),mainEd=null;
+  function paintComposer(){
+    comp.innerHTML='';
+    if(!me||!store.add){var g=el('div','fgate');
+      g.appendChild(el('p','','You need to be registered to interact with the community.'));
+      var a1=el('a','btn','Sign up');a1.href='/signin/?mode=signup';var a2=el('a','btn line','Member sign in');a2.href='/signin/';
+      g.appendChild(a1);g.appendChild(document.createTextNode(' '));g.appendChild(a2);comp.appendChild(g);return}
+    var row=el('div','fcomp');row.appendChild(avatar(nameOf(me)));
+    mainEd=editor({placeholder:'Share something with ASRA members. Ask a question, post a link or add a photo.',submit:'Post',
+      onSubmit:function(html,done){store.add({parent_id:null,body:html,author_name:nameOf(me)}).then(function(){mainEd.set('');refresh();done(true)}).catch(function(e){done(false);alert&&0})}});
+    row.appendChild(mainEd.el);comp.appendChild(row)}
+
+  function start(u){me=u;var w=$('who');
+    if(w){w.hidden=!u;if(u)w.textContent=(DEMO?'Preview mode, posts stay in this browser only. Signed in as ':'Signed in as ')+nameOf(u)}
+    paintComposer();store.load().then(function(r){msgs=r.msgs;likes=r.likes;render()})}
+
+  if(DEMO){start(DEMOUSER)}
+  else if(A){A.onChange(function(u){start(u)});if(!A.configured)start(null)}
+  else start(null);
 })();
