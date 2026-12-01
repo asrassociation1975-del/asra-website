@@ -1,0 +1,31 @@
+(function(){
+  var A=window.ASRAAuth,$=function(i){return document.getElementById(i)};
+  var tabs={in:['tab-in','pane-in'],up:['tab-up','pane-up'],rs:['tab-rs','pane-rs']};
+  function show(k){Object.keys(tabs).forEach(function(x){var on=x===k;$(tabs[x][0]).setAttribute('aria-selected',on);$(tabs[x][1]).hidden=!on})}
+  Object.keys(tabs).forEach(function(k){$(tabs[k][0]).addEventListener('click',function(){show(k)})});
+  if(/mode=signup/.test(location.search))show('up');
+  var note=$('authNotice');
+  if(!A.configured){note.hidden=false;note.textContent='Member sign in is not turned on yet. It will be switched on when the site launches. Nothing you type here is sent anywhere.'}
+  function out(id,msg,bad){var o=$(id);o.className='out show';o.textContent=msg;o.style.borderColor=bad?'#9b2c2c':''}
+  function guard(e,id){e.preventDefault();if(!A.configured){out(id,'Member sign in is not turned on yet.',true);return false}return true}
+  $('pane-in').addEventListener('submit',function(e){
+    if(!guard(e,'out-in'))return;
+    A.client.auth.signInWithPassword({email:$('in_email').value.trim(),password:$('in_pw').value}).then(function(r){
+      if(r.error)out('out-in','That email and password do not match. Check them and try again.',true);else location.href='/forum/';
+    });
+  });
+  $('pane-up').addEventListener('submit',function(e){
+    if(!guard(e,'out-up'))return;
+    var n=$('up_name').value.trim(),em=$('up_email').value.trim(),pw=$('up_pw').value;
+    if(!n||!em||pw.length<8){out('out-up','Please enter your name, your email and a password of at least 8 characters.',true);return}
+    A.client.auth.signUp({email:em,password:pw,options:{data:{full_name:n,company:$('up_company').value.trim()},emailRedirectTo:location.origin+'/forum/'}}).then(function(r){
+      if(r.error)out('out-up',r.error.message,true);else out('out-up','Check your email to confirm your account, then sign in.');
+    });
+  });
+  $('pane-rs').addEventListener('submit',function(e){
+    if(!guard(e,'out-rs'))return;
+    A.client.auth.resetPasswordForEmail($('rs_email').value.trim(),{redirectTo:location.origin+'/signin/'}).then(function(r){
+      if(r.error)out('out-rs',r.error.message,true);else out('out-rs','If that email has an account, a reset link is on its way.');
+    });
+  });
+})();
