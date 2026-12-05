@@ -429,3 +429,10 @@ h3.fam{margin:22px 0 6px;font-size:1.05rem;color:var(--navy)}
 @media print{.law .bj,.law .fnotice{display:none}}
 @media(max-width:600px){.law p.sub{padding-left:10px}.law .art h2 .at{font-size:1.2rem}}
 .preso .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+
+.sidegrp h2.sidetog{cursor:pointer;position:relative;padding-right:30px;user-select:none}
+.sidegrp h2.sidetog:hover{background:var(--navy2)}
+.sidegrp h2.sidetog:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sidegrp h2.sidetog::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.sidegrp.shut h2.sidetog::after{transform:translateY(-50%) rotate(-45deg)}
+.sidenav:not(.filtering) .sidegrp.shut > :not(h2){display:none !important}
