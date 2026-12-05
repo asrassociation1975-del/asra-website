@@ -479,3 +479,24 @@ body:has(.sidenav) .browse-btn{background:#0878b8}
 
 /* Header logo matches the home page logo: same artwork with a white ring */
 header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3px 2px}
+
+/* footer contact button, terms of use page */
+.help{padding:14px 0 8px}
+.help small{display:block;font-size:1rem;margin-bottom:10px;color:#333}
+.help a.helpbtn{display:inline-flex;align-items:center;gap:12px;background:#0b2f57;color:#fff;font-family:var(--display);font-size:1.1rem;font-weight:600;letter-spacing:.2px;text-decoration:none;padding:14px 28px;border-radius:999px;border:2px solid #0b2f57;box-shadow:0 3px 10px rgba(11,47,87,.25);transition:background .15s,box-shadow .15s,transform .15s}
+.help a.helpbtn svg{flex:none;display:block}
+.help a.helpbtn:hover,.help a.helpbtn:focus-visible{background:#0878b8;border-color:#0878b8;text-decoration:none;box-shadow:0 5px 14px rgba(8,120,184,.35);transform:translateY(-1px)}
+.help a.helpbtn:focus-visible{outline:3px solid #0b2f57;outline-offset:3px}
+.tou{max-width:900px}
+.tou .jump{display:flex;flex-wrap:wrap;gap:6px 10px;margin:0 0 22px;font-size:.95rem}
+.tou .jump a{padding:4px 10px;border:1px solid #cfdceb;border-radius:999px;text-decoration:none;background:#f4f8fc}
+.tou .jump a:hover{background:#e4eef8}
+.tou details.tsec{border:1px solid #cfdceb;border-radius:8px;margin:10px 0;background:#fff;scroll-margin-top:90px}
+.tou details.tsec>summary{cursor:pointer;padding:13px 18px;font-family:var(--display);font-weight:600;font-size:1.15rem;color:#0b2f57;list-style:none}
+.tou details.tsec>summary::-webkit-details-marker{display:none}
+.tou details.tsec>summary::after{content:"+";float:right;font-weight:400;font-size:1.4rem;line-height:1}
+.tou details.tsec[open]>summary::after{content:"\2212"}
+.tou .tn{display:inline-block;min-width:2ch}
+.tou .tb{padding:0 18px 12px}
+.tou .tb p,.tou .tb li{max-width:none;line-height:1.6}
+@media print{.tou details.tsec>.tb{display:block}}
