@@ -501,3 +501,30 @@ header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3p
 .tou .tb p,.tou .tb li{max-width:none;line-height:1.6}
 @media print{.tou details.tsec>.tb{display:block}}
 .f p.consent{font-size:.9rem;color:#444;margin:12px 0 14px;max-width:none;line-height:1.5}
+
+/* associations directory, purpose anchor */
+.intro{scroll-margin-top:calc(var(--hh,64px) + 16px)}
+.assoc{max-width:1000px}
+.assoc .atools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.assoc .atools input{flex:1 1 280px;min-width:0;padding:10px 12px;border:1px solid #9db3c9;border-radius:6px;font:inherit}
+.assoc .atools p{flex-basis:100%;margin:0;font-size:.92rem;color:#444}
+.assoc .sr{position:absolute;left:-9999px}
+.assoc .jump{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 20px;font-size:.92rem}
+.assoc .jump a{padding:4px 10px;border:1px solid #cfdceb;border-radius:999px;text-decoration:none;background:#f4f8fc}
+.assoc .jump a:hover{background:#e4eef8}
+.assoc details.asec{border:1px solid #cfdceb;border-radius:8px;margin:10px 0;background:#fff;scroll-margin-top:calc(var(--hh,64px) + 16px)}
+.assoc details.asec>summary{cursor:pointer;padding:14px 18px;list-style:none;display:flex;gap:12px;align-items:baseline;justify-content:space-between;font-family:var(--display);font-weight:600;font-size:1.15rem;color:#0b2f57}
+.assoc details.asec>summary::-webkit-details-marker{display:none}
+.assoc details.asec>summary small{margin-left:auto;font-family:inherit;font-weight:400;font-size:.85rem;color:#555}
+.assoc details.asec>summary::after{content:"+";font-weight:400;font-size:1.4rem;line-height:1}
+.assoc details.asec[open]>summary::after{content:"\2212"}
+.assoc details.feat{border-color:#0878b8;border-width:2px;background:#f4f9fd}
+.assoc .ab{padding:0 18px 14px}
+.assoc .ab>p{margin:0 0 10px;max-width:none}
+.assoc .alist{margin:0;padding:0;list-style:none}
+.assoc .alist li{padding:10px 0;border-top:1px solid #e1e9f1;line-height:1.5}
+.assoc .alist li:first-child{border-top:0}
+.assoc .alist li[hidden]{display:none}
+.assoc .best{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#0b2f57;color:#fff;font-size:.72rem;font-weight:600;vertical-align:middle}
+.assoc details[hidden]{display:none}
+@media print{.assoc .atools,.assoc .jump{display:none}}
