@@ -476,3 +476,6 @@ body:has(.sidenav) .browse-btn{background:#0878b8}
 .sidegrp h2.sidetog:hover{background:rgba(11,47,87,.06)}
 .sidegrp h2.sidetog::after{border-right-color:var(--navy);border-bottom-color:var(--navy)}
 .sidenav .sidegrp>a{padding-left:8px}
+
+/* Header logo matches the home page logo: same artwork with a white ring */
+header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3px 2px}
