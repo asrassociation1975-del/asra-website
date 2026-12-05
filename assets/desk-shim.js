@@ -167,9 +167,11 @@
     var bar = document.createElement("div"); bar.id = "deskBar";
     var html = "";
     if (role === "admin") html += '<button class="pri" type="button" id="dbAdmin">Board access</button>';
+    html += '<button type="button" id="dbPw">Change password</button>';
     html += '<button type="button" id="dbOut">Sign out</button>';
     bar.innerHTML = html; document.body.appendChild(bar);
     $("#dbOut").onclick = function(){ client.auth.signOut(); };
+    $("#dbPw").onclick = function(){ ov.hidden = false; showSetPassword(); };
     if (role === "admin") $("#dbAdmin").onclick = openAdmin;
   }
   function openAdmin(){
