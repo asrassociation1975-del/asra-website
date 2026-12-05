@@ -525,7 +525,7 @@ header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3p
 .assoc .alist li{padding:10px 0;border-top:1px solid #e1e9f1;line-height:1.5}
 .assoc .alist li:first-child{border-top:0}
 .assoc .alist li[hidden]{display:none}
-.assoc .best{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#0b2f57;color:#fff;font-size:.72rem;font-weight:600;vertical-align:middle}
+.assoc .best{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#15803d;color:#fff;font-size:.72rem;font-weight:700;vertical-align:middle}
 .assoc details[hidden]{display:none}
 @media print{.assoc .atools,.assoc .jump{display:none}}
 
