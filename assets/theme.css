@@ -10,7 +10,7 @@ h1,h2,h3{font-family:var(--display);color:#14171b;font-weight:700}
 .page-head p{color:#e3f1f9;max-width:70ch;margin-top:8px}
 .card{border-top:0;border:0}
 /* header */
-header.top{background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 var(--line)}
+header.top{background:#fff;position:sticky;top:0;z-index:20;border-bottom:3px solid var(--navy)}
 header.top .bar{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
 header.top .brand img{display:block;height:48px;width:48px;border-radius:50%}
 footer.bottom img[alt="ASRA logo"]{height:72px;width:72px;border-radius:50%}
@@ -187,7 +187,7 @@ body:has(.sidenav){display:grid;grid-template-columns:260px minmax(0,1fr)}
 body:has(.sidenav) > header.top,body:has(.sidenav) > footer{grid-column:1/-1}
 body:has(.sidenav) > main{grid-column:2;min-width:0}
 html.side-collapsed body:has(.sidenav){grid-template-columns:0 minmax(0,1fr)}
-.sidenav{grid-column:1;position:sticky;top:var(--hh,64px);align-self:start;max-height:calc(100vh - var(--hh,64px));overflow-y:auto;background:#fff;border-right:1px solid var(--line);padding:14px 12px 28px;font-size:.95rem;box-sizing:border-box;width:260px}
+.sidenav{grid-column:1;position:sticky;top:var(--hh,64px);align-self:start;max-height:calc(100vh - var(--hh,64px));overflow-y:auto;background:#fff;border-right:3px solid var(--navy);padding:14px 12px 28px;font-size:.95rem;box-sizing:border-box;width:260px}
 html.side-collapsed .sidenav{display:none}
 .sidehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--navy2)}
 .sideclose{background:none;border:1px solid var(--line);border-radius:4px;padding:3px 9px;font:inherit;font-size:.85rem;cursor:pointer;color:var(--navy)}
