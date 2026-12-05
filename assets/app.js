@@ -494,20 +494,31 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
   var list=document.getElementById('ij_list');if(!list)return;
   var q=document.getElementById('ij_q'),c=document.getElementById('ij_c'),cnt=document.getElementById('ij_count');
   function esc(s){return String(s).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+  var KIND='',KINDS=[['','View all jobs'],['Underwriting','View all underwriting jobs'],['Sales','View all sales jobs'],['Leadership','View all leadership positions'],['Customer service','View all customer service jobs'],['Claims','View all claims jobs'],['Other','View all other jobs']];
+  function kind(j){if(j.k)return j.k;var t=j.t.toLowerCase();
+    if(/\b(director|vice president|vp|svp|avp|head of|team lead|team leader|product leader)\b/.test(t))return 'Leadership';
+    if(/claim|adjuster|appeals/.test(t))return 'Claims';
+    if(/underwrit|actuar|pricing|rate development|product (wording|technician|&)/.test(t))return 'Underwriting';
+    if(/sales|business development|producer|account executive|distribution manager|territory/.test(t))return 'Sales';
+    if(/customer|service representative|assistance (coordinator|specialist|team)|account manager|benefit specialist|benefits specialist|retention|member services|concierge|coordinating nurse|medical assistance|medevac/.test(t))return 'Customer service';
+    return 'Other'}
+  var kb=document.getElementById('ij_kinds');
+  function drawKinds(){if(!kb)return;kb.innerHTML=KINDS.map(function(k){var n=J.filter(function(j){return !k[0]||kind(j)===k[0]}).length;if(k[0]&&!n)return '';return '<button type="button" class="ijk" data-k="'+esc(k[0])+'" aria-pressed="'+(KIND===k[0])+'">'+k[1]+' <span class="ijn">'+n+'</span></button>'}).join('')}
+  if(kb)kb.addEventListener('click',function(e){var b=e.target.closest('button[data-k]');if(!b)return;KIND=b.dataset.k;drawKinds();draw()});
   function draw(){
     var qq=q.value.toLowerCase().trim(),cc=c.value;
-    var rows=J.filter(function(j){return (!cc||j.c===cc)&&(!qq||(j.e+' '+j.t+' '+j.l).toLowerCase().indexOf(qq)>-1)});
+    var rows=J.filter(function(j){return (!KIND||kind(j)===KIND)&&(!cc||j.c===cc)&&(!qq||(j.e+' '+j.t+' '+j.l).toLowerCase().indexOf(qq)>-1)});
     var groups={};rows.forEach(function(j){(groups[j.e]=groups[j.e]||[]).push(j)});
     var names=Object.keys(groups).sort(function(a,b){return a.localeCompare(b)});
     cnt.textContent=rows.length+' of '+J.length+' jobs at '+names.length+(names.length===1?' employer':' employers');
     list.innerHTML=names.map(function(n){
       var items=groups[n].slice().sort(function(a,b){return a.t.localeCompare(b.t)||a.l.localeCompare(b.l)});
-      return '<details class="ijg" '+(qq||cc?'open':'')+'><summary><strong>'+esc(n)+'</strong> <span class="ijn">'+items.length+(items.length===1?' job':' jobs')+'</span></summary><ul>'+
+      return '<details class="ijg" '+(qq||cc||KIND?'open':'')+'><summary><strong>'+esc(n)+'</strong> <span class="ijn">'+items.length+(items.length===1?' job':' jobs')+'</span></summary><ul>'+
         items.map(function(j){return '<li><a href="'+esc(j.u)+'" target="_blank" rel="noopener">'+esc(j.t)+'</a><span class="ijm">'+esc(j.l)+' · '+esc(j.c)+'</span></li>'}).join('')+'</ul></details>';
     }).join('')||'<div class="empty"><h3>No jobs match</h3><p style="margin-inline:auto">Try a different search.</p></div>';
   }
-  q.addEventListener('input',draw);c.addEventListener('change',draw);draw();
-  fetch('/assets/jobs.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){J=d.jobs||[];draw();var ck=document.getElementById('ij_checked');if(ck&&d.checked){var t=new Date(d.checked+'T12:00:00');ck.textContent=t.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}}).catch(function(){cnt.textContent='The job list could not load. Please try again later.'});
+  q.addEventListener('input',draw);c.addEventListener('change',draw);drawKinds();draw();
+  fetch('/assets/jobs.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){J=d.jobs||[];drawKinds();draw();var ck=document.getElementById('ij_checked');if(ck&&d.checked){var t=new Date(d.checked+'T12:00:00');ck.textContent=t.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}}).catch(function(){cnt.textContent='The job list could not load. Please try again later.'});
 })();
 /* Left side page list: filter, hide and show, phone drawer */
 (function(){
