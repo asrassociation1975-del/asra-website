@@ -554,13 +554,21 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     none.hidden=any||hmatch;
   });
 
-  /* Collapsible page list groups: click a group heading to fold or unfold it */
+  /* Collapsible page list groups: click a group heading (or the arrow beside a linked heading) to fold or unfold it.
+     Only About ASRA, For Members and the group holding the current page start open. */
+  var OPEN={'about asra':1,'for members':1};
   [].forEach.call(nav.querySelectorAll('.sidegrp'),function(g){
-    var h=g.querySelector(':scope > h2');if(!h||h.classList.contains('sidelink'))return;
-    h.setAttribute('role','button');h.setAttribute('tabindex','0');h.setAttribute('aria-expanded','true');h.classList.add('sidetog');
-    function tog(){var shut=g.classList.toggle('shut');h.setAttribute('aria-expanded',shut?'false':'true')}
-    h.addEventListener('click',tog);
-    h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
+    var h=g.querySelector(':scope > h2');if(!h)return;
+    var linked=h.classList.contains('sidelink'),ctl=h;
+    if(linked){
+      ctl=document.createElement('button');ctl.type='button';ctl.className='sidecaret';
+      ctl.setAttribute('aria-label','Show or hide pages in '+h.textContent.replace(/\s+/g,' ').trim());h.appendChild(ctl);
+    }else{ctl.setAttribute('role','button');ctl.setAttribute('tabindex','0');ctl.classList.add('sidetog')}
+    function set(shut){g.classList.toggle('shut',shut);ctl.setAttribute('aria-expanded',shut?'false':'true')}
+    var name=h.textContent.replace(/\s+/g,' ').trim().toLowerCase();
+    set(!(OPEN[name]||g.querySelector('[aria-current="page"]')));
+    ctl.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();set(!g.classList.contains('shut'))});
+    if(!linked)ctl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!g.classList.contains('shut'))}});
   });
   find.addEventListener('input',function(){nav.classList.toggle('filtering',!!find.value.trim())});
   if(!window.ASRA_PREVIEW){

@@ -528,3 +528,12 @@ header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3p
 .assoc .best{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#0b2f57;color:#fff;font-size:.72rem;font-weight:600;vertical-align:middle}
 .assoc details[hidden]{display:none}
 @media print{.assoc .atools,.assoc .jump{display:none}}
+
+/* collapsible linked heading (ASRA Insights Blog) */
+.sidegrp h2.sidelink{position:relative}
+.sidenav .sidegrp h2.sidelink a{padding-right:34px}
+.sidegrp h2.sidelink .sidecaret{position:absolute;right:2px;top:0;bottom:0;width:32px;border:0;background:transparent;cursor:pointer;padding:0}
+.sidegrp h2.sidelink .sidecaret::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:translate(-50%,-70%) rotate(45deg);transition:transform .15s}
+.sidegrp.shut h2.sidelink .sidecaret::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.sidegrp h2.sidelink .sidecaret:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.sidegrp h2.sidetog::after{border-color:var(--navy)}
