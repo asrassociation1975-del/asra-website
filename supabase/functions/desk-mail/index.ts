@@ -1,0 +1,167 @@
+// ASRA Board Desk mail and access function.
+// Sends mail from the ASRA Gmail account and manages the board list.
+// Secrets needed: GMAIL_USER, GMAIL_APP_PASSWORD, SITE_URL (the website address, no slash at the end).
+// Deploy with: supabase functions deploy desk-mail --no-verify-jwt
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { encodeBase64 } from "https://deno.land/std@0.224.0/encoding/base64.ts";
+
+const SB_URL = Deno.env.get("SUPABASE_URL")!;
+const SB_SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const SB_ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
+const GMAIL_USER = Deno.env.get("GMAIL_USER")!;
+const GMAIL_PASS = (Deno.env.get("GMAIL_APP_PASSWORD") || "").replace(/\s+/g, "");
+const SITE = (Deno.env.get("SITE_URL") || "").replace(/\/$/, "");
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+const admin = createClient(SB_URL, SB_SERVICE, { auth: { persistSession: false } });
+
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+type Att = { filename: string; content: string; encoding: "base64" };
+async function sendMail(opts: { to: string[]; cc?: string[]; bcc?: string[]; subject: string; html: string; attachments?: Att[] }) {
+  const client = new SMTPClient({
+    connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: GMAIL_USER, password: GMAIL_PASS } },
+  });
+  try {
+    await client.send({
+      from: `American Special Risks Association <${GMAIL_USER}>`,
+      to: opts.to, cc: opts.cc?.length ? opts.cc : undefined, bcc: opts.bcc?.length ? opts.bcc : undefined,
+      subject: opts.subject, content: "Please view this message in an email program that shows HTML.", html: opts.html,
+      attachments: opts.attachments?.length ? opts.attachments : undefined,
+    });
+  } finally { await client.close(); }
+}
+
+async function caller(req: Request) {
+  const auth = req.headers.get("Authorization") || "";
+  if (!auth.startsWith("Bearer ")) return null;
+  const u = createClient(SB_URL, SB_ANON, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+  const { data } = await u.auth.getUser();
+  const email = data?.user?.email?.toLowerCase();
+  if (!email) return null;
+  const { data: m } = await admin.from("board_members").select("*").ilike("email", email).maybeSingle();
+  if (!m || m.status === "paused") return null;
+  return m as { email: string; role: string; status: string; can_email: boolean };
+}
+
+function inviteHtml(name: string, link: string, kind: "invite" | "reset") {
+  const hi = name ? `Hi ${name},` : "Hello,";
+  const body = kind === "invite"
+    ? "You have been invited to the American Special Risks Association board desk. Use the button below to choose your password. After that you can sign in any time at the board desk page."
+    : "Use the button below to choose a new password for the ASRA board desk.";
+  return `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#132639"><p>${hi}</p><p>${body}</p><p><a href="${link}" style="background:#0b78bd;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">Choose my password</a></p><p>If the button does not work, copy this address into your browser:<br>${link}</p><p>This link works once. If you did not expect this email, you can ignore it.</p><p>Jamie Landsman<br>Treasurer / ASRA<br>973-327-0212</p></div>`;
+}
+
+async function linkFor(email: string, prefer: "invite" | "recovery") {
+  const redirectTo = `${SITE}/board-desk/`;
+  let r = await admin.auth.admin.generateLink({ type: prefer, email, options: { redirectTo } } as any);
+  if (r.error && prefer === "invite") r = await admin.auth.admin.generateLink({ type: "recovery", email, options: { redirectTo } } as any);
+  if (r.error) throw new Error(r.error.message);
+  return (r.data as any).properties.action_link as string;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    const b = await req.json();
+    const action = String(b.action || "");
+
+    if (action === "reset") {
+      const email = String(b.email || "").trim().toLowerCase();
+      if (EMAIL_RE.test(email)) {
+        const { data: m } = await admin.from("board_members").select("*").ilike("email", email).maybeSingle();
+        if (m && m.status !== "paused") {
+          const link = await linkFor(email, "recovery");
+          await sendMail({ to: [email], subject: "ASRA board desk: choose a new password", html: inviteHtml(m.name || "", link, "reset") });
+        }
+      }
+      return json({ ok: true });
+    }
+
+    const me = await caller(req);
+    if (!me) return json({ error: "Please sign in again." }, 401);
+    if (action === "send" && me.role !== "admin" && !me.can_email) return json({ error: "You have not been given permission to send email from this account." }, 403);
+    if (action !== "send" && me.role !== "admin") return json({ error: "Only the Master Admin can do that." }, 403);
+
+    if (action === "send") {
+      const clean = (a: unknown) => (Array.isArray(a) ? a : []).map((x) => String(x).trim()).filter(Boolean);
+      const to = clean(b.to), cc = clean(b.cc), bcc = clean(b.bcc);
+      const bad = [...to, ...cc, ...bcc].find((x) => !EMAIL_RE.test(x));
+      if (bad) return json({ error: `That address looks wrong: ${bad}` }, 400);
+      if (!to.length && !bcc.length) return json({ error: "Add a recipient first." }, 400);
+      if (!b.subject || !b.html) return json({ error: "A subject and message are needed." }, 400);
+      // Attachments come from the private File Room bucket. The sender must be able to open the folder each file is in.
+      const atts: Att[] = [];
+      let total = 0;
+      for (const a of (Array.isArray(b.attachments) ? b.attachments : []).slice(0, 25)) {
+        const path = String(a?.path || "");
+        const { data: doc } = await admin.from("fr_docs").select("folder_id,file_name,file_size,storage_path").eq("storage_path", path).maybeSingle();
+        if (!doc) return json({ error: "One of the files could not be found." }, 404);
+        const { data: f } = await admin.from("fr_folders").select("restricted").eq("id", doc.folder_id).maybeSingle();
+        if (f?.restricted && me.role !== "admin") {
+          const { data: acc } = await admin.from("fr_folder_access").select("email").eq("folder_id", doc.folder_id).ilike("email", me.email).maybeSingle();
+          if (!acc) return json({ error: "You do not have access to one of those files." }, 403);
+        }
+        total += Number(doc.file_size || 0);
+        if (total > 18 * 1024 * 1024) return json({ error: "Those files add up to more than 18 MB, which Gmail may refuse. Send them as links instead." }, 400);
+        const dl = await admin.storage.from("fileroom").download(path);
+        if (dl.error || !dl.data) return json({ error: "A file could not be read from storage." }, 500);
+        atts.push({ filename: doc.file_name || "file", content: encodeBase64(new Uint8Array(await dl.data.arrayBuffer())), encoding: "base64" });
+      }
+      await sendMail({ to: to.length ? to : [GMAIL_USER], cc, bcc, subject: String(b.subject), html: String(b.html), attachments: atts });
+      return json({ ok: true });
+    }
+
+    if (action === "list") {
+      const { data, error } = await admin.from("board_members").select("email,role,name,status,invited_at,can_email");
+      if (error) throw new Error(error.message);
+      const users = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      const seen = new Set((users.data?.users || []).filter((u: any) => u.last_sign_in_at).map((u: any) => (u.email || "").toLowerCase()));
+      const members = (data || []).map((m: any) => (m.status === "invited" && seen.has(m.email.toLowerCase()) ? { ...m, status: "active" } : m));
+      for (const m of members) if (m.status === "active" && (data || []).find((d: any) => d.email === m.email)?.status === "invited") await admin.from("board_members").update({ status: "active" }).eq("email", m.email);
+      return json({ members });
+    }
+
+    const email = String(b.email || "").trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) return json({ error: "Type a valid email address." }, 400);
+
+    if (action === "invite" || action === "resend") {
+      if (action === "invite") {
+        const { error } = await admin.from("board_members").upsert(
+          { email, role: "viewer", name: String(b.name || "").trim() || null, status: "invited" },
+          { onConflict: "email", ignoreDuplicates: true });
+        if (error) throw new Error(error.message);
+      }
+      const { data: m } = await admin.from("board_members").select("*").ilike("email", email).maybeSingle();
+      if (!m) return json({ error: "That email is not on the list." }, 404);
+      const link = await linkFor(email, "invite");
+      await sendMail({ to: [email], subject: "You are invited to the ASRA board desk", html: inviteHtml(m.name || "", link, "invite") });
+      return json({ ok: true });
+    }
+    if (email === me.email.toLowerCase()) return json({ error: "You cannot change your own access." }, 400);
+    if (action === "pause" || action === "resume") {
+      const { error } = await admin.from("board_members").update({ status: action === "pause" ? "paused" : "active" }).ilike("email", email);
+      if (error) throw new Error(error.message);
+      return json({ ok: true });
+    }
+    if (action === "canemail" || action === "noemail") {
+      const { error } = await admin.from("board_members").update({ can_email: action === "canemail" }).ilike("email", email);
+      if (error) throw new Error(error.message);
+      return json({ ok: true });
+    }
+    if (action === "remove") {
+      const { error } = await admin.from("board_members").delete().ilike("email", email);
+      if (error) throw new Error(error.message);
+      return json({ ok: true });
+    }
+    return json({ error: "Unknown request." }, 400);
+  } catch (e) {
+    return json({ error: (e as Error).message || "Something went wrong." }, 500);
+  }
+});

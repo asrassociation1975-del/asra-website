@@ -6,6 +6,7 @@
   function emit(){A.listeners.forEach(function(f){try{f(A.user)}catch(e){}})}
   function paint(){
     var l=document.getElementById('signinLink');if(!l)return;
+    var s2=document.getElementById('sideSignin');if(s2&&A.user){s2.textContent='Sign out';s2.setAttribute('href','#');s2.onclick=function(e){e.preventDefault();A.client.auth.signOut().then(function(){location.href='/'})}}
     if(A.user){l.textContent='Sign out';l.setAttribute('href','#');l.onclick=function(e){e.preventDefault();A.client.auth.signOut().then(function(){location.href='/'})}}
   }
   if(!A.configured){A.ready=Promise.resolve();return}

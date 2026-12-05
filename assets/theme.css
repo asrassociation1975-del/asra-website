@@ -337,3 +337,95 @@ section.src[hidden]{display:none}
 .sidenav .sidesub>summary a.insl{font-weight:700}
 .co .cdesc{margin:6px 0 10px;color:#33414f;font-size:.95em;line-height:1.5}
 .profile .lead{max-width:70ch}
+#networking{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+#networking .pic{display:flex;align-items:flex-start;background:#fff}
+#networking .pic img{height:auto;min-height:0;object-fit:contain}
+@media(max-width:760px){#networking{grid-template-columns:1fr}}
+
+.fnotice{border:1px solid #c9a227;border-left:5px solid #c9a227;background:#fff8e1;color:#1b2a4a;padding:14px 18px;border-radius:6px;margin:0 0 20px;font-size:.95rem;line-height:1.5}
+.fnotice strong{display:block;margin-bottom:2px}
+/* mobile: keep content from showing under sticky headers */
+html{scroll-padding-top:calc(var(--hh,64px) + 12px)}
+.glossary .jump{box-shadow:0 6px 8px -6px rgba(0,0,0,.18);margin-left:-1px;margin-right:-1px}
+.glossary dt,.glossary h3,.glossary .term,.glossary [id]{scroll-margin-top:calc(var(--hh,64px) + 64px)}
+.glossary a,.glossary p{overflow-wrap:anywhere}
+@media(max-width:900px){
+  .glossary .jump{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:6px;padding:8px 10px;scrollbar-width:none}
+  .glossary .jump::-webkit-scrollbar{display:none}
+  .glossary .jump>*{flex:0 0 auto}
+  .glossary .jump a,.glossary .jump span{min-width:36px;text-align:center}
+}
+
+/* mobile: Browse pages sits where the Menu button was */
+.browse-btn,.sidenav .sidesignin{display:none}
+@media(max-width:900px){
+  body:has(.sidenav) .menu-btn{display:none}
+  body:has(.sidenav) .browse-btn{display:block;margin-left:auto;background:var(--navy);color:#fff;border:0;border-radius:4px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+  body:has(.sidenav) .side-fab{display:none}
+  body:has(.sidenav) header.top nav.main{display:none}
+  .sidenav .sidesignin{display:block;margin:0 0 10px;padding:9px 12px;border:1px solid var(--line);border-radius:4px;text-align:center;color:var(--navy);text-decoration:none;font-weight:600}
+}
+/* mobile drawer scrolls on its own and locks the page behind it */
+@media(max-width:900px){
+  .sidenav{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:90px}
+  html.drawer-open,html.drawer-open body{overflow:hidden}
+}
+h3.fam{margin:22px 0 6px;font-size:1.05rem;color:var(--navy)}
+.chips .more{background:none;border:0;color:var(--navy2,#46618a);font-style:italic}
+
+/* insurance regulators and SERFF map */
+.regs section{margin:0 0 34px}
+.mapwrap{max-width:980px;margin:18px auto}
+.usmap{width:100%;height:auto;display:block}
+.usmap .st{fill:#c9d6ea;stroke:#fff;stroke-width:1.2;cursor:pointer;transition:fill .15s}
+.usmap a:hover .st,.usmap a:focus .st{fill:#1b2a4a}
+.usmap a:focus{outline:none}
+.usmap a:focus .st{stroke:#c9a227;stroke-width:3}
+.usmap .st.fl{fill:#e6d9a8}
+.usmap a:hover .st.fl,.usmap a:focus .st.fl{fill:#1b2a4a}
+.usmap .st.dc{fill:#1b2a4a;stroke:#fff}
+.usmap .lb{font:600 13px 'Montserrat',sans-serif;fill:#1b2a4a;pointer-events:none}
+.usmap a:hover ~ .lb{fill:#1b2a4a}
+.statelist{list-style:none;padding:0;margin:8px 0 0;columns:3;column-gap:24px}
+.statelist li{break-inside:avoid;margin:0 0 6px}
+.statelist .cd{display:inline-block;min-width:28px;font-weight:700;color:var(--navy)}
+.reglist{padding-left:20px}
+.reglist li{margin:0 0 10px}
+@media(max-width:900px){.statelist{columns:2}}
+@media(max-width:520px){.statelist{columns:1}.usmap .lb{font-size:11px}}
+
+/* bylaws, typeset */
+.law{max-width:860px}
+.law .bj{margin:0 0 22px}
+.law .art{margin:0 0 34px;scroll-margin-top:calc(var(--hh,64px) + 70px)}
+.law .art h2{display:flex;flex-direction:column;gap:2px;border-bottom:2px solid var(--navy);padding-bottom:8px;margin:0 0 16px}
+.law .art h2 .an{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#6b7a90}
+.law .art h2 .at{font-size:1.4rem;color:var(--navy)}
+.law .art h2.big{border-bottom:0;text-align:center;padding-top:10px}
+.law .art h2.big .at{font-size:1.7rem;order:1;text-transform:uppercase;letter-spacing:.04em}
+.law .art h2.big .an{order:2}
+.law p,.law li,.law blockquote,.law address{font-family:Georgia,'Times New Roman',serif;font-size:1.04rem;line-height:1.75;color:#1b2230}
+.law p.sec,.law p.sub{margin:0 0 14px}
+.law p.sub{padding-left:22px}
+.law p.center{text-align:center}
+.law blockquote{margin:0 0 16px;padding:2px 0 2px 20px;border-left:3px solid #c9a227}
+.law .num{letter-spacing:.04em}
+.law .addrs{display:flex;flex-wrap:wrap;gap:12px 36px;margin:4px 0 16px 20px}
+.law address{font-style:normal;line-height:1.5}
+.law ol.eleventh{padding-left:26px}
+.law ol.eleventh li{margin:0 0 12px}
+.law del{text-decoration:line-through;color:#7a8394}
+.law .hand{font-family:'Homemade Apple','Brush Script MT',cursive;font-size:.95em;color:#243a66}
+.law .blank{display:inline-block;min-width:3.2em;border-bottom:1px solid #1b2230;vertical-align:baseline}
+.law .sigs{display:flex;flex-wrap:wrap;gap:26px 40px;margin:26px 0 0;align-items:flex-end}
+.law .sigs.one{align-items:center}
+.law .sigblock{flex:1 1 230px;max-width:300px}
+.law .sig{font-family:'Mrs Saint Delafield','Homemade Apple','Brush Script MT',cursive;font-size:2.4rem;line-height:1.1;color:#1d3566;min-height:2.6rem;transform:rotate(-2deg);transform-origin:left bottom}
+.law .sigline{border-top:1.5px solid #1b2230;margin-top:2px}
+.law .signame,.law .sigrole,.law .sigblock span{display:block;font-family:Georgia,serif;font-size:.95rem;line-height:1.4}
+.law .sigrole{font-style:italic;color:#4a5568}
+.law .seal{width:128px;height:128px;border-radius:50%;border:3px double #7a8394;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;color:#6b7a90;font-family:Georgia,serif;font-size:.62rem;line-height:1.25;text-transform:uppercase;letter-spacing:.06em;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 6px #b8c1d1}
+.law .seal b{margin-top:4px;font-size:.7rem;color:#1d3566}
+@media print{.law .bj,.law .fnotice{display:none}}
+@media(max-width:600px){.law p.sub{padding-left:10px}.law .art h2 .at{font-size:1.2rem}}
+.preso .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:0}
