@@ -161,17 +161,67 @@
     }
   };
 
+
+  /* ---------- one time import of the file saved from ASRA Command (Master Admin only) ---------- */
+  var IMPORT_COLS = ["contacts","contactTriage","emailSends","events","mergeLog","people","registrations","settings"];
+  function openImport(){
+    ov.hidden = false;
+    gate('<div><p>Choose the file you saved from ASRA Command with the Export for Board Desk button. It is named ASRA Board Desk Export.json.</p><input id="dgFile" type="file" accept=".json,application/json"><div class="dg-msg" id="dgMsg" hidden></div><div id="dgImpGo"></div><button class="dg-btn" id="dgImpX" type="button" style="margin-top:10px">Close</button></div>');
+    $("#dgImpX").onclick = function(){ ov.hidden = true; };
+    $("#dgFile").onchange = function(){
+      var f = this.files && this.files[0]; if (!f) return;
+      msg("Reading the file...");
+      var r = new FileReader();
+      r.onload = function(){
+        var data;
+        try { data = JSON.parse(r.result); } catch(e){ msg("That file could not be read. Use the file saved by the Export for Board Desk button.", true); return; }
+        if (!data || data.format !== "asra-command-export" || !data.collections){ msg("That is not an ASRA Command export file.", true); return; }
+        var rows = [], counts = [];
+        IMPORT_COLS.forEach(function(c){
+          var col = data.collections[c] || {}, ids = Object.keys(col);
+          counts.push(c + ": " + ids.length);
+          ids.forEach(function(id){ rows.push({ collection:c, id:id, data:col[id] || {} }); });
+        });
+        if (!rows.length){ msg("The file has no records.", true); return; }
+        msg("Found " + rows.length + " records (" + counts.join(", ") + "). Importing replaces any record with the same ID and leaves everything else alone.");
+        $("#dgImpGo").innerHTML = '<button class="dg-btn" id="dgImpRun" type="button" style="margin-top:10px">Import ' + rows.length + ' records</button>';
+        $("#dgImpRun").onclick = function(){
+          var btn = this; btn.disabled = true;
+          var done = 0, size = 200, now = new Date().toISOString();
+          function next(){
+            if (done >= rows.length){
+              msg("Done. " + done + " records saved. Reload the page to see them.", false);
+              $("#dgImpGo").innerHTML = '<button class="dg-btn" id="dgImpReload" type="button" style="margin-top:10px">Reload now</button>';
+              $("#dgImpReload").onclick = function(){ location.reload(); };
+              return;
+            }
+            var chunk = rows.slice(done, done + size).map(function(x){ return { collection:x.collection, id:x.id, data:x.data, updated_at:now }; });
+            client.from("desk_docs").upsert(chunk, { onConflict:"collection,id" }).then(function(res){
+              if (res.error){ msg("Stopped after " + done + " of " + rows.length + " records: " + res.error.message, true); btn.disabled = false; return; }
+              done += chunk.length; msg("Saved " + done + " of " + rows.length + "...");
+              next();
+            });
+          }
+          next();
+        };
+      };
+      r.readAsText(f);
+    };
+  }
+
   /* ---------- board bar and admin panel ---------- */
   function addBar(){
     if ($("#deskBar")) return;
     var bar = document.createElement("div"); bar.id = "deskBar";
     var html = "";
     if (role === "admin") html += '<button class="pri" type="button" id="dbAdmin">Board access</button>';
+    if (role === "admin") html += '<button type="button" id="dbImp">Import data</button>';
     html += '<button type="button" id="dbPw">Change password</button>';
     html += '<button type="button" id="dbOut">Sign out</button>';
     bar.innerHTML = html; document.body.appendChild(bar);
     $("#dbOut").onclick = function(){ client.auth.signOut(); };
     $("#dbPw").onclick = function(){ ov.hidden = false; showSetPassword(); };
+    if (role === "admin") $("#dbImp").onclick = openImport;
     if (role === "admin") $("#dbAdmin").onclick = openAdmin;
   }
   function openAdmin(){
