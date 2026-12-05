@@ -21,6 +21,33 @@ function pad(n){return (n<10?"0":"")+n;}
 function fmtDate(iso){var d=new Date(iso);return isNaN(d)?"":pad(d.getMonth()+1)+"/"+pad(d.getDate())+"/"+d.getFullYear();}
 function fmtDT(iso){var d=new Date(iso);if(isNaN(d))return"";var h=d.getHours(),ap=h>=12?"PM":"AM";h=h%12||12;return fmtDate(iso)+" "+h+":"+pad(d.getMinutes())+" "+ap;}
 function isAdmin(){return D&&D.role==="admin";}
+/* ---------- password gate for Restricted folders ---------- */
+var LOCK_MS=15*60*1000;
+function unlocked(){return FR.unlockAt&&(Date.now()-FR.unlockAt)<LOCK_MS;}
+function isLocked(f){return !!(f&&f.restricted&&!unlocked());}
+function lockedIds(){var o={};FR.folders.forEach(function(f){if(isLocked(f))o[f.id]=1;});return o;}
+function anyRestricted(){return FR.folders.some(function(f){return f.restricted;});}
+function touch(){if(unlocked())FR.unlockAt=Date.now();}
+function lockNow(){FR.unlockAt=0;FR.folders.forEach(function(f){if(f.restricted)FR.open[f.id]=false;});render();toast("Restricted folders are locked.");}
+function askPassword(f,after){
+  var o=modal('<h3>Enter your password</h3><p class="fr-hint">'+esc(f.name)+' is a Restricted folder. Enter the password you use to sign in to the Board Desk to open it. It stays open for 15 minutes, then locks again.</p><form><label class="fr-l wide">Password<input type="password" name="pw" autocomplete="current-password"></label><p class="fr-msg bad" data-m hidden></p><div class="fr-formbtns"><button type="button" class="frb" data-x>Cancel</button><button type="submit" class="frb pri">Open folder</button></div></form>');
+  var form=$("form",o),m=$("[data-m]",o),btn=$("[type=submit]",o);
+  $("[name=pw]",o).focus();$("[data-x]",o).onclick=o.close;
+  form.onsubmit=async function(e){
+    e.preventDefault();var pw=form.elements.pw.value;
+    function bad(t){m.textContent=t;m.hidden=false;btn.disabled=false;}
+    if(!pw)return bad("Enter your password.");
+    btn.disabled=true;m.hidden=true;
+    try{
+      var cfg=window.ASRA_SUPABASE||{};
+      var chk=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"asra-fr-check"}});
+      var r=await chk.auth.signInWithPassword({email:D.email,password:pw});
+      if(r.error)return bad(/rate/i.test(r.error.message)?"Too many tries. Wait a few minutes and try again.":"That password is not right.");
+      try{await chk.auth.signOut({scope:"local"});}catch(x){}
+    }catch(x){return bad("Could not check the password. Try again.");}
+    FR.unlockAt=Date.now();o.close();after&&after();
+  };
+}
 function safeName(s){return String(s||"").replace(/[\\\/:*?"<>|_]+/g," ").replace(/\s+/g," ").trim()||"File";}
 function pathName(s){return String(s||"file").replace(/[^A-Za-z0-9.]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80)||"file";}
 function money(v){var n=Number(String(v).replace(/[^0-9.\-]/g,""));return isNaN(n)?String(v):"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -76,7 +103,7 @@ function sorted(){
   return a.concat(m,u);
 }
 function docsIn(fid){return FR.docs.filter(function(d){return d.folder_id===fid;});}
-function counts(){var n=0,m=0;FR.docs.forEach(function(d){if(d.kind==="note")m++;else n++;});return {docs:n,notes:m};}
+function counts(){var n=0,m=0,L=lockedIds();FR.docs.forEach(function(d){if(L[d.folder_id])return;if(d.kind==="note")m++;else n++;});return {docs:n,notes:m};}
 function plural(n,w){return n+" "+w+(n===1?"":"s");}
 function rules(){return (FR.set.rules&&FR.set.rules.list)||RULES;}
 function infer(title){
@@ -132,15 +159,17 @@ function render(){
   if(loadError){root.innerHTML='<div class="fr">'+head("Could not load")+'<div class="fr-body"'+(FR.secOpen?"":" hidden")+'><p class="fr-msg bad">The File Room could not load: '+esc(loadError)+'. If this is the first time, ask the Master Admin to run supabase/fileroom.sql.</p><p><button type="button" class="frb" data-fr="refresh">Try again</button></p></div></div>';return;}
   if(!FR.set.setup_done||FR.setup){renderSetup();return;}
   var c=counts();
-  var bar='<div class="fr-bar"><button type="button" class="frb" data-fr="openall">Open all folders</button><button type="button" class="frb" data-fr="closeall">Close all folders</button><button type="button" class="frb pri" data-fr="adddoc">+ Add a document</button><button type="button" class="frb pri" data-fr="addfile">+ Add file</button>'+(isAdmin()?'<button type="button" class="frb pri" data-fr="newfolder">+ New folder</button>':"")+'<button type="button" class="frb" data-fr="activity">Recent activity</button><button type="button" class="frb" data-fr="zipall">Download all</button>'+(D.canEmail?'<button type="button" class="frb" data-fr="email">Email files</button>':"")+(isAdmin()?'<button type="button" class="frb" data-fr="tags">Tags</button><button type="button" class="frb" data-fr="setup">Folder setup</button>':"")+'<button type="button" class="frb" data-fr="refresh">Refresh</button></div>';
-  var note='<p class="fr-hint">Board members can add and edit documents here. Folders marked Restricted show only to the people the Master Admin chose. Changes by other people appear when you press Refresh.</p>';
+  var bar='<div class="fr-bar"><button type="button" class="frb" data-fr="openall">Open all folders</button><button type="button" class="frb" data-fr="closeall">Close all folders</button><button type="button" class="frb pri" data-fr="adddoc">+ Add a document</button><button type="button" class="frb pri" data-fr="addfile">+ Add file</button>'+(isAdmin()?'<button type="button" class="frb pri" data-fr="newfolder">+ New folder</button>':"")+'<button type="button" class="frb" data-fr="activity">Recent activity</button><button type="button" class="frb" data-fr="zipall">Download all</button>'+(D.canEmail?'<button type="button" class="frb" data-fr="email">Email files</button>':"")+(isAdmin()?'<button type="button" class="frb" data-fr="tags">Tags</button><button type="button" class="frb" data-fr="setup">Folder setup</button>':"")+'<button type="button" class="frb" data-fr="refresh">Refresh</button>'+(anyRestricted()&&unlocked()?'<button type="button" class="frb" data-fr="locknow">Lock restricted folders</button>':"")+'</div>';
+  var note='<p class="fr-hint">Board members can add and edit documents here. Folders marked Restricted show only to the people the Master Admin chose, and ask for your password before they open. Changes by other people appear when you press Refresh.</p>';
   var folders=sorted().map(folderHTML).join("");
   root.innerHTML='<div class="fr">'+head(plural(c.docs,"document")+", "+plural(c.notes,"note"))+'<div class="fr-body"'+(FR.secOpen?"":" hidden")+'>'+bar+note+'<div id="frTop">'+(FR.form&&FR.form.where==="top"?formHTML(FR.form):"")+'</div><div class="fr-folders">'+folders+'</div></div></div>';
 }
 function folderHTML(f){
-  var ds=docsIn(f.id),isN=f.system===NOTES,open=!!FR.open[f.id];
-  var cnt=ds.length?String(ds.length):"empty";
-  var restricted=f.restricted?'<span class="fr-pill lock">Restricted</span>':"";
+  var lk=isLocked(f);
+  var ds=lk?[]:docsIn(f.id),isN=f.system===NOTES,open=!lk&&!!FR.open[f.id];
+  var cnt=lk?"Locked":(ds.length?String(ds.length):"empty");
+  var restricted=f.restricted?'<span class="fr-pill lock">Restricted'+(lk?", password needed":"")+'</span>':"";
+  if(lk)return '<details class="fr-f fr-locked" data-fid="'+esc(f.id)+'"><summary><span class="fr-fn">'+esc(f.name)+'</span><span class="fr-cnt">'+cnt+'</span>'+restricted+'</summary></details>';
   var tools=isN?"":'<div class="fr-tools"><button type="button" class="frb" data-fr="zip" data-fid="'+esc(f.id)+'">Download folder</button><button type="button" class="frb" data-fr="idxw" data-fid="'+esc(f.id)+'">Index as Word</button><button type="button" class="frb" data-fr="idxp" data-fid="'+esc(f.id)+'">Index as PDF</button></div>';
   var body="";
   if(isN){
@@ -338,7 +367,7 @@ async function activityDialog(){
   var r=await sb.from("fr_activity").select("*").order("ts",{ascending:false}).limit(100);
   var host=$("[data-list]",o);
   if(r.error){host.innerHTML='<p class="fr-msg bad">Could not load: '+esc(r.error.message)+'</p>';return;}
-  host.innerHTML=(r.data||[]).length?'<ul class="fr-act">'+r.data.map(function(a){var f=a.folder_id&&fById(a.folder_id);return '<li><span class="fr-hint">'+esc(fmtDT(a.ts))+'</span> '+esc(a.who_name||a.who_email)+' '+esc(a.action)+(a.detail?': '+esc(a.detail):"")+(f&&a.action.indexOf("folder")<0?' <span class="fr-hint">in '+esc(f.name)+'</span>':"")+'</li>';}).join("")+'</ul>':'<p class="fr-empty">Nothing yet.</p>';
+  var L=lockedIds();r.data=(r.data||[]).filter(function(a){return !(a.folder_id&&L[a.folder_id]);});host.innerHTML=(r.data||[]).length?'<ul class="fr-act">'+r.data.map(function(a){var f=a.folder_id&&fById(a.folder_id);return '<li><span class="fr-hint">'+esc(fmtDT(a.ts))+'</span> '+esc(a.who_name||a.who_email)+' '+esc(a.action)+(a.detail?': '+esc(a.detail):"")+(f&&a.action.indexOf("folder")<0?' <span class="fr-hint">in '+esc(f.name)+'</span>':"")+'</li>';}).join("")+'</ul>':'<p class="fr-empty">Nothing yet.</p>';
 }
 
 /* ---------- documents: add, edit, remove, open ---------- */
@@ -416,7 +445,7 @@ async function deleteFolder(btn,f){
 }
 
 /* ---------- downloads ---------- */
-function docsFor(fid){return fid?docsIn(fid).filter(function(d){return d.kind!=="note";}):FR.docs.filter(function(d){return d.kind!=="note";});}
+function docsFor(fid){var L=lockedIds();return fid?(L[fid]?[]:docsIn(fid).filter(function(d){return d.kind!=="note";})):FR.docs.filter(function(d){return d.kind!=="note"&&!L[d.folder_id];});}
 function indexRows(fid){
   var fs=fid?[fById(fid)]:sorted().filter(function(f){return f.system!==NOTES;});
   var out=[];
@@ -472,7 +501,7 @@ async function zipFolder(fid){
 
 /* ---------- email ---------- */
 function emailDialog(){
-  var files=FR.docs.filter(function(d){return d.kind!=="note";}).sort(function(a,b){return String(a.title).localeCompare(String(b.title),undefined,{sensitivity:"base"});});
+  var L=lockedIds();var files=FR.docs.filter(function(d){return d.kind!=="note"&&!L[d.folder_id];}).sort(function(a,b){return String(a.title).localeCompare(String(b.title),undefined,{sensitivity:"base"});});
   if(!files.length){toast("Add a document first.",true);return;}
   var o=modal('<h3>Email files</h3><p class="fr-hint">Sent from the ASRA Gmail address. Files go as attachments up to '+human(MAIL_LIMIT)+' in total. Larger sets go as links that only signed in board members can open.</p><form><label class="fr-l wide">To (separate with commas)<input name="to" inputmode="email"></label><label class="fr-l wide">Subject<input name="subject"></label><label class="fr-l wide">Message<textarea name="body" rows="5"></textarea></label><div class="fr-people" data-files>'+files.map(function(d){var f=fById(d.folder_id);return '<label class="fr-chk"><input type="checkbox" name="d" value="'+esc(d.id)+'" data-size="'+(d.storage_path?d.file_size||0:0)+'"> '+esc(d.title||d.file_name)+' <span class="fr-hint">'+esc(f?f.name:"")+(d.storage_path?" · "+esc(human(d.file_size)):" · link")+'</span></label>';}).join("")+'</div><p class="fr-hint" data-tot>Nothing picked yet.</p><p class="fr-msg" data-m hidden></p><div class="fr-formbtns"><button type="submit" class="frb pri">Send</button><button type="button" class="frb" data-x>Cancel</button></div></form>');
   var f=$("form",o),tot=$("[data-tot]",o);
@@ -520,12 +549,18 @@ function bind(){
     if(k==="add")addDoc(f,close);else if(k==="edit")saveEdit(f,close);else if(k==="note")saveNote(f,close,null);else if(k==="noteedit")saveNote(f,close,f.dataset.id);else if(k==="setup")saveSetup(close);
   });
   root.addEventListener("click",function(e){
+    var sm=e.target.closest("details.fr-f > summary");
+    if(sm){var dd=sm.parentNode,ff=fById(dd.dataset.fid);
+      if(ff&&ff.restricted){
+        if(isLocked(ff)){e.preventDefault();askPassword(ff,function(){FR.open[ff.id]=true;render();});return;}
+        touch();}}
     var b=e.target.closest("[data-fr]");if(!b)return;
     var a=b.dataset.fr,fid=b.dataset.fid,id=b.dataset.id;
     if(a==="open"){e.preventDefault();openFile(id);return;}
     if(a==="toggle"){FR.secOpen=!FR.secOpen;render();return;}
     if(a==="refresh"){reload(false);return;}
-    if(a==="openall"||a==="closeall"){FR.folders.forEach(function(f){FR.open[f.id]=a==="openall";});$$("details.fr-f",root).forEach(function(d){d.open=a==="openall";});return;}
+    if(a==="locknow"){lockNow();return;}
+    if(a==="openall"||a==="closeall"){FR.folders.forEach(function(f){FR.open[f.id]=a==="openall"&&!isLocked(f);});$$("details.fr-f",root).forEach(function(d){d.open=a==="openall"&&!d.classList.contains("fr-locked");});return;}
     if(a==="filter"){FR.filter=b.dataset.t;FR.open[NOTES]=true;render();return;}
     if(a==="adddoc"||a==="addfile"){FR.form={where:"top",mode:a==="addfile"?"file":"both",folder:""};FR.secOpen=true;render();var t=$("#frTop form [name=title]",root);if(t)t.focus();return;}
     if(a==="addin"){FR.form={where:fid,mode:"both",folder:fid};FR.open[fid]=true;render();var t2=$('[data-ff="'+fid+'"] [name=title]',root);if(t2)t2.focus();return;}
@@ -564,7 +599,7 @@ function css(){
   +'.fr-body{padding:12px 14px}.fr-bar,.fr-tools,.fr-fbtns,.fr-formbtns,.fr-filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}'
   +'.frb{border:1.5px solid var(--fr-bd);background:transparent;color:var(--fr-bd);border-radius:8px;padding:7px 12px;font:inherit;font-size:.9em;cursor:pointer;min-height:36px}.frb:hover{background:var(--fr-head)}.frb.pri{background:var(--fr-bd);color:#fff}.frb.on{background:var(--fr-head);font-weight:700}.frb.danger{color:#b3261e;border-color:#b3261e}.frb:disabled{opacity:.5;cursor:default}'
   +'.fr-f{border:1.5px solid var(--fr-bd);border-radius:8px;margin:8px 0;background:rgba(255,255,255,.4)}@media(prefers-color-scheme:dark){.fr-f{background:rgba(0,0,0,.2)}}.fr-f>summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;font-weight:700;list-style:none}.fr-f>summary::-webkit-details-marker{display:none}.fr-f>summary::before{content:"\\25B8";transition:transform .15s}.fr-f[open]>summary::before{transform:rotate(90deg)}.fr-fn{flex:1}.fr-cnt{font-weight:400;opacity:.75}.fr-fbody{padding:4px 12px 12px}'
-  +'.fr-pill{display:inline-block;border:1px solid var(--fr-bd);border-radius:999px;padding:1px 9px;font-size:.78em;margin:2px 4px 2px 0}.fr-pill.lock{background:var(--fr-head);font-weight:600}.fr-pills{margin-top:4px}'
+  +'.fr-locked>summary{cursor:pointer}.fr-pill{display:inline-block;border:1px solid var(--fr-bd);border-radius:999px;padding:1px 9px;font-size:.78em;margin:2px 4px 2px 0}.fr-pill.lock{background:var(--fr-head);font-weight:600}.fr-pills{margin-top:4px}'
   +'.fr-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(31,78,130,.25)}.fr-main{flex:1 1 260px;min-width:0}.fr-t{font-weight:700;color:var(--fr-bd);word-break:break-word}.fr-d{margin-top:2px;word-break:break-word}.fr-by{font-size:.8em;opacity:.75;margin-top:3px}.fr-acts{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}.fr-edit{flex-basis:100%}'
   +'.fr-badge{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.75em;font-weight:700;color:#fff;background:#3B78B8;margin-bottom:3px}.fr-badge.bCall{background:#2e7d32}.fr-badge.bEmail{background:#1F4E82}.fr-badge.bMeeting{background:#8e44ad}.fr-badge.bText{background:#b26a00}.fr-badge.bNote{background:#5f6b7a}'
   +'.fr-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0;padding:12px;border:1.5px dashed var(--fr-bd);border-radius:8px}.fr-form.setup{display:block}.fr-form .wide,.fr-form .fr-formbtns,.fr-form h3,.fr-form .fr-hint{grid-column:1/-1}'
@@ -578,6 +613,9 @@ function css(){
 }
 
 /* ---------- start ---------- */
+setInterval(function(){
+  if(FR&&FR.unlockAt&&!unlocked()&&root&&!FR.form&&!FR.edit&&!document.querySelector(".fr-modal")){FR.unlockAt=0;FR.folders.forEach(function(f){if(f.restricted)FR.open[f.id]=false;});render();}
+},20000);
 function show(){
   if(!root)return;
   if(!D&&window.ASRA_DESK){D=window.ASRA_DESK;sb=D.client;}
