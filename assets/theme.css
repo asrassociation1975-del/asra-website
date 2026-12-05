@@ -537,3 +537,22 @@ header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3p
 .sidegrp.shut h2.sidelink .sidecaret::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .sidegrp h2.sidelink .sidecaret:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .sidegrp h2.sidetog::after{border-color:var(--navy)}
+
+/* associations directory: stronger section separation */
+.assoc details.asec{border:2px solid #7f9cb8;border-radius:10px;background:#fff;box-shadow:0 3px 10px rgba(11,47,87,.14);margin:18px 0;overflow:hidden}
+.assoc details.asec>summary{background:#d9e6f3;color:#0b2f57;padding:15px 20px;border-bottom:0}
+.assoc details.asec[open]>summary{border-bottom:2px solid #7f9cb8}
+.assoc details.asec>summary:hover{background:#cfe0ef}
+.assoc details.feat{border-color:#0b2f57;border-width:3px;background:#fff;box-shadow:0 5px 16px rgba(11,47,87,.22)}
+.assoc details.feat>summary{background:#0b2f57;color:#fff;border-left:8px solid #22a34a;font-size:1.25rem}
+.assoc details.feat>summary:hover{background:#143f6e}
+.assoc details.feat>summary small{color:#cfe0f0}
+.assoc details.feat[open]>summary{border-bottom:3px solid #22a34a}
+.assoc .ab{padding:0}
+.assoc .ab>p{padding:14px 20px 12px;margin:0;background:#f7fafd;border-bottom:1px solid #c9d6e3}
+.assoc .alist li{padding:13px 20px;border-top:1px solid #c9d6e3;background:#fff}
+.assoc .alist li:first-child{border-top:0}
+.assoc .alist li:nth-child(even){background:#eef3f9}
+.assoc details.feat .alist li:nth-child(even){background:#e8f4ec}
+.assoc details.feat .ab>p{background:#e1f1e7;border-bottom:1px solid #9fcdb0}
+.assoc .alist li:hover{background:#fff8dc}
