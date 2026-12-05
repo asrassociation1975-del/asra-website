@@ -190,3 +190,5 @@ footer.site li{margin:4px 0}
 .ijm{color:var(--muted);font-size:.9rem}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.cb{display:flex;align-items:flex-start;gap:10px;font-weight:400;line-height:1.35;cursor:pointer}.cb input{width:auto;flex:none;margin-top:3px}.memgrp[hidden]{display:none}.memgrp,.kindset{display:flex;flex-direction:column;gap:8px}

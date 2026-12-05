@@ -17,6 +17,9 @@ window.addEventListener('hashchange',function(){openFor(location.hash.slice(1))}
 /* request information form */
 [].forEach.call(document.querySelectorAll('form.reqform'),function(form){
   var out=form.querySelector('.out');
+  function showKind(){var k=form.querySelector('input[name=kind]:checked');[].forEach.call(form.querySelectorAll('.memgrp'),function(g){var on=k&&g.dataset.kind===k.value;g.hidden=!on;if(!on)[].forEach.call(g.querySelectorAll('input'),function(i){i.checked=false})})}
+  form.addEventListener('change',function(e){if(e.target.name==='kind')showKind()});
+  form.addEventListener('reset',function(){setTimeout(showKind,0)});
   form.addEventListener('submit',function(ev){
     ev.preventDefault();
     function v(c){return form.querySelector(c).value.trim()}
@@ -24,9 +27,11 @@ window.addEventListener('hashchange',function(){openFor(location.hash.slice(1))}
     out.className='out show';
     if(!v('.r_name')||!v('.r_email')||!v('.r_msg')){out.textContent='Please fill in the fields marked with an asterisk.';return}
     if(!form.querySelector('.r_ok').checked){out.textContent='Please tick the consent box so we know which members may receive your request.';return}
+    var kindEl=form.querySelector('input[name=kind]:checked');
+    if(!kindEl){out.textContent='Please choose whether you are looking for a broker or an insurance company.';return}
     var mem=[].map.call(form.querySelectorAll('input[name=mem]:checked'),function(i){return i.value});
-    if(!mem.length){out.textContent='Please choose at least one member.';return}
-    var body='Name: '+v('.r_name')+'\nWork email: '+v('.r_email')+'\nCompany: '+v('.r_co')+'\nLine of business: '+v('.r_line')+'\nMembers chosen: '+mem.join('; ')+'\nConsent to share with chosen members: yes\n\n'+v('.r_msg');
+    if(!mem.length){out.textContent=kindEl.value==='broker'?'Please choose a broker.':'Please choose at least one insurance company.';return}
+    var body='Name: '+v('.r_name')+'\nWork email: '+v('.r_email')+'\nCompany: '+v('.r_co')+'\nLine of business: '+v('.r_line')+'\nLooking for: '+(kindEl.value==='broker'?'A broker or assistance provider':'An insurance company or administrator')+'\nMembers chosen: '+mem.join('; ')+'\nConsent to share with chosen members: yes\n\n'+v('.r_msg');
     var subject='Request for information: '+v('.r_line');
     var endpoint=window.ASRA_FORM_ENDPOINT||'';
     function draft(msg){out.innerHTML='';var p=document.createElement('p');p.innerHTML=msg;var pre=document.createElement('pre');pre.textContent='Subject: '+subject+'\n\n'+body;out.appendChild(p);out.appendChild(pre)}

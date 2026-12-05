@@ -278,7 +278,7 @@ details.srcs summary{cursor:pointer;font-weight:700}
 details.srcs ul{overflow-wrap:anywhere}
 .mlist{padding-left:20px}
 .mlist .dirl{margin-left:10px;font-size:.9em}
-.reqform .cb{display:block;margin:4px 0}
+.reqform .cb{display:flex;align-items:flex-start;gap:10px;margin:4px 0;font-weight:400}.reqform .cb input{width:auto;flex:none;margin-top:3px}
 .reqform select,.reqform textarea,.dirf input,.dirf select{font:inherit;padding:8px;width:100%;max-width:100%}
 .reqform textarea{min-height:110px}
 .reqform fieldset{border:1px solid #d3dce6;padding:10px 14px;columns:2 220px}
