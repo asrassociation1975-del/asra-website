@@ -500,3 +500,4 @@ header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3p
 .tou .tb{padding:0 18px 12px}
 .tou .tb p,.tou .tb li{max-width:none;line-height:1.6}
 @media print{.tou details.tsec>.tb{display:block}}
+.f p.consent{font-size:.9rem;color:#444;margin:12px 0 14px;max-width:none;line-height:1.5}
