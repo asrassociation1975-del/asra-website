@@ -3726,7 +3726,8 @@ function hmGoCompany(name){ CO.q = name; CO.type = ""; CO.scope = "all"; locatio
 function hmOpenPerson(pid){ var M = hmModel(), row = M.byPerson.get(pid); if (row) openContact(row.srcs[0], {}, row); }
 function renderHome(){
   var root = $("#hmBody"); if (!root) return;
-  if (!A.db || !A.events.size){ root.innerHTML = '<div class="empty">Loading your event history...</div>'; return; }
+  if (!A.db){ root.innerHTML = '<div class="empty">Loading your event history...</div>'; return; }
+  if (!A.events.size){ root.innerHTML = '<div class="empty">No events have been added yet. Your event history will appear here once it is imported.</div>'; return; }
   var M = hmModel(), rich = M.rich;
   var attendees = M.perPerson.size, held = M.evs.filter(function(x){ return rich.some(function(y){ return y.ev.slug===x.slug; }); });
   var comps = new Set(rich.filter(function(x){ return x.comp.key; }).map(function(x){ return x.comp.key; }));
