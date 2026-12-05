@@ -72,7 +72,7 @@ footer.bottom nav.more a{color:#555}
 .member .role{color:var(--navy);font-weight:700;margin:2px 0 12px}
 .member p{max-width:none}
 .member .more{font-weight:700}
-@media(max-width:700px){.member{grid-template-columns:1fr}.member img{height:300px}}
+@media(max-width:700px){.member{grid-template-columns:1fr}.member img{height:auto;min-height:0;aspect-ratio:1/1;object-position:center 12%}}
 /* insights */
 .post-card{background:#fff;padding:28px 30px}
 .post-card .by,.date{color:var(--muted);font-size:.95rem;margin:0 0 8px}
