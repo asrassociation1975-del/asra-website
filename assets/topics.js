@@ -1,5 +1,7 @@
 
 (function(){
+  function tcase(s){return String(s).replace(/[A-Za-z][A-Za-z']*/g,function(x){return (x.length>1&&x===x.toUpperCase())?x:x.charAt(0).toUpperCase()+x.slice(1)})}
+  function cn(n){return n+(n===1?' company':' companies')}
 var D=JSON.parse(document.getElementById('topicData').textContent);
 var q=document.getElementById('topicQ'),out=document.getElementById('topicOut'),all=document.getElementById('topicAll');
 var stop={a:1,an:1,the:1,and:1,for:1,of:1,in:1,to:1,insurance:1,coverage:1,i:1,need:1,my:1,with:1,on:1,or:1};
@@ -28,7 +30,7 @@ function run(){
   });
   tr.sort(function(a,b){return b[0]-a[0]});cr.sort(function(a,b){return b[0]-a[0]||(a[1]<b[1]?-1:1)});
   var h='';
-  if(tr.length){h+='<h2>Topics</h2><ul class="tl">'+tr.slice(0,8).map(function(x){return'<li><a href="/topics/'+x[1].s+'/">'+esc(x[1].n)+'</a> <span>'+x[1].c.length+' companies</span></li>'}).join('')+'</ul>'}
+  if(tr.length){h+='<h2>Topics</h2><ul class="tl">'+tr.slice(0,8).map(function(x){return'<li><a href="/topics/'+x[1].s+'/">'+tcase(esc(x[1].n))+'</a> <span>'+cn(x[1].c.length)+'</span></li>'}).join('')+'</ul>'}
   if(cr.length){h+='<h2>Member companies</h2><div class="companies">'+cr.slice(0,24).map(function(x){var c=x[2];return'<article class="co"><h3><a href="/members/'+c.s+'/">'+esc(x[1])+'</a></h3><p class="ctype">'+c.g+'</p>'+(x[3].length?'<p>Lists: '+esc(x[3].join(', '))+'</p>':'')+'<p class="chips">'+c.cn.slice(0,4).map(function(k,i){return'<a href="/topics/'+c.k[i]+'/">'+esc(k)+'</a>'}).join('')+'</p></article>'}).join('')+'</div>'}
   if(!h)h='<p>No match yet. Try a simpler word, such as student, camp, travel, stop loss, sports or pet.</p>';
   out.innerHTML=h;out.hidden=false;all.hidden=true;
