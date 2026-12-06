@@ -51,7 +51,7 @@
       +(c.short?kpi('Short rate charge',money(c.penalty),c.flat?'No short rate charge on a same day cancellation':(c.car?'Carrier earned factor of '+c.rate+'% instead of the pro rata share':c.rate+'% of the unearned premium kept by the carrier'),'neg'):'')
       +(c.minAdj>0?kpi('Minimum earned adjustment',money(c.minAdj),'Held back to meet the '+c.minPct+'% minimum earned premium','neg'):'')
       +kpi(c.short?'Return premium (short rate)':'Return premium (pro rata)',money(c.refund),'Amount owed back to the customer','pos')
-      +'</div>';
+      +(c.comm?kpi('Unearned commission',money(c.comm.back),c.comm.pct+'% commission on the return premium','neg'):'')+'</div>';
     if(c.before)h+='<div class="prwarn">The cancellation date is before the effective date, so the whole premium comes back.</div>';
     if(c.after)h+='<div class="prwarn">The cancellation date is after the expiration date, so nothing is left to return.</div>';
     return h}
@@ -83,7 +83,7 @@
     L.push('For convenience and entertainment only. Not a replacement for company approved tools. Check every calculation against approved tools. The American Special Risks Association has no responsibility for these results.');
     return L.join('\n')}
   var map={prPrem:'prem',prEff:'eff',prExp:'exp',prCan:'cancel',prMethod:'method',prSr:'sr',prComm:'comm',prMin:'min',prTermSel:'term',prAddPrem:'addPrem',prAddDate:'addDate',prNewExp:'newExp'};
-  function calc(){var r=calcData(S);wheel(r);if(spun&&!r.cancel){spun=false}$('prRes').innerHTML=spun?html(r):prompt(r);$('prAddRes').innerHTML=addHtml(r);$('prExtRes').innerHTML=extHtml(r);$('prSrWrap').hidden=S.method==='pro';$('prSrLabel').textContent=S.method==='carrier'?'Carrier earned premium factor, %':'Short rate charge, % of unearned';$('prSrHint').textContent=S.method==='carrier'?'The share of premium the carrier says is earned. It cannot be lower than the pro rata share.':'Many carriers keep 10%. Use the rate your carrier states.';return r}
+  function calc(){var r=calcData(S);wheel(r);if(spun&&!r.cancel){spun=false}$('prRes').innerHTML=spun?'':prompt(r);$('prTop').innerHTML=spun?html(r)+'<div class="prtopbtn"><button type="button" class="btn line" id="prCopy2">Copy summary</button></div>':'';$('prAddRes').innerHTML=addHtml(r);$('prExtRes').innerHTML=extHtml(r);$('prSrWrap').hidden=S.method==='pro';$('prSrLabel').textContent=S.method==='carrier'?'Carrier earned premium factor, %':'Short rate charge, % of unearned';$('prSrHint').textContent=S.method==='carrier'?'The share of premium the carrier says is earned. It cannot be lower than the pro rata share.':'Many carriers keep 10%. Use the rate your carrier states.';return r}
   var spun=false,spinning=false;
   function prompt(r){return r.cancel?'<div class="prready">Everything is in. Press <strong>Spin the wheel to calculate</strong>.</div>':(r.termOk?'<div class="prmuted">Enter the premium and the cancellation date, then spin the wheel.</div>':'<div class="prmuted">'+esc(r.msg)+'</div>')}
   function fill(){Object.keys(map).forEach(function(id){$(id).value=S[map[id]]})}
@@ -95,9 +95,11 @@
       calc()});
     el.addEventListener('change',function(){S[k]=el.value;if(['prAddPrem','prAddDate','prNewExp'].indexOf(id)<0&&!spinning)spun=false;if(id==='prTermSel'&&S.term!=='custom'&&S.eff){S.exp=termExp();$('prExp').value=S.exp}calc()})});
   document.querySelectorAll('[data-today]').forEach(function(b){b.addEventListener('click',function(){var el=$(b.getAttribute('data-today'));el.value=iso(new Date());el.dispatchEvent(new Event('input'))})});
-  $('prCopy').addEventListener('click',function(){var t=text(S,calc()),b=$('prCopy');
+  function copySummary(b){var t=text(S,calc());b=$(b.id)||b;
     function ok(){b.textContent='Copied'}function bad(){b.textContent='Select the numbers and copy them'}
-    try{navigator.clipboard.writeText(t).then(ok,bad)}catch(e){bad()}setTimeout(function(){b.textContent='Copy summary'},2500)});
+    try{navigator.clipboard.writeText(t).then(ok,bad)}catch(e){bad()}setTimeout(function(){var n=$(b.id);if(n)n.textContent='Copy summary'},2500)}
+  $('prCopy').addEventListener('click',function(){copySummary($('prCopy'))});
+  $('prTop').addEventListener('click',function(e){if(e.target&&e.target.id==='prCopy2')copySummary(e.target)});
   $('prClear').addEventListener('click',reset);
   /* ---------- the wheel ---------- */
   var NS='http://www.w3.org/2000/svg',rot=0,hadResult=false,lastMode='';
@@ -150,7 +152,7 @@
     if(spinning)return;var r=calcData(S),c=r.cancel;if(!c)return;
     var stage=$('prStage'),reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
     try{stage.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}catch(e){}
-    spinning=true;spun=false;wheel(r);$('prRes').innerHTML='<div class="prready">The wheel is spinning...</div>';
+    spinning=true;spun=false;wheel(r);$('prTop').innerHTML='';$('prRes').innerHTML='<div class="prready">The wheel is spinning...</div>';
     var f=Math.max(0,Math.min(1,c.factor)),mode=S.method==='pro'?'PRO RATA RETURN':'SHORT RATE RETURN',
       target=((360-angleFor(f))%360+360)%360,cur=((rot%360)+360)%360,delta=(target-cur+360)%360,total=360*4+delta,from=rot,disk=$('pwDisk');
     disk.style.transition='none';stage.classList.add('spinning');$('pwBanner').className='pwbanner go';$('pwBanner').textContent='Spinning the wheel...';
@@ -158,9 +160,8 @@
     function done(){rot=from+total;disk.style.transform='rotate('+rot+'deg)';stage.classList.remove('spinning');stage.classList.add('won');
       spinning=false;spun=true;$('pwValue').textContent=(f*100).toFixed(2)+'%';
       $('pwBanner').className='pwbanner win';var wb=$('pwBanner');wb.textContent='';var mn=document.createElement('span');mn.className='pwmain';mn.textContent='Return premium: '+money(c.refund)+' ('+(f*100).toFixed(2)+'% of the term premium)';wb.appendChild(mn);
-      if(c.comm){var uc=document.createElement('span');uc.className='pwcomm';uc.textContent='Unearned commission ('+c.comm.pct+'%): '+money(c.comm.back);wb.appendChild(uc)}
       $('prSpin').disabled=false;$('prSpin2').disabled=false;confetti();calc();
-      var res=$('prRes');res.classList.remove('pop');void res.offsetWidth;res.classList.add('pop');
+      var res=$('prTop');res.classList.remove('pop');void res.offsetWidth;res.classList.add('pop');
       setTimeout(function(){stage.classList.remove('won')},2600)}
     if(reduce){done();return}
     var t0=null;
