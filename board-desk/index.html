@@ -4179,7 +4179,7 @@ function invRows(){
   var out = [];
   sendPeople().forEach(function(p){
     var row = p.row, regSrc = row.srcs.filter(function(s){ return s.type==="Registrant"; }), att = [];
-    regSrc.forEach(function(s){ regsOf(s.id).forEach(function(r){ if (regAttended(r) && att.indexOf(r.eventSlug)<0) att.push(r.eventSlug); }); });
+    regSrc.forEach(function(s){ regsOf(s.id).forEach(function(r){ var ev = A.events.get(r.eventSlug), dd = invEvDate(ev); if (regAttended(r) && !(ev && ev.current) && !(dd && dd>new Date()) && att.indexOf(r.eventSlug)<0) att.push(r.eventSlug); }); });
     var last = null; att.forEach(function(sl){ var d = invEvDate(A.events.get(sl)); if (d && (!last || d>last.d)) last = { d:d, slug:sl }; });
     var rec = (regSrc[0] && regSrc[0].rec) || row.srcs[0].rec || {};
     var first = norm(rec.first) || norm(p.name).split(/\s+/)[0];
