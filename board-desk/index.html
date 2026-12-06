@@ -4218,7 +4218,7 @@ function renderInvites(){
   var body = $("#invBody"); if (!body) return;
   if (INV.busy) return;
   if (!A.db){ body.innerHTML = '<div class="empty">Loading your people...</div>'; return; }
-  if (!INV.st && !INV.stLoading) invLoadStatus();
+  if (!INV.st && !INV.stLoading && !INV.stErr) invLoadStatus();
   var rows = invRows(), cut = invCutoff();
   // events panel
   var evRows = [];
@@ -4250,11 +4250,11 @@ function renderInvites(){
   if (INV.view==="act"){
     var ar = rows.filter(function(p){ return invState(p).k==="acct"; });
     body.innerHTML = sw + '<div class="card"><p class="sub" style="margin:0 0 8px">People who have signed in to the member site at least once.</p><div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th></tr></thead><tbody>'+(ar.length?ar.map(function(p){ return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td></tr>'; }).join(""):'<tr><td colspan="3" class="empty">'+(INV.st?"No one has activated yet.":(INV.stErr?"Could not check who has activated ("+esc(INV.stErr)+")":"Checking..."))+'</td></tr>')+'</tbody></table></div><p class="hint" style="margin:6px 0 0">'+ar.length+' activated.</p></div>';
-    $("#invVAct").onclick = function(){ INV.view="act"; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; renderInvites(); };
+    $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); };
     return;
   }
   body.innerHTML = sw + evHtml + warn + ctr + '<div class="card" id="invListCard"><div id="invAct" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"></div><div id="invList"></div><div id="invProg" style="margin-top:10px"></div></div>';
-  $("#invVAct").onclick = function(){ INV.view="act"; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; renderInvites(); };
+  $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); };
   $("#invFilter").value = INV.filter; $("#invHA").checked = INV.hideAcct; $("#invHI").checked = INV.hideInv;
   $("#invFilter").onchange = function(){ INV.filter = this.value; invDraw(rows); };
   $("#invHA").onchange = function(){ INV.hideAcct = this.checked; invDraw(rows); };
