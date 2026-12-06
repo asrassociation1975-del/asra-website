@@ -207,6 +207,11 @@
       var sug = nav.querySelector('a.sugbox'), contact = nav.querySelector('a[href="/contact/"]');
       if (sug && sug.nextSibling) nav.insertBefore(a, sug.nextSibling); else if (contact) nav.insertBefore(a, contact); else nav.appendChild(a);
     }
+    if (nav && !doc.getElementById('joinBtn')) {
+      var j = doc.createElement('a'); j.id = 'joinBtn'; j.className = 'joinbtn'; j.href = '/join/'; j.target = '_blank'; j.rel = 'noopener'; j.textContent = 'Join ASRA';
+      var tb = doc.getElementById('tourBtn'), ct = nav.querySelector('a[href="/contact/"]');
+      if (ct) nav.insertBefore(j, ct); else if (tb && tb.nextSibling) nav.insertBefore(j, tb.nextSibling); else nav.appendChild(j);
+    }
     var sn = sideNav();
     if (sn && !doc.getElementById('tourBtnSide')) {
       var b = doc.createElement('button'); b.type = 'button'; b.id = 'tourBtnSide'; b.className = 'tourbtn'; b.innerHTML = ICON + 'Take a Tour';

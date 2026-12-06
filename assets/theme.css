@@ -731,3 +731,10 @@ main .wrap.band{padding-left:24px;padding-right:24px;box-sizing:border-box}
 @media(max-width:600px){.assoc .alist{padding:10px 10px 4px}.assoc .alist li{padding:10px 12px}.companies .co{padding:16px 16px}}
 
 .pwbanner{flex-wrap:wrap;text-align:center}.pwbanner .pwmain{flex:0 0 100%}.pwbanner .pwcomm{flex:0 0 100%;margin-top:4px;font-size:.85em;font-weight:700;animation:none;color:#c0281b}
+
+/* Join ASRA button in the header */
+header.top nav a.joinbtn{display:inline-flex;align-items:center;background:#ff7a1a;color:#fff !important;font-weight:800;padding:9px 20px;border-radius:999px;border:2px solid #fff;box-shadow:0 0 0 3px rgba(255,122,26,.35),0 4px 12px rgba(0,0,0,.3);text-decoration:none;letter-spacing:.02em;animation:joinglow 2.4s ease-in-out infinite}
+header.top nav a.joinbtn:hover,header.top nav a.joinbtn:focus-visible{background:#ff9640;color:#fff !important;text-decoration:none}
+@keyframes joinglow{0%,100%{box-shadow:0 0 0 3px rgba(255,122,26,.35),0 4px 12px rgba(0,0,0,.3)}50%{box-shadow:0 0 0 7px rgba(255,122,26,.15),0 4px 12px rgba(0,0,0,.3)}}
+@media(prefers-reduced-motion:reduce){header.top nav a.joinbtn{animation:none}}
+@media(max-width:860px){header.top nav a.joinbtn{justify-content:center;margin:6px 0}}
