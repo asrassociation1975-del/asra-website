@@ -4186,16 +4186,17 @@ function invRows(){
     var last = null; att.forEach(function(sl){ var d = invEvDate(A.events.get(sl)); if (d && (!last || d>last.d)) last = { d:d, slug:sl }; });
     var rec = (regSrc[0] && regSrc[0].rec) || row.srcs[0].rec || {};
     var first = norm(rec.first) || norm(p.name).split(/\s+/)[0];
-    out.push({ key:p.key, name:p.name, first:first, company:row.company||"", email:p.addrs[0], low:lower(p.addrs[0]), att:att, inWin:att.filter(invCounts), last:last, skip:!!p.skip });
+    out.push({ key:p.key, name:p.name, first:first, company:row.company||"", email:p.addrs[0], low:lower(p.addrs[0]), lows:(p.allAddrs||p.addrs).map(lower), att:att, inWin:att.filter(invCounts), last:last, skip:!!p.skip });
   });
   return out.sort(function(a,b){ return byText(a.name,b.name); });
 }
+function invAcct(p){ if (!INV.st) return ""; var l = p.lows||[p.low]; for (var i=0;i<l.length;i++){ if (INV.st.accounts.has(l[i])) return l[i]; } return ""; }
 function invState(p){
   if (p.skip) return { k:"skip", t:"Do not email" };
-  if (INV.st && INV.st.accounts.has(p.low)) return { k:"acct", t:"Has an account" };
+  if (invAcct(p)) return { k:"acct", t:"Has an account" };
   var inv = S.invites && S.invites[p.low];
   if (inv && inv.sentAt) return { k:"inv", t:"Invited "+new Date(inv.sentAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) };
-  if (INV.st && INV.st.pending.has(p.low)) return { k:"inv", t:"Invited" };
+  if (INV.st && (p.lows||[p.low]).some(function(a){ return INV.st.pending.has(a); })) return { k:"inv", t:"Invited" };
   return { k:"new", t:"Not invited" };
 }
 function invVisible(rows){
@@ -4250,11 +4251,11 @@ function renderInvites(){
     '<label><input type="checkbox" id="invHI"> Hide people already invited</label></div>'+
     '<p class="sub" id="invNote" style="margin:10px 0 0"></p></div>';
   var _w=document.querySelector('#invList .table-wrap'), _it=_w?_w.scrollTop:0, _py=window.scrollY, _sc=[]; for (var _e=body.parentElement; _e; _e=_e.parentElement){ if (_e.scrollTop) _sc.push([_e,_e.scrollTop]); }
-  var _hv = new Set(rows.map(function(p){ return p.low; })), _nAct = rows.filter(function(p){ return invState(p).k==="acct"; }).length + (INV.st ? Array.from(INV.st.accounts).filter(function(e){ return !_hv.has(e); }).length : 0), _nNot = rows.filter(function(p){ var k=invState(p).k; return k==="new"||k==="inv"; }).length;
+  var _hv = new Set(); rows.forEach(function(p){ (p.lows||[p.low]).forEach(function(a){ _hv.add(a); }); }); var _hv0 = _hv, _nAct = rows.filter(function(p){ return invState(p).k==="acct"; }).length + (INV.st ? Array.from(INV.st.accounts).filter(function(e){ return !_hv.has(e); }).length : 0), _nNot = rows.filter(function(p){ var k=invState(p).k; return k==="new"||k==="inv"; }).length;
   var sw = '<div class="card" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn'+(INV.view==="act"?"":" secondary")+'" id="invVAct">Activated ('+(INV.st?_nAct:"...")+')</button><button type="button" class="btn'+(INV.view==="act"?" secondary":"")+'" id="invVNot">Not activated ('+(INV.st?_nNot:"...")+')</button></div>';
   if (INV.view==="act"){
     var ar = rows.filter(function(p){ return invState(p).k==="acct"; });
-    var _have = new Set(rows.map(function(p){ return p.low; })), _extra = INV.st ? Array.from(INV.st.accounts).filter(function(e){ return !_have.has(e); }).sort() : [];
+    var _have = _hv, _extra = INV.st ? Array.from(INV.st.accounts).filter(function(e){ return !_have.has(e); }).sort() : [];
     var _ban = (INV.st && INV.st.banned) || {}, _bd = INV.board || {};
     function _row(nm, co, em){
       var bm = _bd[lower(em)]; if (bm && !nm) nm = bm.name;
@@ -4264,7 +4265,7 @@ function renderInvites(){
       else acts = '<button class="btn secondary small" data-acc="suspend" data-e="'+esc(em)+'" data-n="'+esc(nm)+'">Suspend</button> <button class="btn secondary small" data-acc="terminate" data-e="'+esc(em)+'" data-n="'+esc(nm)+'">Terminate</button>';
       return '<tr'+(bm?' class="inv-board"':'')+'><td>'+(nm?esc(nm):'<i>Not in your contacts list</i>')+'</td><td>'+esc(co)+'</td><td>'+esc(em)+'</td><td><span class="badge'+(b?"":" good")+'">'+esc(st)+'</span></td><td>'+acts+'</td></tr>';
     }
-    var _all = ar.map(function(p){ return _row(p.name, p.company, p.email); }).concat(_extra.map(function(e){ return _row("", "", e); }));
+    var _all = ar.map(function(p){ return _row(p.name, p.company, invAcct(p)||p.email); }).concat(_extra.map(function(e){ return _row("", "", e); }));
     body.innerHTML = sw + '<div class="card">'+invKey()+'<p class="sub" style="margin:0 0 8px">People who have signed in to the member site at least once. Suspend blocks sign in for a set time and then lifts on its own. Terminate blocks sign in until you reinstate the person. Anyone already signed in stays signed in for up to an hour.</p><div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Access</th><th></th></tr></thead><tbody>'+(_all.length?_all.join(""):'<tr><td colspan="5" class="empty">'+(INV.st?"No one has activated yet.":(INV.stErr?"Could not check who has activated ("+esc(INV.stErr)+")":"Checking..."))+'</td></tr>')+'</tbody></table></div><p class="hint" style="margin:6px 0 0">'+_all.length+' activated.</p></div>';
     $$("[data-acc]", body).forEach(function(bt){ bt.onclick = function(){ invAccess(bt.getAttribute("data-acc"), bt.getAttribute("data-e"), bt.getAttribute("data-n")); }; });
     $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); };
@@ -4297,7 +4298,7 @@ function invDraw(rows, keepTop){
     '<button class="btn secondary small" id="invTest">Send a test to me</button><button class="btn" id="invSend">Send invites</button>';
   list.innerHTML = invKey()+'<div class="table-wrap" style="max-height:60vh;overflow:auto"><table class="data"><thead><tr><th></th><th>Name</th><th>Company</th><th>Email</th><th>Last event attended</th><th>Status</th></tr></thead><tbody>'+
     (vis.length ? vis.map(function(p){ var s = invState(p), can = s.k==="new" || s.k==="inv";
-      return '<tr'+((INV.board||{})[p.low]?' class="inv-board"':'')+'><td><input type="checkbox" data-k="'+esc(p.key)+'" '+(INV.sel.has(p.key)?"checked ":"")+(can?"":"disabled ")+'aria-label="Select '+esc(p.name)+'"></td><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td><td>'+(p.last?esc(A.events.get(p.last.slug).name):(p.att.length?"Date needed":"None"))+'</td><td><span class="badge'+(s.k==="acct"?" good":"")+'">'+esc(s.t)+'</span></td></tr>'; }).join("") : '<tr><td colspan="6" class="empty">No one matches these filters.</td></tr>')+
+      return '<tr'+((p.lows||[p.low]).some(function(a){ return (INV.board||{})[a]; })?' class="inv-board"':'')+'><td><input type="checkbox" data-k="'+esc(p.key)+'" '+(INV.sel.has(p.key)?"checked ":"")+(can?"":"disabled ")+'aria-label="Select '+esc(p.name)+'"></td><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td><td>'+(p.last?esc(A.events.get(p.last.slug).name):(p.att.length?"Date needed":"None"))+'</td><td><span class="badge'+(s.k==="acct"?" good":"")+'">'+esc(s.t)+'</span></td></tr>'; }).join("") : '<tr><td colspan="6" class="empty">No one matches these filters.</td></tr>')+
     '</tbody></table></div><p class="hint" style="margin:6px 0 0">'+vis.length+' people shown, '+elig.length+' can be invited.</p>';
   var _nw = list.querySelector('.table-wrap'); if (_nw && keepTop) _nw.scrollTop = keepTop;
   function upd(){ var n = INV.sel.size; $("#invCount").textContent = n+" selected (up to "+INV_MAX+" at a time)"; $("#invSend").disabled = !n || !!INV.stErr || !st; $("#invSend").textContent = n ? "Send invites to "+n : "Send invites"; }
