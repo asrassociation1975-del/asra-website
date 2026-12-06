@@ -12,10 +12,10 @@
       var rows=(d.items||[]).filter(function(i){return i.s===sec}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
       if(!rows.length)return;
       var id="nw-"+sec.toLowerCase().replace(/[^a-z]+/g,"-"),ja=el("a","",sec+" ("+rows.length+")");ja.href="#"+id;jb.appendChild(ja);
-      var w=el("section","nwsec");w.id=id;w.appendChild(el("h2","",sec));
+      var w=el("section","nwsec");w.setAttribute("data-k",ORDER.indexOf(sec));w.id=id;w.appendChild(el("h2","",sec));
       rows.forEach(function(i){
         var c=el("article","nwitem"),h=el("h3"),a=el("a","",i.h);a.href=i.u;a.target="_blank";a.rel="noopener";h.appendChild(a);c.appendChild(h);
-        c.appendChild(el("p","nwmeta",i.src+" \u00b7 "+fd(i.d)));c.appendChild(el("p","nwt",i.t));w.appendChild(c)});
+        var mt=el("p","nwmeta");mt.appendChild(el("span","nwsrc",i.src));mt.appendChild(el("span","",fd(i.d)));c.appendChild(mt);c.appendChild(el("p","nwt",i.t));w.appendChild(c)});
       box.appendChild(w)});
     box.insertBefore(jb,box.firstChild);
   }).catch(function(){box.textContent="The news list could not load right now. Please try again shortly."});
