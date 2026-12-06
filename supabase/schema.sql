@@ -81,3 +81,16 @@ create or replace view public.member_profiles_public as
   from public.member_profiles;
 revoke all on public.member_profiles_public from anon;
 grant select on public.member_profiles_public to authenticated;
+
+-- Profile checkboxes: member type, products and skills, used by the Member Directory search
+alter table public.member_profiles add column if not exists member_types text[] not null default '{}';
+alter table public.member_profiles add column if not exists products text[] not null default '{}';
+alter table public.member_profiles add column if not exists skills text[] not null default '{}';
+drop view if exists public.member_profiles_public;
+create view public.member_profiles_public as
+  select user_id, display_name, company, role_title, expertise, bio, linkedin,
+    case when share_email then contact_email end as email,
+    case when share_phone then phone end as phone, updated_at, member_types, products, skills
+  from public.member_profiles;
+revoke all on public.member_profiles_public from anon;
+grant select on public.member_profiles_public to authenticated;

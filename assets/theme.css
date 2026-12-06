@@ -599,3 +599,11 @@ nav.main a.sugbox:hover{background:#ffd56e}nav.main a.sugbox .sbico path:not([st
 /* profile hover card */
 .pcard{position:absolute;z-index:200;width:min(340px,calc(100vw - 16px));background:#fff;border:1px solid #cfdceb;border-radius:10px;padding:14px 16px;box-shadow:0 10px 28px rgba(11,47,87,.25);font-size:.95rem;color:#132639}
 .pcard p{margin:6px 0}.pcard .pcname{font-size:1.05rem;color:#0b2f57}
+
+/* profile checkbox groups and directory */
+.pgroup{border:1px solid #cfdceb;border-radius:8px;margin:10px 0;padding:8px 12px;background:#fff}.pgroup>summary{cursor:pointer;font-weight:700;color:#0b2f57;padding:4px 0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;margin-top:6px}.pchk{display:flex;align-items:center;gap:8px;padding:4px 2px;cursor:pointer;font-size:.93rem}.pchk input{width:18px!important;height:18px;flex:none;margin:0;accent-color:#0b78bd}
+.dirbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}.dirbar input[type=search]{flex:1;min-width:240px}
+.dircount{color:var(--muted);margin:8px 0}.dirres{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.dircard{border:1px solid #cfdceb;border-radius:10px;background:#fff;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:0 1px 3px rgba(11,47,87,.08)}.dircard:hover{border-color:#0b78bd}
+.dircard h3{margin:0 0 2px;font-size:1.05rem;color:#0b2f57}.dircard .dsub{color:var(--muted);font-size:.9rem}.dircard .dchips{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}.dchip{background:#e9f2fa;color:#0b2f57;border-radius:999px;padding:2px 9px;font-size:.78rem}

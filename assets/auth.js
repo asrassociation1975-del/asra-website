@@ -4,7 +4,7 @@
   var A=window.ASRAAuth={configured:!!(cfg.url&&cfg.anonKey),client:null,user:null,ready:null,listeners:[]};
   A.onChange=function(f){A.listeners.push(f);if(A.ready)A.ready.then(function(){f(A.user)})};
   function emit(){A.listeners.forEach(function(f){try{f(A.user)}catch(e){}})}
-  function loadProfile(cb){if(window.ASRAProfile)return cb();var x=document.createElement('script');x.src='/assets/profile.js?v=20261205c';x.onload=cb;document.head.appendChild(x)}
+  function loadProfile(cb){if(window.ASRAProfile)return cb();var x=document.createElement('script');x.src='/assets/profile.js?v=20261205d';x.onload=cb;document.head.appendChild(x)}
   A.loadProfile=loadProfile;
   function paint(){
     var l=document.getElementById('signinLink');if(!l)return;
