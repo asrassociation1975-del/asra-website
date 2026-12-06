@@ -645,7 +645,7 @@ body.viewonly #mnSave, body.viewonly #mnSaveClose{display:none !important}
 
 <div id="viewCompanies" hidden>
   <div class="view-wide">
-    <div class="view-head"><h2>Companies Represented</h2><div class="co-links"><a href="https://www.asrassociation.com/member-company-showcase" target="_blank" rel="noopener">ASRA Member Company Showcase</a><a href="https://www.asrassociation.com/insurance-carriers-and-administrators" target="_blank" rel="noopener">Carriers and Administrators</a><a href="https://www.asrassociation.com/brokers-and-assistance-providers" target="_blank" rel="noopener">Brokers and Assistance Providers</a></div></div>
+    <div class="view-head"><h2>Companies Represented</h2><div class="co-links"><a href="/resources/member-company-showcase/" target="_blank" rel="noopener">ASRA Member Company Showcase</a><a href="/members/carriers-and-administrators/" target="_blank" rel="noopener">Carriers and Administrators</a><a href="/members/brokers-and-assistance-providers/" target="_blank" rel="noopener">Brokers and Assistance Providers</a></div></div>
     <p class="sub" style="margin:0 0 12px">Every company from your contacts and registrations, with spellings like Crum, Crum and Forster and Crum and Forester rolled into one. Types start from how ASRA's Member Company Showcase describes each member. Click a company to see its people.</p>
     <div id="coBody"></div>
   </div>
@@ -3277,8 +3277,8 @@ function aiInit(){
 aiInit();
 
 /* ---------- company directory (seeded from the ASRA Member Company Showcase) ---------- */
-var ASRA_SITE = "https://www.asrassociation.com";
-var SHOWCASE = { carriers:ASRA_SITE+"/insurance-carriers-and-administrators", brokers:ASRA_SITE+"/brokers-and-assistance-providers" };
+var ASRA_SITE = location.origin;
+var SHOWCASE = { carriers:ASRA_SITE+"/members/carriers-and-administrators/", brokers:ASRA_SITE+"/members/brokers-and-assistance-providers/" };
 var COMPANY_TYPES = ["Assistance Provider","Broker","Carrier","MGA","MGU","Reinsurance Broker","Reinsurer","Service Provider","TPA"];
 /* name, type, ASRA showcase page ("" if not a showcase member), website, other spellings */
 var COMPANY_SEED = [
