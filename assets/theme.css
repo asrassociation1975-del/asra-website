@@ -585,7 +585,7 @@ header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3p
 nav.main a.profilebtn{margin-left:auto}nav.main a.profilebtn+a.signin{margin-left:0}
 .rrow{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.fcheck{display:block;margin:8px 0}.fnm .fnlink{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-decoration:underline dotted}
 @media(max-width:860px){nav.main a.profilebtn{margin-left:0;text-align:center}}
-@media(min-width:861px){header.top .bar{justify-content:flex-start}header.top nav.main{flex:0 1 900px;max-width:900px}}
+@media(min-width:861px){header.top .bar{justify-content:flex-start}header.top nav.main{flex:1 1 0;min-width:0;max-width:none}}
 
 /* suggestion box */
 nav.main a.sugbox{display:inline-flex;align-items:center;gap:6px;background:#f2c14e;color:#0b2f57;font-weight:700;border-radius:999px;padding:6px 14px;margin:0 6px}
@@ -673,3 +673,10 @@ a.cowl::after{content:" \2197";font-size:.85em;text-decoration:none;display:inli
 @media(prefers-reduced-motion:reduce){.prstage.spinning .prwheel svg,.pwbanner.go,.pwbanner.win,#prRes.pop{animation:none}}
 
 .prdisc{margin:0 0 22px;padding:14px 18px;border-radius:10px;background:#fff6dc;border:1px solid #f0d27a;border-left:6px solid #f2a900;color:#4a3800;font-size:.95rem;line-height:1.5}.prdisc strong{display:block;margin-bottom:4px;color:#3a2600}
+
+/* account buttons: kept apart from the page links, at the far right of the header */
+.acct{display:flex;align-items:center;gap:10px;margin-left:auto;flex:0 0 auto}
+.acct a{display:inline-block;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.55);border-radius:4px;padding:7px 14px;font-size:.92rem;white-space:nowrap}
+.acct a:hover{background:rgba(255,255,255,.18)}
+.acct a.profilebtn{background:rgba(255,255,255,.1)}
+@media(max-width:860px){.acct{display:none;width:100%;flex-direction:column;align-items:stretch;margin:0 0 10px}nav.main.open ~ .acct{display:flex}.acct a{text-align:center}}

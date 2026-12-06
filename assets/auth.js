@@ -8,6 +8,7 @@
   A.loadProfile=loadProfile;
   function paint(){
     var l=document.getElementById('signinLink');if(!l)return;
+    var acct=document.getElementById('acctBox');if(!acct){var nv=l.closest('nav.main');if(nv&&nv.parentNode){acct=document.createElement('div');acct.id='acctBox';acct.className='acct';nv.parentNode.insertBefore(acct,nv.nextSibling);acct.appendChild(l)}}
     var s2=document.getElementById('sideSignin');if(s2&&A.user){s2.textContent='Sign out';s2.setAttribute('href','#');s2.onclick=function(e){e.preventDefault();A.client.auth.signOut().then(function(){location.href='/'})}}
     if(A.user){l.textContent='Sign out';l.setAttribute('href','#');l.onclick=function(e){e.preventDefault();A.client.auth.signOut().then(function(){location.href='/'})}
       var pb=document.getElementById('profileBtn');
