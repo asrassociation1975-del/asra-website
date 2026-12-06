@@ -42,7 +42,7 @@
     { title: 'ASRA Board Members', text: 'See who serves on the ASRA board and how to reach them.', t: navLink('/board/') },
     { title: 'Member Collaboration Forum', text: 'A members only place to ask questions and trade ideas with peers across the special risk industry. You sign in to use it.', t: navLink('/forum/') },
     { title: 'ASRA Insights Articles', text: 'Topical insights from around the industry.', t: navLink('/insights/') },
-    { title: 'Associated Companies Information', text: 'Profiles of the carriers, administrators, brokers and assistance providers that belong to ASRA.', t: navLink('/members/') },
+    { title: 'A&H Brokers and Carriers', text: 'Profiles of the carriers, administrators, brokers and assistance providers that belong to ASRA.', t: navLink('/members/') },
     { title: 'Upcoming ASRA Events', text: 'Dates, places and registration for ASRA gatherings, including the holiday party and golf outing.', t: navLink('/events/') },
     { title: 'Upcoming Industry Events', text: 'A calendar of other conferences and meetings across the industry, so you can plan your year.', t: navLink('/resources/upcoming-industry-events/') },
     { title: 'Suggestion Box', text: 'Want a new feature or have an idea for the site or the association? Drop it in the box.', t: ['#mainNav a.sugbox'] },
