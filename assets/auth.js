@@ -6,9 +6,19 @@
   function emit(){A.listeners.forEach(function(f){try{f(A.user)}catch(e){}})}
   function loadProfile(cb){if(window.ASRAProfile)return cb();var x=document.createElement('script');x.src='/assets/profile.js?v=20261205i';x.onload=cb;document.head.appendChild(x)}
   A.loadProfile=loadProfile;
+  /* Member sign in lives directly under the logo: wrap the logo and the account box in one column. */
+  function place(){
+    var l=document.getElementById('signinLink');if(!l)return null;
+    var acct=document.getElementById('acctBox');if(acct)return acct;
+    var br=document.querySelector('header.top .brand');if(!br||!br.parentNode)return null;
+    var col=br.parentNode.classList&&br.parentNode.classList.contains('brandcol')?br.parentNode:null;
+    if(!col){col=document.createElement('div');col.className='brandcol';br.parentNode.insertBefore(col,br);col.appendChild(br)}
+    acct=document.createElement('div');acct.id='acctBox';acct.className='acct';col.appendChild(acct);acct.appendChild(l);return acct}
+  function init(){place()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   function paint(){
     var l=document.getElementById('signinLink');if(!l)return;
-    var acct=document.getElementById('acctBox');if(!acct){var nv=l.closest('nav.main');if(nv&&nv.parentNode){acct=document.createElement('div');acct.id='acctBox';acct.className='acct';nv.parentNode.insertBefore(acct,nv.nextSibling);acct.appendChild(l)}}
+    var acct=place();
     var s2=document.getElementById('sideSignin');if(s2&&A.user){s2.textContent='Sign out';s2.setAttribute('href','#');s2.onclick=function(e){e.preventDefault();A.client.auth.signOut().then(function(){location.href='/'})}}
     if(A.user){l.textContent='Sign out';l.setAttribute('href','#');l.onclick=function(e){e.preventDefault();A.client.auth.signOut().then(function(){location.href='/'})}
       var pb=document.getElementById('profileBtn');

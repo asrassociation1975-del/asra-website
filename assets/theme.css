@@ -738,3 +738,10 @@ header.top nav a.joinbtn:hover,header.top nav a.joinbtn:focus-visible{background
 @keyframes joinglow{0%,100%{box-shadow:0 0 0 3px rgba(255,122,26,.35),0 4px 12px rgba(0,0,0,.3)}50%{box-shadow:0 0 0 7px rgba(255,122,26,.15),0 4px 12px rgba(0,0,0,.3)}}
 @media(prefers-reduced-motion:reduce){header.top nav a.joinbtn{animation:none}}
 @media(max-width:860px){header.top nav a.joinbtn{justify-content:center;margin:6px 0}}
+
+/* Member sign in directly under the logo */
+header.top .brandcol{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto;padding:4px 0}
+header.top .brandcol .brand img{margin:0 2px}
+header.top .brandcol .acct{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0;width:100%}
+header.top .brandcol .acct a{text-align:center;font-size:.85rem;padding:5px 12px}
+@media(max-width:860px){header.top .brandcol .acct{display:flex;margin:0}nav.main.open ~ .acct{display:none}header.top .brandcol .acct a{font-size:.74rem;padding:4px 8px}}
