@@ -183,11 +183,26 @@ Deno.serve(async (req) => {
       return json({ members });
     }
 
+    if (action === "memberstatus") {
+      const accounts: string[] = [], pending: string[] = [];
+      for (let page = 1; page <= 10; page++) {
+        const ul = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+        const list = (ul.data?.users || []) as any[];
+        for (const x of list) { const em = String(x.email || "").toLowerCase(); if (em) (x.last_sign_in_at ? accounts : pending).push(em); }
+        if (list.length < 1000) break;
+      }
+      const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+      const { count } = await admin.from("desk_docs").select("id", { count: "exact", head: true }).eq("collection", "memberInvites").gte("updated_at", since);
+      return json({ ok: true, accounts, pending, sentLast24h: count || 0 });
+    }
+
     const email = String(b.email || "").trim().toLowerCase();
     if (!EMAIL_RE.test(email)) return json({ error: "Type a valid email address." }, 400);
 
     if (action === "memberinvite") {
-      await inviteMember(email, String(b.name || "").trim());
+      const nm = String(b.name || "").trim();
+      await inviteMember(email, nm);
+      await admin.from("desk_docs").upsert({ collection: "memberInvites", id: email, data: { email, name: nm, sentAt: new Date().toISOString(), by: me.email, bulk: !!b.bulk }, updated_at: new Date().toISOString() }, { onConflict: "collection,id" });
       return json({ ok: true });
     }
     if (action === "invite" || action === "resend") {

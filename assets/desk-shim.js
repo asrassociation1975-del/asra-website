@@ -141,6 +141,7 @@
   };
 
   /* ---------- the pieces of the Claude page runtime that ASRA Command asks for ---------- */
+  window.ASRADeskMail = mail;
   function sendVia(name, p){
     if (name === "outlook_send_mail"){
       return mail({ action:"send", to:p.to||[], cc:p.cc||[], bcc:p.bcc||[], subject:p.subject||"", html:p.body||"" }).then(function(){ return { payload:{} }; }, function(e){ var x = new Error(e.message); x.code = "tool_error"; throw x; });
