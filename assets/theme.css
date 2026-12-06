@@ -579,3 +579,4 @@ header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3p
 .prmuted{color:var(--muted);font-size:.9rem;margin-top:10px}.prwarn{color:#9a5b00;font-size:.9rem;margin-top:8px}.prfoot{color:var(--muted);font-size:.9rem}
 .prwrap .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}.prwrap .kpi{border:1px solid #cfdceb;border-radius:8px;padding:12px;background:#f7fafd}
 .prwrap .kpi .label{font-size:.75rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:700}.prwrap .kpi .value{font-size:1.35rem;font-weight:700;margin:4px 0}.prwrap .kpi .value.pos{color:#1a7a3d}.prwrap .kpi .value.neg{color:#b03a2e}.prwrap .kpi .note{font-size:.8rem;color:var(--muted)}
+.prwrap{padding-left:20px;padding-right:20px}.prbtns{display:flex;gap:10px;flex-wrap:wrap}#prSuggest .f{margin-top:10px}

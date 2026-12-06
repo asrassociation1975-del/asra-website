@@ -85,5 +85,6 @@
     function ok(){b.textContent='Copied'}function bad(){b.textContent='Select the numbers and copy them'}
     try{navigator.clipboard.writeText(t).then(ok,bad)}catch(e){bad()}setTimeout(function(){b.textContent='Copy summary'},2500)});
   $('prClear').addEventListener('click',reset);
+  var sb=$('prSugBtn');if(sb)sb.addEventListener('click',function(){var d=$('prSuggest');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){var f=$('s_name');if(f)f.focus({preventScroll:true})},400)});
   reset();
 })();
