@@ -22,16 +22,18 @@
       if(r.error)out('out-up',r.error.message,true);else out('out-up','Check your email to confirm your account, then sign in.');
     });
   });
+  var hash0=location.hash;
   if(/type=(invite|recovery)/.test(location.hash)&&A.configured){
     $('pane-in').hidden=true;$('pane-up').hidden=true;$('pane-rs').hidden=true;$('pane-pw').hidden=false;
     document.querySelector('.tabs').hidden=true;
+    A.ready.then(function(){return A.client.auth.getSession()}).then(function(r){var u=r.data&&r.data.session&&r.data.session.user;if(u&&u.email){$('pw_who').textContent='Your username is your email address, '+u.email+'.'}});
     $('pane-pw').addEventListener('submit',function(e){
       e.preventDefault();var pw=$('pw_new').value;
       if(pw.length<8){out('out-pw','Please use at least 8 characters.',true);return}
       A.ready.then(function(){return A.client.auth.getSession()}).then(function(r){
         if(!r.data.session){out('out-pw','This link has expired. Ask for a new invite or use Reset password.',true);return}
         A.client.auth.updateUser({password:pw}).then(function(x){
-          if(x.error)out('out-pw',x.error.message,true);else{out('out-pw','Password saved. Taking you to the forum.');setTimeout(function(){location.href='/forum/'},900)}
+          if(x.error)out('out-pw',x.error.message,true);else{out('out-pw',/type=invite/.test(hash0)?'Password saved. Next, you will set up your profile.':'Password saved. Taking you to the forum.');setTimeout(function(){location.href=/type=invite/.test(hash0)?'/forum/?welcome=1':'/forum/'},900)}
         });
       });
     });

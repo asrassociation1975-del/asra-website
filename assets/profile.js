@@ -52,10 +52,11 @@
   };
   function group(title,key,sel){var d=el('details','pgroup');d.open=true;d.appendChild(el('summary','',title));var g=el('div','pgrid');LISTS[key].forEach(function(n,i){var l=el('label','pchk'),c=inp('checkbox');c.value=n;c.checked=sel.indexOf(n)>-1;c.setAttribute('data-k',key);l.appendChild(c);l.appendChild(document.createTextNode(' '+n));g.appendChild(l)});d.appendChild(g);return d}
   function picked(root,key){return Array.prototype.map.call(root.querySelectorAll('input[data-k="'+key+'"]:checked'),function(c){return c.value})}
-  function edit(){
+  function edit(opt){
     var u=A.user;if(!u)return;var md=u.user_metadata||{};
     var m=modal('Your member profile'),b=m.box;
     b.appendChild(el('p','hint','Other signed in members can open this when they click your name in the forum. Your email and phone stay private unless you choose to share them below.'));
+    if(opt&&opt.welcome){var wp=el('p','hint','Welcome to ASRA. Take a minute to tell other members about yourself. You can skip this and finish it later with the Update member profile button at the top of any page.');wp.style.fontWeight='700';b.insertBefore(wp,b.children[1]||null)}
     var f=el('form','f');f.noValidate=true;
     var name=inp('text',80),co=inp('text',100),role=inp('text',100),exp=inp('text',200),bio=el('textarea'),li=inp('url',200),web=inp('text',200),em=inp('email',120),ph=inp('tel',40),se=inp('checkbox'),sp=inp('checkbox');
     bio.maxLength=600;
