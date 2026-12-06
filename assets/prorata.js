@@ -31,7 +31,7 @@
           else{ref=prem*(1-ef/100);pen=un-ref;rate=ef}}
         if(!bad&&mnp>0){var cap=prem*(1-mnp/100);if(ref>cap){adj=ref-cap;ref=Math.max(cap,0)}}
         if(bad)o.cmsg=bad;else{
-        c=comm!==null&&comm>0?{pct:comm,back:ref*comm/100}:null;
+        c=comm!==null&&comm>0?{pct:comm,back:ref*comm/100,total:prem*comm/100,earned:prem*comm/100-ref*comm/100}:null;
         o.cancel={raw:raw,used:used,remaining:rem,earned:earned,unearned:un,penalty:pen,refund:ref,rate:rate,short:isShort||isCar,car:isCar,minAdj:adj,minPct:mnp,factor:prem>0?ref/prem:0,comm:c,before:raw<0,after:raw>term,flat:used===0}}}}
     if(add&&addPrem!==null&&addPrem>=0){var r2=days(add,exp),rm=Math.min(Math.max(r2,0),term);
       o.added={raw:r2,remaining:rm,charge:addPrem*rm/term,annual:addPrem,before:days(eff,add)<0,after:r2<0}}
@@ -51,7 +51,7 @@
       +(c.short?kpi('Short rate charge',money(c.penalty),c.flat?'No short rate charge on a same day cancellation':(c.car?'Carrier earned factor of '+c.rate+'% instead of the pro rata share':c.rate+'% of the unearned premium kept by the carrier'),'neg'):'')
       +(c.minAdj>0?kpi('Minimum earned adjustment',money(c.minAdj),'Held back to meet the '+c.minPct+'% minimum earned premium','neg'):'')
       +kpi(c.short?'Return premium (short rate)':'Return premium (pro rata)',money(c.refund),'Amount owed back to the customer','pos')
-      +(c.comm?kpi('Unearned commission',money(c.comm.back),c.comm.pct+'% commission on the return premium','neg'):'')+'</div>';
+      +(c.comm?kpi('Total term commission',money(c.comm.total),c.comm.pct+'% of the term premium')+kpi('Earned commission',money(c.comm.earned),'Commission the agency keeps')+kpi('Unearned commission',money(c.comm.back),c.comm.pct+'% commission on the return premium','neg'):'')+'</div>';
     if(c.before)h+='<div class="prwarn">The cancellation date is before the effective date, so the whole premium comes back.</div>';
     if(c.after)h+='<div class="prwarn">The cancellation date is after the expiration date, so nothing is left to return.</div>';
     return h}
@@ -77,7 +77,7 @@
       if(c.short)L.push((c.car?'Carrier earned factor ('+c.rate+'%) adjustment: ':'Short rate charge ('+c.rate+'%): ')+money(c.penalty));
       if(c.minAdj>0)L.push('Minimum earned adjustment ('+c.minPct+'%): '+money(c.minAdj));
       L.push('Return premium'+(c.short?' (short rate)':' (pro rata)')+': '+money(c.refund));
-      if(c.comm)L.push('Unearned commission ('+c.comm.pct+'%): '+money(c.comm.back))}
+      if(c.comm){L.push('Total term commission ('+c.comm.pct+'%): '+money(c.comm.total));L.push('Earned commission: '+money(c.comm.earned));L.push('Unearned commission: '+money(c.comm.back))}}
     if(r.added)L.push('Added coverage for the rest of the term: '+money(r.added.charge)+' ('+r.added.remaining+' of '+r.term+' days)');
     if(r.ext&&!r.ext.bad)L.push('Extended term: '+r.ext.days+' added days to '+long(parse(s.newExp))+', extension premium '+money(r.ext.charge)+', new total premium '+money(r.ext.newTotal));
     L.push('For convenience and entertainment only. Not a replacement for company approved tools. Check every calculation against approved tools. The American Special Risks Association has no responsibility for these results.');
