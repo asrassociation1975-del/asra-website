@@ -586,3 +586,8 @@ nav.main a.profilebtn{margin-left:auto}nav.main a.profilebtn+a.signin{margin-lef
 .rrow{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.fcheck{display:block;margin:8px 0}.fnm .fnlink{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-decoration:underline dotted}
 @media(max-width:860px){nav.main a.profilebtn{margin-left:0;text-align:center}}
 @media(min-width:861px){header.top .bar{justify-content:flex-start}header.top nav.main{flex:0 1 900px;max-width:900px}}
+
+/* suggestion box */
+nav.main a.sugbox{display:inline-flex;align-items:center;gap:6px;background:#f2c14e;color:#0b2f57;font-weight:700;border-radius:999px;padding:6px 14px;margin:0 6px}
+nav.main a.sugbox:hover{background:#ffd56e}nav.main a.sugbox .sbico path:not([stroke="#f2c14e"]){stroke:#0b2f57}nav.main a.sugbox .sbico path[stroke="#f2c14e"]{stroke:#b8741a}
+.sbhero{text-align:center;color:#0b4f8a;margin:0 0 10px}.sbhero svg path[stroke="#f2c14e"]{stroke:#e0a21b}

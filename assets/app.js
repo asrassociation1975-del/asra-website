@@ -83,8 +83,8 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
   prepare('contactForm','contactOut',function(){return val('c_subject')},function(){
     return 'Name: '+val('c_name')+'\nEmail: '+val('c_email')+'\nPhone: '+val('c_phone')+'\nCompany: '+val('c_company')+'\n\n'+val('c_msg');
   },['c_name','c_email','c_subject','c_msg']);
-  prepare('sugForm','sugOut',function(){return 'Pro Rata Calculator suggestion: '+val('s_type')},function(){
-    return 'Name: '+val('s_name')+'\nEmail: '+val('s_email')+'\nCompany: '+val('s_company')+'\nPage: '+location.href+'\nAbout: '+val('s_type')+'\n\n'+val('s_msg');
+  prepare('sugForm','sugOut',function(){return 'Suggestion box: '+val('s_type')},function(){
+    return 'Name: '+val('s_name')+'\nEmail: '+val('s_email')+'\nCompany: '+val('s_company')+'\nSent from: '+(document.referrer||location.href)+'\nAbout: '+val('s_type')+'\n\n'+val('s_msg');
   },['s_name','s_email','s_type','s_msg']);
   prepare('eventForm','eventOut',function(){return 'Event notice list'},function(){
     return 'Name: '+val('e_name')+'\nEmail: '+val('e_email')+'\nCities: '+(checked('e_city')||'Any');
