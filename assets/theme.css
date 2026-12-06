@@ -630,3 +630,5 @@ nav.main a.sugbox:hover{background:#ffd56e}nav.main a.sugbox .sbico path:not([st
 .cropzoom{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;color:#0b2f57}.cropzoom input{width:200px}
 .pavhead{margin:0 0 8px}
 .dircard .dtop{display:flex;align-items:center;gap:12px}.dircard .dtx{min-width:0}.dircard .dtop+.dcontact{margin-top:8px}
+a.cowl{color:#0b6aa8;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+a.cowl::after{content:" \2197";font-size:.85em;text-decoration:none;display:inline-block}

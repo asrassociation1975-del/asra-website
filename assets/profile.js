@@ -117,7 +117,7 @@
     body.innerHTML='';
     if(!d){body.appendChild(el('p','','This member has not filled in a profile yet.'));return}
     if(titleEl){titleEl.textContent=d.display_name||fallbackName||'Member profile';var pe=titleEl.parentNode.querySelector('.pavhead');if(!pe){pe=el('div','pavhead');titleEl.parentNode.insertBefore(pe,titleEl)}pe.innerHTML='';pe.appendChild(avatarEl(d.avatar_url,d.display_name||fallbackName,64))}
-    if(d.role_title||d.company){var sp0=el('p','prsub');if(d.role_title)sp0.appendChild(document.createTextNode(d.role_title+(d.company?' at ':'')));if(d.company){var ws=safeSite(d.website);if(ws){var ca=el('a','',d.company);ca.href=ws;ca.target='_blank';ca.rel='noopener';sp0.appendChild(ca)}else sp0.appendChild(document.createTextNode(d.company))}body.appendChild(sp0)}
+    if(d.role_title||d.company){var sp0=el('p','prsub');if(d.role_title)sp0.appendChild(document.createTextNode(d.role_title+(d.company?' at ':'')));if(d.company){var ws=safeSite(d.website);if(ws){var ca=el('a','cowl',d.company);ca.title='Opens the company website';ca.href=ws;ca.target='_blank';ca.rel='noopener';sp0.appendChild(ca)}else sp0.appendChild(document.createTextNode(d.company))}body.appendChild(sp0)}
     if(d.bio){var p=el('p','',d.bio);p.style.whiteSpace='pre-wrap';body.appendChild(p)}
     [['I am a',d.member_types],['Products',d.products],['Skills',d.skills],['Also known for',tags(d.expertise)]].forEach(function(x){if(x[1]&&x[1].length){var w=el('p','');w.appendChild(el('strong','',x[0]+': '));w.appendChild(document.createTextNode(x[1].join(', ')));body.appendChild(w)}});
     var l=safeLinkedIn(d.linkedin);if(l){var p2=el('p',''),a=el('a','','LinkedIn profile');a.href=l;a.target='_blank';a.rel='noopener';p2.appendChild(a);body.appendChild(p2)}

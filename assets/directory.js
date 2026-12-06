@@ -16,9 +16,9 @@
     out.forEach(function(d){
       var b=el('div','dircard');b.setAttribute('tabindex','0');b.setAttribute('role','button');b.setAttribute('aria-label','Open profile for '+(d.display_name||'member'));
       var top=el('div','dtop');top.appendChild(P.avatar(d.avatar_url,d.display_name,52));var tx=el('div','dtx');tx.appendChild(el('h3','',d.display_name||'Member'));top.appendChild(tx);b.appendChild(top);
-      function link(t,href,pre){var a=el('a','',t);a.href=href;a.target='_blank';a.rel='noopener';a.addEventListener('click',function(e){e.stopPropagation()});return a}
+      function link(t,href,cls){var a=el('a',cls||'',t);a.href=href;a.target='_blank';a.rel='noopener';if(cls==='cowl')a.title='Opens the company website';a.addEventListener('click',function(e){e.stopPropagation()});return a}
       if(d.role_title||d.company){var sub=el('div','dsub');if(d.role_title)sub.appendChild(document.createTextNode(d.role_title+(d.company?' at ':'')));
-        if(d.company){var ws=P.safeSite(d.website);if(ws)sub.appendChild(link(d.company,ws));else sub.appendChild(document.createTextNode(d.company))}tx.appendChild(sub)}
+        if(d.company){var ws=P.safeSite(d.website);if(ws)sub.appendChild(link(d.company,ws,'cowl'));else sub.appendChild(document.createTextNode(d.company))}tx.appendChild(sub)}
       var ct=el('div','dcontact'),li=P.safeLinkedIn(d.linkedin),any=false;
       function add(node){if(any)ct.appendChild(document.createTextNode('  \u00b7  '));ct.appendChild(node);any=true}
       if(d.email)add(link(d.email,'mailto:'+d.email));
