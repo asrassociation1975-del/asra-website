@@ -305,6 +305,7 @@ tfoot td{font-weight:700; border-bottom:none; border-top:2px solid var(--border)
 }
 .badge.good{background:var(--good-bg); color:var(--good)}
 .inv-board td{background:#e8e1f7}
+.inv-evrow{cursor:pointer}.inv-evrow:hover td{background:#f3f7fb}.inv-evd>td{background:#f8fafc;padding:12px !important}.badge.pending{background:#fdf1d6;color:#8a5a00}
 #invBody table.data{border-collapse:separate;border-spacing:0 6px}
 #invBody table.data tbody td{border-top:1px solid #8aa0b8;border-bottom:1px solid #8aa0b8;padding-top:9px;padding-bottom:9px}
 #invBody table.data tbody td:first-child{border-left:1px solid #8aa0b8;border-radius:8px 0 0 8px}
@@ -4169,7 +4170,7 @@ function mnDownload(){
 }
 
 /* ---------- member invites: bulk onboarding ---------- */
-var INV = { filter:"12", hideAcct:true, hideInv:true, q:"", sel:new Set(), st:null, stErr:"", stLoading:false, view:"not", busy:false, stop:false };
+var INV = { openEv:{}, filter:"12", hideAcct:true, hideInv:true, q:"", sel:new Set(), st:null, stErr:"", stLoading:false, view:"not", busy:false, stop:false };
 var INV_MAX = 50, INV_GAP = 1500;
 var INV_MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
 function invEvDate(e){
@@ -4188,10 +4189,11 @@ function invRows(){
   sendPeople().forEach(function(p){
     var row = p.row, regSrc = row.srcs.filter(function(s){ return s.type==="Registrant"; }), att = [];
     regSrc.forEach(function(s){ regsOf(s.id).forEach(function(r){ var ev = A.events.get(r.eventSlug), dd = invEvDate(ev); if (regAttended(r) && !(ev && ev.current) && !(dd && dd>new Date()) && att.indexOf(r.eventSlug)<0) att.push(r.eventSlug); }); });
+    var evsAll = []; regSrc.forEach(function(s){ regsOf(s.id).forEach(function(r){ if (regAttended(r) && evsAll.indexOf(r.eventSlug)<0) evsAll.push(r.eventSlug); }); });
     var last = null; att.forEach(function(sl){ var d = invEvDate(A.events.get(sl)); if (d && (!last || d>last.d)) last = { d:d, slug:sl }; });
     var rec = (regSrc[0] && regSrc[0].rec) || row.srcs[0].rec || {};
     var first = norm(rec.first) || norm(p.name).split(/\s+/)[0];
-    out.push({ key:p.key, name:p.name, first:first, company:row.company||"", email:p.addrs[0], low:lower(p.addrs[0]), lows:(p.allAddrs||p.addrs).map(lower), att:att, inWin:att.filter(invCounts), last:last, skip:!!p.skip });
+    out.push({ key:p.key, name:p.name, first:first, company:row.company||"", email:p.addrs[0], low:lower(p.addrs[0]), lows:(p.allAddrs||p.addrs).map(lower), att:att, evs:evsAll, inWin:att.filter(invCounts), last:last, skip:!!p.skip });
   });
   return out.sort(function(a,b){ return byText(a.name,b.name); });
 }
@@ -4200,8 +4202,8 @@ function invState(p){
   if (p.skip) return { k:"skip", t:"Do not email" };
   if (invAcct(p)) return { k:"acct", t:"Has an account" };
   var inv = S.invites && S.invites[p.low];
-  if (inv && inv.sentAt) return { k:"inv", t:"Invited "+new Date(inv.sentAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) };
-  if (INV.st && (p.lows||[p.low]).some(function(a){ return INV.st.pending.has(a); })) return { k:"inv", t:"Invited" };
+  if (inv && inv.sentAt) return { k:"inv", t:"Pending, invited "+new Date(inv.sentAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) };
+  if (INV.st && (p.lows||[p.low]).some(function(a){ return INV.st.pending.has(a); })) return { k:"inv", t:"Pending, invited" };
   return { k:"new", t:"Not invited" };
 }
 function invVisible(rows){
@@ -4253,7 +4255,7 @@ function renderInvites(){
   var evHtml = '<details class="card" open><summary style="cursor:pointer;font-weight:700">Which events count toward the 12 month rule</summary>'+
     '<p class="sub" style="margin:8px 0">Anyone who attended one of the events marked Counts, which took place between '+esc(invFmt(cut))+' and today, is a member and can be invited. Check each date. Where an event only has a month, I used the last day of that month, so change it to the real date if that matters.</p>'+
     '<div class="table-wrap"><table class="data"><thead><tr><th>Event</th><th>Label</th><th>Date</th><th class="num-col">Attendees</th><th>Counts</th></tr></thead><tbody>'+
-    evRows.map(function(x){ return '<tr><td>'+esc(x.e.name)+'</td><td>'+esc(x.e.dateLabel||"")+'</td><td><input type="date" data-evd="'+esc(x.slug)+'" value="'+esc(invIso(x.d))+'" aria-label="Date of '+esc(x.e.name)+'">'+(x.est?' <span class="hint">estimated</span>':(x.d?'':' <span class="hint">date needed</span>'))+'</td><td class="num-col">'+x.n+'</td><td>'+(x.counts?'<span class="badge good">Counts</span>':'<span class="badge">Does not count</span>')+'</td></tr>'; }).join("")+
+    evRows.map(function(x){ var op = !!INV.openEv[x.slug]; return '<tr class="inv-evrow" data-evx="'+esc(x.slug)+'" tabindex="0" role="button" aria-expanded="'+op+'" title="Click to see who attended"><td>'+(op?'&#9662; ':'&#9656; ')+esc(x.e.name)+'</td><td>'+esc(x.e.dateLabel||"")+'</td><td><input type="date" data-evd="'+esc(x.slug)+'" value="'+esc(invIso(x.d))+'" aria-label="Date of '+esc(x.e.name)+'">'+(x.est?' <span class="hint">estimated</span>':(x.d?'':' <span class="hint">date needed</span>'))+'</td><td class="num-col">'+x.n+'</td><td>'+(x.counts?'<span class="badge good">Counts</span>':'<span class="badge">Does not count</span>')+'</td></tr>'+(op?'<tr class="inv-evd"><td colspan="5" data-evp="'+esc(x.slug)+'">'+invEvPanel(x.slug, rows)+'</td></tr>':''); }).join("")+
     '</tbody></table></div></details>';
   var warn = '<details class="card" open><summary style="cursor:pointer;font-weight:700">Before you send: spam and sending limits</summary><ul style="margin:8px 0 0 18px;line-height:1.55">'+
     '<li>Invites go out one at a time from the ASRA Gmail account, up to '+INV_MAX+' in each batch, with a short pause between them.</li>'+
@@ -4297,6 +4299,7 @@ function renderInvites(){
   var t; $("#invQ").oninput = function(){ INV.q = this.value; clearTimeout(t); t = setTimeout(function(){ invDraw(rows); }, 150); };
   $$("[data-evd]", body).forEach(function(inp){ inp.onchange = function(){ var slug = inp.getAttribute("data-evd"); if (!S.db) return; S.db.collection("events").doc(slug).update({ eventDate:inp.value||"" }).then(function(){ var e = A.events.get(slug); if (e) e.eventDate = inp.value||""; toast("Event date saved."); renderInvites(); }, function(er){ toast("Could not save: "+((er&&er.message)||er), true); }); }; });
   invDraw(rows, _it);
+  invEvBind(body, rows);
   _sc.forEach(function(x){ x[0].scrollTop = x[1]; }); window.scrollTo(0, _py);
 }
 function invDraw(rows, keepTop){
@@ -4367,6 +4370,44 @@ function invTest2(me){
   var w = openWin("Send a test", "<p>This sends the member invitation to <b>"+esc(me)+"</b> so you can see exactly what people will get. Because you already have an account, the link may ask you to choose a new password, so you can ignore it after looking.</p>", '<button class="btn secondary" id="tNo">Cancel</button><button class="btn" id="tYes">Send the test</button>', { sticky:true });
   $("#tNo").onclick = w.close;
   $("#tYes").onclick = function(){ w.close(); window.ASRADeskMail({ action:"memberinvite", email:me, name:"" }).then(function(){ toast("Test sent to "+me+"."); }, function(e){ toast("Test failed: "+(e&&e.message||e), true); }); };
+}
+function invEvPanel(slug, rows){
+  var ppl = rows.filter(function(p){ return (p.evs||[]).indexOf(slug)>=0; });
+  var nNew = ppl.filter(function(p){ return invState(p).k==="new"; }).length, nPend = ppl.filter(function(p){ return invState(p).k==="inv"; }).length, nAcct = ppl.filter(function(p){ return invState(p).k==="acct"; }).length;
+  var nSel = ppl.filter(function(p){ return INV.sel.has(p.key); }).length, nTot = INV.sel.size;
+  var h = '<div class="inv-evp"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px"><span style="font-weight:600">'+ppl.length+' with an email address: '+nAcct+' activated, '+nPend+' pending, '+nNew+' not invited.</span><span style="flex:1"></span>'+
+    '<button type="button" class="btn secondary small" data-evsel="next" data-ev="'+esc(slug)+'">Select the next '+INV_MAX+' not invited</button>'+
+    '<button type="button" class="btn secondary small" data-evsel="all" data-ev="'+esc(slug)+'">Select everyone not invited</button>'+
+    '<button type="button" class="btn secondary small" data-evsel="none" data-ev="'+esc(slug)+'">Clear selection</button>'+
+    '<button type="button" class="btn" data-evsel="send" data-ev="'+esc(slug)+'"'+(nTot&&!INV.stErr&&INV.st?'':' disabled')+'>'+(nTot?'Send invites to '+nTot:'Send invites')+'</button></div>'+
+    '<p class="hint" style="margin:0 0 8px">'+nTot+' selected in all. Up to '+INV_MAX+' can go out at a time. Pending means an invite was sent and the person has not signed in yet.</p>'+
+    '<div class="table-wrap" style="max-height:50vh;overflow:auto"><table class="data"><thead><tr><th></th><th>Name</th><th>Company</th><th>Email</th><th>Status</th></tr></thead><tbody>'+
+    (ppl.length ? ppl.map(function(p){ var st = invState(p), can = st.k==="new"||st.k==="inv";
+      return '<tr><td><input type="checkbox" data-evk="'+esc(p.key)+'" '+(INV.sel.has(p.key)?"checked ":"")+(can?"":"disabled ")+'aria-label="Select '+esc(p.name)+'"></td><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td><td><span class="badge'+(st.k==="acct"?" good":(st.k==="inv"?" pending":""))+'">'+esc(st.t)+'</span></td></tr>'; }).join("") : '<tr><td colspan="5" class="empty">No attendees with an email address.</td></tr>')+
+    '</tbody></table></div></div>';
+  return h;
+}
+function invEvBind(body, rows){
+  $$("[data-evx]", body).forEach(function(tr){
+    function tog(e){ if (e.target.closest("input,select,button,a")) return; var k = tr.getAttribute("data-evx"); INV.openEv[k] = !INV.openEv[k]; renderInvites(); }
+    tr.onclick = tog; tr.onkeydown = function(e){ if (e.key==="Enter" || e.key===" "){ e.preventDefault(); tog(e); } };
+  });
+  $$("[data-evp]", body).forEach(function(td){
+    var slug = td.getAttribute("data-evp");
+    function redo(){ var w = td.querySelector(".table-wrap"), t = w ? w.scrollTop : 0; td.innerHTML = invEvPanel(slug, rows); var w2 = td.querySelector(".table-wrap"); if (w2) w2.scrollTop = t; wire(); if ($("#invList")) invDraw(rows, ($("#invList .table-wrap")||{}).scrollTop||0); }
+    function wire(){
+      $$("[data-evk]", td).forEach(function(cb){ cb.onchange = function(){ var k = cb.getAttribute("data-evk"); if (cb.checked){ if (INV.sel.size>=INV_MAX){ cb.checked = false; toast("Up to "+INV_MAX+" at a time. Send this batch first.", true); return; } INV.sel.add(k); } else INV.sel.delete(k); redo(); }; });
+      $$("[data-evsel]", td).forEach(function(bt){ bt.onclick = function(){
+        var a = bt.getAttribute("data-evsel"), ppl = rows.filter(function(p){ return (p.evs||[]).indexOf(slug)>=0; }), fresh = ppl.filter(function(p){ return invState(p).k==="new"; });
+        if (a==="send"){ invConfirm(rows); return; }
+        if (a==="none"){ INV.sel.clear(); redo(); return; }
+        var room = INV_MAX - INV.sel.size, add = fresh.filter(function(p){ return !INV.sel.has(p.key); });
+        if (a==="all" && add.length>room) toast("Selected "+room+". Up to "+INV_MAX+" can go out at a time. Send this batch, then select again.");
+        add.slice(0, Math.max(0, room)).forEach(function(p){ INV.sel.add(p.key); }); redo();
+      }; });
+    }
+    wire();
+  });
 }
 function invConfirm(rows){
   var picks = rows.filter(function(p){ return INV.sel.has(p.key); });
