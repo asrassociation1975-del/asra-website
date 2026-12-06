@@ -60,7 +60,7 @@
     { title: 'Past Event Presentations', text: 'Slides and materials from earlier ASRA events, for members who could not attend or want a refresher.', t: ['#sideNav a[href="/presentations/"]'], side: true },
     { title: 'Pro Rata Calculator', text: 'Work out a pro rata cancellation refund in seconds. Enter the details and spin the wheel. It is for convenience only, so check results against your approved tools.', t: ['#sideNav a[href="/resources/pro-rata-calculator/"]'], side: true },
     { title: 'SERFF State Filings', text: 'Shortcuts for finding rate and form filings by state.', t: ['#sideNav a[href="/resources/serff-state-filings/"]'], side: true },
-    { title: 'Lines of Business', text: 'Plain language topic pages, such as accident and health and surplus lines, each with related articles, regulators and companies.', t: [grp('lines of business')], side: true },
+    { title: 'A&H Lines of Business', text: 'Plain language topic pages on accident and health lines, each with related articles, regulators and companies.', t: [grp('a&h lines of business')], side: true },
     { title: 'You are all set', text: 'That is the tour. You can take it again any time with the Take a Tour button. Welcome to ASRA.' }
   ];
 
