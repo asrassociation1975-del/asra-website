@@ -216,6 +216,7 @@
     var bar = document.createElement("div"); bar.id = "deskBar";
     var html = "";
     if (role === "admin") html += '<button class="pri" type="button" id="dbAdmin">Board access</button>';
+    if (role === "admin") html += '<button type="button" id="dbBackup">Back up data</button>';
     if (role === "admin") html += '<button type="button" id="dbImp">Import data</button>';
     html += '<button type="button" id="dbPw">Change password</button>';
     html += '<button type="button" id="dbOut">Sign out</button>';
