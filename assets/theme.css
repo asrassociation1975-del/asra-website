@@ -565,3 +565,9 @@ header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3p
 .rbox .rrow{margin-top:16px}.rbox pre{white-space:pre-wrap;max-height:220px;overflow:auto}
 .fco{color:var(--muted);font-size:.95rem;font-weight:400}.fco a{color:#0878b8;font-weight:700}
 .fedited{margin-left:auto;color:var(--muted);font-size:.85rem;font-style:italic}
+
+/* pro rata calculator */
+.prhero{margin:0 auto 22px;text-align:center}.prhero img{width:100%;max-width:340px;height:auto;display:inline-block;filter:drop-shadow(0 8px 14px rgba(11,47,87,.28))}
+.prwrap .f{max-width:760px}.prtab{width:100%;border-collapse:collapse;background:#fff;margin:10px 0}.prtab th,.prtab td{padding:9px 12px;border:1px solid var(--line);text-align:left}.prtab th{width:46%;background:#f2f7fb}.prtab tr.big th,.prtab tr.big td{font-weight:700;background:#e4f3ea;font-size:1.05rem}
+.prwrap select,.prwrap input{max-width:100%}
+.prwrap .field[hidden],.prwrap [hidden]{display:none!important}
