@@ -729,4 +729,4 @@ main .wrap.band{padding-left:24px;padding-right:24px;box-sizing:border-box}
 .statelist li{background:#e9f1f8;border:1px solid #c7d8e6;border-left:4px solid #0878b8;border-radius:8px;padding:7px 12px;margin:0 0 10px}
 @media(max-width:600px){.assoc .alist{padding:10px 10px 4px}.assoc .alist li{padding:10px 12px}.companies .co{padding:16px 16px}}
 
-.pwbanner{flex-wrap:wrap;text-align:center}.pwbanner .pwmain{flex:0 0 100%}.pwbanner .pwcomm{flex:0 0 100%;margin-top:4px;font-size:.85em;font-weight:700;animation:none}
+.pwbanner{flex-wrap:wrap;text-align:center}.pwbanner .pwmain{flex:0 0 100%}.pwbanner .pwcomm{flex:0 0 100%;margin-top:4px;font-size:.85em;font-weight:700;animation:none;color:#c0281b}
