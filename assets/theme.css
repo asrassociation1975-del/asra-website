@@ -478,7 +478,8 @@ body:has(.sidenav) .browse-btn{background:#0878b8}
 .sidenav .sidegrp>a{padding-left:8px}
 
 /* Header logo matches the home page logo: same artwork with a white ring */
-header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3px 2px}
+header.top .brand img{height:84px;width:84px;box-shadow:0 0 0 2px #fff;margin:4px 2px}
+@media(max-width:860px){header.top .brand img{height:62px;width:62px;margin:3px 2px}}
 
 /* footer contact button, terms of use page */
 .help{padding:14px 0 8px}
