@@ -82,15 +82,17 @@
     if(r.ext&&!r.ext.bad)L.push('Extended term: '+r.ext.days+' added days to '+long(parse(s.newExp))+', extension premium '+money(r.ext.charge)+', new total premium '+money(r.ext.newTotal));
     return L.join('\n')}
   var map={prPrem:'prem',prEff:'eff',prExp:'exp',prCan:'cancel',prMethod:'method',prSr:'sr',prComm:'comm',prMin:'min',prTermSel:'term',prAddPrem:'addPrem',prAddDate:'addDate',prNewExp:'newExp'};
-  function calc(){var r=calcData(S);wheel(r);$('prRes').innerHTML=html(r);$('prAddRes').innerHTML=addHtml(r);$('prExtRes').innerHTML=extHtml(r);$('prSrWrap').hidden=S.method==='pro';$('prSrLabel').textContent=S.method==='carrier'?'Carrier earned premium factor, %':'Short rate charge, % of unearned';$('prSrHint').textContent=S.method==='carrier'?'The share of premium the carrier says is earned. It cannot be lower than the pro rata share.':'Many carriers keep 10%. Use the rate your carrier states.';return r}
+  function calc(){var r=calcData(S);wheel(r);if(spun&&!r.cancel){spun=false}$('prRes').innerHTML=spun?html(r):prompt(r);$('prAddRes').innerHTML=addHtml(r);$('prExtRes').innerHTML=extHtml(r);$('prSrWrap').hidden=S.method==='pro';$('prSrLabel').textContent=S.method==='carrier'?'Carrier earned premium factor, %':'Short rate charge, % of unearned';$('prSrHint').textContent=S.method==='carrier'?'The share of premium the carrier says is earned. It cannot be lower than the pro rata share.':'Many carriers keep 10%. Use the rate your carrier states.';return r}
+  var spun=false,spinning=false;
+  function prompt(r){return r.cancel?'<div class="prready">Everything is in. Press <strong>Spin the wheel to calculate</strong>.</div>':(r.termOk?'<div class="prmuted">Enter the premium and the cancellation date, then spin the wheel.</div>':'<div class="prmuted">'+esc(r.msg)+'</div>')}
   function fill(){Object.keys(map).forEach(function(id){$(id).value=S[map[id]]})}
-  function reset(){S={prem:'',eff:'',exp:'',expTouched:false,cancel:iso(new Date()),method:'pro',sr:'10',comm:'',min:'',term:'12',addPrem:'',addDate:'',newExp:''};fill();calc()}
+  function reset(){spun=false;S={prem:'',eff:'',exp:'',expTouched:false,cancel:iso(new Date()),method:'pro',sr:'10',comm:'',min:'',term:'12',addPrem:'',addDate:'',newExp:''};fill();calc()}
   Object.keys(map).forEach(function(id){var el=$(id),k=map[id];
-    el.addEventListener('input',function(){S[k]=el.value;
+    el.addEventListener('input',function(){S[k]=el.value;if(['prAddPrem','prAddDate','prNewExp'].indexOf(id)<0&&!spinning)spun=false;
       if(id==='prEff'&&S.term!=='custom'){S.exp=termExp();$('prExp').value=S.exp}
       if(id==='prExp'&&S.exp&&S.term!=='custom'){S.term='custom';$('prTermSel').value='custom'}
       calc()});
-    el.addEventListener('change',function(){S[k]=el.value;if(id==='prTermSel'&&S.term!=='custom'&&S.eff){S.exp=termExp();$('prExp').value=S.exp}calc()})});
+    el.addEventListener('change',function(){S[k]=el.value;if(['prAddPrem','prAddDate','prNewExp'].indexOf(id)<0&&!spinning)spun=false;if(id==='prTermSel'&&S.term!=='custom'&&S.eff){S.exp=termExp();$('prExp').value=S.exp}calc()})});
   document.querySelectorAll('[data-today]').forEach(function(b){b.addEventListener('click',function(){var el=$(b.getAttribute('data-today'));el.value=iso(new Date());el.dispatchEvent(new Event('input'))})});
   $('prCopy').addEventListener('click',function(){var t=text(S,calc()),b=$('prCopy');
     function ok(){b.textContent='Copied'}function bad(){b.textContent='Select the numbers and copy them'}
@@ -116,9 +118,54 @@
   function wheel(r){
     if(!pwOk)return;var c=r&&r.cancel,mode=S.method==='pro'?'PRO RATA RETURN':'SHORT RATE RETURN';
     $('pwMode').textContent=mode;
-    if(!c){$('pwValue').textContent='\u2014';hadResult=false;return}
-    var f=Math.max(0,Math.min(1,c.factor));$('pwValue').textContent=(f*100).toFixed(2)+'%';
-    var target=((360-angleFor(f))%360+360)%360,cur=((rot%360)+360)%360,delta=(target-cur+360)%360,spin=!hadResult||mode!==lastMode;
-    rot+=spin?360+delta:delta;hadResult=true;lastMode=mode;$('pwDisk').style.transform='rotate('+rot+'deg)'}
+    if(!spinning&&(!spun||!c))$('pwValue').textContent='—';
+    var ok=!!c&&!spinning;$('prSpin').disabled=!ok;$('prSpin2').disabled=!ok;
+    if(!spinning&&!spun)$('pwBanner').textContent=c?'Ready. Spin the wheel to calculate.':'Fill in the details below, then spin the wheel.';
+    $('pwBanner').className='pwbanner'+(c&&!spun&&!spinning?' ready':'')}
+  /* ---------- spin, sound and celebration ---------- */
+  var soundOn=true,AC=null;
+  function ctx(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=false}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}return AC}
+  function blip(c,at,freq,dur,type,vol){var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+0.004);g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+    o.connect(g);g.connect(c.destination);o.start(at);o.stop(at+dur+0.02)}
+  var SPINMS=2800,EXP=3.4;
+  function ease(t){return 1-Math.pow(1-t,EXP)}
+  function inv(p){return 1-Math.pow(1-p,1/EXP)}
+  function sounds(c,total){
+    var now=c.currentTime+0.03,step=9,n=Math.floor(total/step),last=-1,k,tt;
+    for(k=1;k<=n;k++){tt=inv(k*step/total)*SPINMS/1000;if(tt-last<0.028)continue;last=tt;
+      blip(c,now+tt,1300+(k%2)*180,0.035,'square',0.05+0.05*(tt/(SPINMS/1000)))}
+    var f=now+SPINMS/1000+0.04;
+    [523.25,659.25,783.99,1046.5].forEach(function(fr,i){blip(c,f+i*0.11,fr,0.5,'triangle',0.16);blip(c,f+i*0.11,fr*2,0.3,'sine',0.05)});
+    blip(c,f+0.5,1318.5,0.9,'triangle',0.12)}
+  function confetti(){
+    var box=$('prConf');if(!box||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;box.innerHTML='';
+    var cols=['#f2b705','#d94f4f','#1f8a70','#0878b8','#8e5bd6','#ffffff'],i,w=box.offsetWidth,h=box.offsetHeight;
+    for(i=0;i<110;i++){var e=document.createElement('i'),x=w/2,y=h*0.45,ang=Math.random()*Math.PI*2,sp=140+Math.random()*320,dx=Math.cos(ang)*sp,dy=Math.sin(ang)*sp-120;
+      e.style.cssText='left:'+x+'px;top:'+y+'px;background:'+cols[i%cols.length]+';width:'+(6+Math.random()*7)+'px;height:'+(9+Math.random()*9)+'px';box.appendChild(e);
+      e.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+dx+'px,'+(dy+380)+'px) rotate('+(Math.random()*900-450)+'deg)',opacity:0}],{duration:1800+Math.random()*1000,easing:'cubic-bezier(.15,.6,.4,1)',delay:Math.random()*150,fill:'forwards'})}
+    setTimeout(function(){box.innerHTML=''},3200)}
+  function spin(){
+    if(spinning)return;var r=calcData(S),c=r.cancel;if(!c)return;
+    var stage=$('prStage'),reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    try{stage.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}catch(e){}
+    spinning=true;spun=false;wheel(r);$('prRes').innerHTML='<div class="prready">The wheel is spinning...</div>';
+    var f=Math.max(0,Math.min(1,c.factor)),mode=S.method==='pro'?'PRO RATA RETURN':'SHORT RATE RETURN',
+      target=((360-angleFor(f))%360+360)%360,cur=((rot%360)+360)%360,delta=(target-cur+360)%360,total=360*4+delta,from=rot,disk=$('pwDisk');
+    disk.style.transition='none';stage.classList.add('spinning');$('pwBanner').className='pwbanner go';$('pwBanner').textContent='Spinning the wheel...';
+    var ac=soundOn?ctx():null;if(ac)sounds(ac,total);
+    function done(){rot=from+total;disk.style.transform='rotate('+rot+'deg)';stage.classList.remove('spinning');stage.classList.add('won');
+      spinning=false;spun=true;$('pwValue').textContent=(f*100).toFixed(2)+'%';
+      $('pwBanner').className='pwbanner win';$('pwBanner').textContent='Return premium: '+money(c.refund)+' ('+(f*100).toFixed(2)+'% of the term premium)';
+      $('prSpin').disabled=false;$('prSpin2').disabled=false;confetti();calc();
+      var res=$('prRes');res.classList.remove('pop');void res.offsetWidth;res.classList.add('pop');
+      setTimeout(function(){stage.classList.remove('won')},2600)}
+    if(reduce){done();return}
+    var t0=null;
+    function frame(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/SPINMS),e=ease(p);disk.style.transform='rotate('+(from+total*e)+'deg)';
+      if(p<1){if(Math.floor(ts/70)!==Math.floor((ts-16)/70)){var g=Math.random();$('pwValue').textContent=(p<0.9?(g*100).toFixed(2):(f*100+(g-.5)*(1-p)*60).toFixed(2))+'%'}requestAnimationFrame(frame)}else done()}
+    requestAnimationFrame(frame)}
+  $('prSpin').addEventListener('click',spin);$('prSpin2').addEventListener('click',spin);
+  $('prSound').addEventListener('click',function(){soundOn=!soundOn;this.textContent=soundOn?'Sound on':'Sound off';this.setAttribute('aria-pressed',soundOn?'true':'false');if(soundOn)ctx()});
   reset();
 })();
