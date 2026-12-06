@@ -80,6 +80,7 @@
       if(c.comm)L.push('Commission to return ('+c.comm.pct+'%): '+money(c.comm.back))}
     if(r.added)L.push('Added coverage for the rest of the term: '+money(r.added.charge)+' ('+r.added.remaining+' of '+r.term+' days)');
     if(r.ext&&!r.ext.bad)L.push('Extended term: '+r.ext.days+' added days to '+long(parse(s.newExp))+', extension premium '+money(r.ext.charge)+', new total premium '+money(r.ext.newTotal));
+    L.push('For convenience and entertainment only. Not a replacement for company approved tools. Check every calculation against approved tools. The American Special Risks Association has no responsibility for these results.');
     return L.join('\n')}
   var map={prPrem:'prem',prEff:'eff',prExp:'exp',prCan:'cancel',prMethod:'method',prSr:'sr',prComm:'comm',prMin:'min',prTermSel:'term',prAddPrem:'addPrem',prAddDate:'addDate',prNewExp:'newExp'};
   function calc(){var r=calcData(S);wheel(r);if(spun&&!r.cancel){spun=false}$('prRes').innerHTML=spun?html(r):prompt(r);$('prAddRes').innerHTML=addHtml(r);$('prExtRes').innerHTML=extHtml(r);$('prSrWrap').hidden=S.method==='pro';$('prSrLabel').textContent=S.method==='carrier'?'Carrier earned premium factor, %':'Short rate charge, % of unearned';$('prSrHint').textContent=S.method==='carrier'?'The share of premium the carrier says is earned. It cannot be lower than the pro rata share.':'Many carriers keep 10%. Use the rate your carrier states.';return r}

@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=PT+Sans:wght@400;700&family=Mrs+Saint+Delafield&family=Homemade+Apple&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/theme.css?v=20261205az">
+<link rel="stylesheet" href="/assets/theme.css?v=20261205ba">
 
 <link rel="alternate" type="application/rss+xml" title="ASRA Insights" href="/insights/feed.xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pro Rata Calculator","url":"https://www.asrassociation.org/resources/pro-rata-calculator/","description":"Free pro rata and short rate calculator for return premium and earned premium on insurance policies of any term. For ASRA members.","applicationCategory":"BusinessApplication","operatingSystem":"Any","publisher":{"@type":"Organization","name":"American Special Risks Association","url":"https://www.asrassociation.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.asrassociation.org/"},{"@type":"ListItem","position":2,"name":"Resources","item":"https://www.asrassociation.org/resources/"},{"@type":"ListItem","position":3,"name":"Pro Rata Calculator","item":"https://www.asrassociation.org/resources/pro-rata-calculator/"}]}]}</script>
@@ -62,6 +62,7 @@
 <line x1="300" y1="74" x2="300" y2="143" stroke="#284c42" stroke-width="2.5"/>
 <circle cx="300" cy="143" r="3.5" fill="#284c42"/>
 </svg></figure><div class="pwbanner" id="pwBanner" aria-live="polite">Fill in the details below, then spin the wheel.</div><div class="spinrow"><button type="button" class="spinbtn" id="prSpin" disabled>Spin the wheel to calculate</button><button type="button" class="soundbtn" id="prSound" aria-pressed="true">Sound on</button></div><div class="confetti" id="prConf" aria-hidden="true"></div></section>
+<aside class="prdisc" role="note"><strong>Please read: for convenience and fun only.</strong> This calculator is provided for convenience, entertainment and fun only. It is not a replacement for company approved tools, carrier endorsements or your own policy documents. The American Special Risks Association has no responsibility or liability for any result, or for any decision made or action taken based on it. Always check every calculation against approved tools to confirm it is accurate before you rely on it.</aside>
 <div class="prhead"><div><h2 class="prh">Pro Rata Calculator</h2><p class="prsub">Return premium on a cancellation, and the charge for coverage added mid term. Nothing here is saved.</p></div><div class="prbtns"><button class="btn line" type="button" id="prClear">Clear all</button></div></div>
 <form id="prForm" novalidate onsubmit="return false">
 <details class="prcard" id="prTerm" open><summary>Policy term and premium</summary><div class="prgrid">
@@ -85,7 +86,7 @@
 <div class="field"><label for="prNewExp">New expiration date</label><input id="prNewExp" type="date"><span class="hint">Uses the term premium and the original dates above. The extra days are charged at the same daily rate.</span></div>
 </div><div id="prExtRes" role="status" aria-live="polite"></div></details>
 </form>
-<p class="prfoot">Pro rata means the premium is split evenly across every day of the term. Short rate lets the carrier keep an extra share of the unearned premium. Carriers and states set their own rules and minimums, so treat these numbers as an estimate and confirm against the carrier's endorsement.</p>
+<p class="prfoot">Pro rata means the premium is split evenly across every day of the term. Short rate lets the carrier keep an extra share of the unearned premium. Carriers and states set their own rules and minimums, so treat these numbers as an estimate and confirm against the carrier's endorsement and company approved tools. For convenience and entertainment only; the American Special Risks Association has no responsibility for the results.</p>
 </div>
 </main>
 <footer class="bottom">
@@ -104,6 +105,6 @@
 <script src="/assets/app.js?v=20261205w" defer></script>
 <script src="/assets/auth.js?v=20261205h" defer></script>
 <script src="/assets/members.js?v=20261205f" defer></script>
-<script src="/assets/prorata.js?v=20261205i" defer></script>
+<script src="/assets/prorata.js?v=20261205j" defer></script>
 </body>
 </html>
