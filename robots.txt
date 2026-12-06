@@ -3,4 +3,4 @@ Allow: /
 Disallow: /board-desk/
 Disallow: /forum/
 
-Sitemap: https://www.asrassociation.org/sitemap.xml
+Sitemap: https://www.asrassociation.com/sitemap.xml

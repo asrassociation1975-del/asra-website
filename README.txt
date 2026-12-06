@@ -3,7 +3,7 @@ ASRA website, deployable project
 Upload everything in this folder to the web root (GitHub Pages, or your tech partner's host).
 
 Before launch
-1. Domain: pages use https://www.asrassociation.org in canonical links and sitemap.xml. Replace it with the real domain, and add a file named CNAME containing the domain if you publish on GitHub Pages.
+1. Domain: pages use https://www.asrassociation.com in canonical links and sitemap.xml. Replace it with the real domain, and add a file named CNAME containing the domain if you publish on GitHub Pages.
 2. Contact forms: paste the Formspree form URL into window.ASRA_FORM_ENDPOINT near the top of assets/app.js.
 3. Sign in and Member Forum: create a free Supabase project, run supabase/schema.sql in its SQL editor, then paste the Project URL and anon key into assets/config.js. Until then the sign in page shows a "not turned on yet" notice. The forum also stores photos in a public Supabase storage bucket named forum-images, which the same schema file creates. Until Supabase is connected the forum shows the welcome thread and asks visitors to sign in.
 4. Jobs page: still a review demo that keeps sample data in the visitor's browser. Do not launch it until it is connected to the same database.
