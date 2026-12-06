@@ -50,6 +50,11 @@
     <div class="field"><label for="up_pw">Password *</label><input id="up_pw" type="password" autocomplete="new-password" minlength="8" required><span class="hint">At least 8 characters.</span></div>
     <button class="btn" type="submit">Create account</button><div class="out" id="out-up" role="status"></div>
   </form>
+  <form class="f" id="pane-pw" novalidate hidden>
+    <p>Choose a password to finish setting up your account.</p>
+    <div class="field"><label for="pw_new">New password *</label><input id="pw_new" type="password" autocomplete="new-password" minlength="8" required><span class="hint">At least 8 characters.</span></div>
+    <button class="btn" type="submit">Save password and continue</button><div class="out" id="out-pw" role="status"></div>
+  </form>
   <form class="f" id="pane-rs" novalidate hidden>
     <div class="field"><label for="rs_email">Email *</label><input id="rs_email" type="email" autocomplete="email" required></div>
     <button class="btn" type="submit">Email me a reset link</button><div class="out" id="out-rs" role="status"></div>
@@ -68,10 +73,10 @@
     <nav class="more" aria-label="More pages"><a href="/accident-and-health/" target="_blank" rel="noopener">Accident and Health</a><a href="/jobs/" target="_blank" rel="noopener">Jobs</a><a href="/join/" target="_blank" rel="noopener">Join ASRA</a><a href="/medical-stop-loss/" target="_blank" rel="noopener">Medical Stop Loss</a><a href="/special-risk/" target="_blank" rel="noopener">Special Risk</a><a href="/topics/" target="_blank" rel="noopener">Topics</a><a href="/travel/" target="_blank" rel="noopener">Travel</a></nav>
   </div>
 </footer>
-<script src="/assets/config.js?v=20261205k"></script>
+<script src="/assets/config.js?v=20261205l"></script>
 <script src="/assets/app.js?v=20261205t" defer></script>
 <script src="/assets/auth.js" defer></script>
 <script src="/assets/members.js?v=20261205e" defer></script>
-<script src="/assets/signin.js" defer></script>
+<script src="/assets/signin.js?v=20261205a" defer></script>
 </body>
 </html>

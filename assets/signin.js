@@ -22,6 +22,20 @@
       if(r.error)out('out-up',r.error.message,true);else out('out-up','Check your email to confirm your account, then sign in.');
     });
   });
+  if(/type=(invite|recovery)/.test(location.hash)&&A.configured){
+    $('pane-in').hidden=true;$('pane-up').hidden=true;$('pane-rs').hidden=true;$('pane-pw').hidden=false;
+    document.querySelector('.tabs').hidden=true;
+    $('pane-pw').addEventListener('submit',function(e){
+      e.preventDefault();var pw=$('pw_new').value;
+      if(pw.length<8){out('out-pw','Please use at least 8 characters.',true);return}
+      A.ready.then(function(){return A.client.auth.getSession()}).then(function(r){
+        if(!r.data.session){out('out-pw','This link has expired. Ask for a new invite or use Reset password.',true);return}
+        A.client.auth.updateUser({password:pw}).then(function(x){
+          if(x.error)out('out-pw',x.error.message,true);else{out('out-pw','Password saved. Taking you to the forum.');setTimeout(function(){location.href='/forum/'},900)}
+        });
+      });
+    });
+  }
   $('pane-rs').addEventListener('submit',function(e){
     if(!guard(e,'out-rs'))return;
     A.client.auth.resetPasswordForEmail($('rs_email').value.trim(),{redirectTo:location.origin+'/signin/'}).then(function(r){

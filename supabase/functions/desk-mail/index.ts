@@ -50,6 +50,11 @@ async function caller(req: Request) {
   return m as { email: string; role: string; status: string; can_email: boolean };
 }
 
+function memberHtml(name: string, link: string) {
+  const hi = name ? `Hi ${name},` : "Hello,";
+  return `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#132639"><p>${hi}</p><p>You have been invited to join the American Special Risks Association Member Collaboration Forum and the member resources on our website. Use the button below to choose your password. After that you can sign in any time with your email and password.</p><p><a href="${link}" style="background:#0b78bd;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">Choose my password</a></p><p>If the button does not work, copy this link into your browser:<br>${link}</p><p>American Special Risks Association</p></div>`;
+}
+
 function inviteHtml(name: string, link: string, kind: "invite" | "reset") {
   const hi = name ? `Hi ${name},` : "Hello,";
   const body = kind === "invite"
@@ -131,6 +136,16 @@ Deno.serve(async (req) => {
     const email = String(b.email || "").trim().toLowerCase();
     if (!EMAIL_RE.test(email)) return json({ error: "Type a valid email address." }, 400);
 
+    if (action === "memberinvite") {
+      const nm = String(b.name || "").trim();
+      const redirectTo = `${SITE}/signin/`;
+      let r = await admin.auth.admin.generateLink({ type: "invite", email, options: { redirectTo, data: nm ? { full_name: nm } : {} } } as any);
+      if (r.error) r = await admin.auth.admin.generateLink({ type: "recovery", email, options: { redirectTo } } as any);
+      if (r.error) throw new Error(r.error.message);
+      const link = (r.data as any).properties.action_link as string;
+      await sendMail({ to: [email], subject: "You are invited to the ASRA Member Collaboration Forum", html: memberHtml(nm, link) });
+      return json({ ok: true });
+    }
     if (action === "invite" || action === "resend") {
       if (action === "invite") {
         const { error } = await admin.from("board_members").upsert(

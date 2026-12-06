@@ -228,7 +228,7 @@
     var box = $("#deskAdmin");
     if (!box){ box = document.createElement("div"); box.id = "deskAdmin"; document.body.appendChild(box); box.onmousedown = function(e){ if (e.target === box) box.hidden = true; }; }
     box.hidden = false;
-    box.innerHTML = '<div class="da-box"><div class="row" style="justify-content:space-between"><h2>Board access</h2><button type="button" id="daClose">Close</button></div><p class="hint">Invite a board member by email. They get a link, choose their own password and can then view and download. Only you can change anything.</p><div class="row"><input id="daEmail" type="email" placeholder="board member email" style="flex:1;min-width:200px"><input id="daName" placeholder="name (optional)"><button class="pri" type="button" id="daInvite">Send invite</button></div><div class="hint" id="daMsg" role="status"></div><table><thead><tr><th>Person</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody id="daRows"><tr><td colspan="4">Loading...</td></tr></tbody></table><hr><h3 style="margin:8px 0 4px">Import saved data</h3><p class="hint">Choose the data file made from the Claude version. It adds or replaces records by id.</p><div class="row"><input type="file" id="daFile" accept=".json"><button type="button" id="daImport">Import</button></div></div>';
+    box.innerHTML = '<div class="da-box"><div class="row" style="justify-content:space-between"><h2>Board access</h2><button type="button" id="daClose">Close</button></div><p class="hint">Invite a board member by email. They get a link, choose their own password and can then view and download. Only you can change anything.</p><div class="row"><input id="daEmail" type="email" placeholder="board member email" style="flex:1;min-width:200px"><input id="daName" placeholder="name (optional)"><button class="pri" type="button" id="daInvite">Send invite</button></div><p class="hint" style="margin-top:12px">Invite a regular member. They choose a password and can use the forum and member pages, but cannot open the Board Desk.</p><div class="row"><input id="dmEmail" type="email" placeholder="member email" style="flex:1;min-width:200px"><input id="dmName" placeholder="name (optional)"><button class="pri" type="button" id="dmInvite">Send member invite</button></div><div class="hint" id="daMsg" role="status"></div><table><thead><tr><th>Person</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody id="daRows"><tr><td colspan="4">Loading...</td></tr></tbody></table><hr><h3 style="margin:8px 0 4px">Import saved data</h3><p class="hint">Choose the data file made from the Claude version. It adds or replaces records by id.</p><div class="row"><input type="file" id="daFile" accept=".json"><button type="button" id="daImport">Import</button></div></div>';
     $("#daClose").onclick = function(){ box.hidden = true; };
     function say(t, bad){ var m = $("#daMsg"); m.textContent = t; m.style.color = bad ? "#b03a2e" : "#5a6d80"; }
     function refresh(){
@@ -251,6 +251,11 @@
       var em = $("#daEmail").value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ say("Type a valid email address.", true); return; }
       say("Sending invite...");
       mail({ action:"invite", email:em, name:$("#daName").value.trim() }).then(function(){ say("Invite sent to "+em+"."); $("#daEmail").value = ""; $("#daName").value = ""; refresh(); }, function(er){ say(er.message, true); });
+    };
+    $("#dmInvite").onclick = function(){
+      var em = $("#dmEmail").value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ say("Type a valid email address.", true); return; }
+      say("Sending member invite...");
+      mail({ action:"memberinvite", email:em, name:$("#dmName").value.trim() }).then(function(){ say("Member invite sent to "+em+"."); $("#dmEmail").value = ""; $("#dmName").value = ""; }, function(er){ say(er.message, true); });
     };
     $("#daImport").onclick = function(){
       var f = $("#daFile").files[0]; if (!f){ say("Choose the data file first.", true); return; }
