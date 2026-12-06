@@ -3,15 +3,20 @@
   var A=window.ASRAAuth,$=function(i){return document.getElementById(i)};
   var res=$('dirRes');if(!res)return;
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-  var rows=[],L=null,P=null;
+  var rows=[],L=null,P=null,letter='';
+  function last(d){var p=String(d.display_name||'').trim().split(/\s+/);return(p[p.length-1]||'').toLowerCase()}
+  function az(){var bar=$('dirAZ');if(!bar)return;bar.innerHTML='';var present={};rows.forEach(function(d){var c=(last(d)[0]||'').toUpperCase();if(c)present[c]=1});
+    function btn(t,v){var b=el('button','azb'+(letter===v?' on':''),t);b.type='button';b.setAttribute('aria-pressed',letter===v?'true':'false');if(v&&!present[v])b.disabled=true;b.onclick=function(){letter=v;az();render()};bar.appendChild(b)}
+    btn('All','');'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function(c){btn(c,c)})}
   function tags(s){return(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
   function blob(d){return [d.display_name,d.company,d.website,d.role_title,d.bio,d.expertise,(d.member_types||[]).join(' '),(d.products||[]).join(' '),(d.skills||[]).join(' ')].join(' ').toLowerCase()}
   function checked(k){return Array.prototype.map.call(document.querySelectorAll('#dirFilters input[data-k="'+k+'"]:checked'),function(c){return c.value})}
   function has(arr,need){return need.every(function(n){return(arr||[]).indexOf(n)>-1})}
   function render(){
     var q=$('dirQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean),t=checked('types'),p=checked('products'),s=checked('skills');
-    var out=rows.filter(function(d){var b=d._b;return q.every(function(w){return b.indexOf(w)>-1})&&has(d.member_types,t)&&has(d.products,p)&&has(d.skills,s)});
+    var out=rows.filter(function(d){var b=d._b;return(!letter||(last(d)[0]||'').toUpperCase()===letter)&&q.every(function(w){return b.indexOf(w)>-1})&&has(d.member_types,t)&&has(d.products,p)&&has(d.skills,s)});
     $('dirCount').textContent=out.length+(out.length===1?' member':' members')+(rows.length!==out.length?' match, out of '+rows.length:' listed');
+    out.sort(function(a,b){return last(a).localeCompare(last(b))||String(a.display_name).localeCompare(String(b.display_name))});
     res.innerHTML='';
     out.forEach(function(d){
       var b=el('div','dircard');b.setAttribute('tabindex','0');b.setAttribute('role','button');b.setAttribute('aria-label','Open profile for '+(d.display_name||'member'));
@@ -32,7 +37,7 @@
     if(!out.length)res.appendChild(el('p','hint','No members match. Try fewer words or clear a filter.'))}
   function filters(){
     var box=$('dirFilters');box.innerHTML='';
-    [['I am a','types'],['Products','products'],['Skills','skills']].forEach(function(g){
+    [['Professional type','types'],['Products','products'],['Skills','skills']].forEach(function(g){
       var d=el('details','pgroup');d.appendChild(el('summary','',g[0]));var grid=el('div','pgrid');
       L[g[1]].forEach(function(n){var l=el('label','pchk'),c=document.createElement('input');c.type='checkbox';c.value=n;c.setAttribute('data-k',g[1]);c.addEventListener('change',render);l.appendChild(c);l.appendChild(document.createTextNode(' '+n));grid.appendChild(l)});
       d.appendChild(grid);box.appendChild(d)})}
@@ -42,8 +47,8 @@
       P=window.ASRAProfile;L=P.lists;filters();
       window.ASRAProfile.all().then(function(r){
         if(r.error){res.innerHTML='';res.appendChild(el('p','hint','The directory could not be loaded. '+r.error.message));return}
-        rows=(r.data||[]).map(function(d){d._b=blob(d);return d});render()})})}
+        rows=(r.data||[]).map(function(d){d._b=blob(d);return d});az();render()})})}
   $('dirQ').addEventListener('input',render);
-  $('dirClear').addEventListener('click',function(){$('dirQ').value='';document.querySelectorAll('#dirFilters input:checked').forEach(function(c){c.checked=false});render()});
+  $('dirClear').addEventListener('click',function(){$('dirQ').value='';letter='';az();document.querySelectorAll('#dirFilters input:checked').forEach(function(c){c.checked=false});render()});
   if(A)A.onChange(function(){start()});else start();
 })();

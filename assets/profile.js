@@ -83,10 +83,10 @@
     var row=el('div','rrow'),save=el('button','btn','Save profile'),cancel=el('button','btn line','Cancel'),out=el('div','out');save.type='submit';cancel.type='button';
     row.appendChild(cancel);row.appendChild(save);f.appendChild(row);f.appendChild(out);b.appendChild(f);cancel.onclick=m.close;
     name.value=md.full_name||'';co.value=md.company||'';em.value=u.email||'';paintPhoto();
-    gw.appendChild(group('I am a','types',[]));gw.appendChild(group('Products I work with','products',[]));gw.appendChild(group('My skills','skills',[]));
+    gw.appendChild(group('Professional type','types',[]));gw.appendChild(group('Products I work with','products',[]));gw.appendChild(group('My skills','skills',[]));
     A.client.from('member_profiles').select('*').eq('user_id',u.id).maybeSingle().then(function(r){var d=r&&r.data;if(!d)return;
       name.value=d.display_name||name.value;co.value=d.company||'';role.value=d.role_title||'';exp.value=d.expertise||'';bio.value=d.bio||'';li.value=d.linkedin||'';photo.url=d.avatar_url||null;paintPhoto();web.value=d.website||'';
-      gw.innerHTML='';gw.appendChild(group('I am a','types',d.member_types||[]));gw.appendChild(group('Products I work with','products',d.products||[]));gw.appendChild(group('My skills','skills',d.skills||[]));
+      gw.innerHTML='';gw.appendChild(group('Professional type','types',d.member_types||[]));gw.appendChild(group('Products I work with','products',d.products||[]));gw.appendChild(group('My skills','skills',d.skills||[]));
       se.checked=!!d.share_email;sp.checked=!!d.share_phone;if(d.contact_email)em.value=d.contact_email;ph.value=d.phone||''});
     function say(t,bad){out.className='out show';out.textContent=t;out.style.borderColor=bad?'#9b2c2c':''}
     f.addEventListener('submit',function(e){e.preventDefault();
@@ -119,7 +119,7 @@
     if(titleEl){titleEl.textContent=d.display_name||fallbackName||'Member profile';var pe=titleEl.parentNode.querySelector('.pavhead');if(!pe){pe=el('div','pavhead');titleEl.parentNode.insertBefore(pe,titleEl)}pe.innerHTML='';pe.appendChild(avatarEl(d.avatar_url,d.display_name||fallbackName,64))}
     if(d.role_title||d.company){var sp0=el('p','prsub');if(d.role_title)sp0.appendChild(document.createTextNode(d.role_title+(d.company?' at ':'')));if(d.company){var ws=safeSite(d.website);if(ws){var ca=el('a','cowl',d.company);ca.title='Opens the company website';ca.href=ws;ca.target='_blank';ca.rel='noopener';sp0.appendChild(ca)}else sp0.appendChild(document.createTextNode(d.company))}body.appendChild(sp0)}
     if(d.bio){var p=el('p','',d.bio);p.style.whiteSpace='pre-wrap';body.appendChild(p)}
-    [['I am a',d.member_types],['Products',d.products],['Skills',d.skills],['Also known for',tags(d.expertise)]].forEach(function(x){if(x[1]&&x[1].length){var w=el('p','');w.appendChild(el('strong','',x[0]+': '));w.appendChild(document.createTextNode(x[1].join(', ')));body.appendChild(w)}});
+    [['Professional type',d.member_types],['Products',d.products],['Skills',d.skills],['Also known for',tags(d.expertise)]].forEach(function(x){if(x[1]&&x[1].length){var w=el('p','');w.appendChild(el('strong','',x[0]+': '));w.appendChild(document.createTextNode(x[1].join(', ')));body.appendChild(w)}});
     var l=safeLinkedIn(d.linkedin);if(l){var p2=el('p',''),a=el('a','','LinkedIn profile');a.href=l;a.target='_blank';a.rel='noopener';p2.appendChild(a);body.appendChild(p2)}
     var any=false;
     if(d.email){any=true;var p3=el('p',''),a3=el('a','',d.email);a3.href='mailto:'+d.email;a3.target='_blank';a3.rel='noopener';p3.appendChild(el('strong','','Email: '));p3.appendChild(a3);body.appendChild(p3)}

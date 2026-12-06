@@ -632,3 +632,7 @@ nav.main a.sugbox:hover{background:#ffd56e}nav.main a.sugbox .sbico path:not([st
 .dircard .dtop{display:flex;align-items:center;gap:12px}.dircard .dtx{min-width:0}.dircard .dtop+.dcontact{margin-top:8px}
 a.cowl{color:#0b6aa8;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 a.cowl::after{content:" \2197";font-size:.85em;text-decoration:none;display:inline-block}
+.azbar{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}
+.azb{min-width:34px;height:34px;padding:0 8px;border:1px solid #9aa9b5;border-radius:6px;background:#fff;color:#0b2f57;font:700 .9rem var(--display);cursor:pointer}
+.azb:hover:not(:disabled){border-color:#0b78bd;background:#eef6fc}.azb.on{background:#0b2f57;color:#fff;border-color:#0b2f57}.azb:disabled{opacity:.35;cursor:default}
+.azb.on,.azb.on:hover{background:#0b2f57;color:#fff;border-color:#0b2f57}
