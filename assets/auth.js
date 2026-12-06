@@ -4,10 +4,16 @@
   var A=window.ASRAAuth={configured:!!(cfg.url&&cfg.anonKey),client:null,user:null,ready:null,listeners:[]};
   A.onChange=function(f){A.listeners.push(f);if(A.ready)A.ready.then(function(){f(A.user)})};
   function emit(){A.listeners.forEach(function(f){try{f(A.user)}catch(e){}})}
+  function loadProfile(cb){if(window.ASRAProfile)return cb();var x=document.createElement('script');x.src='/assets/profile.js?v=20261205a';x.onload=cb;document.head.appendChild(x)}
+  A.loadProfile=loadProfile;
   function paint(){
     var l=document.getElementById('signinLink');if(!l)return;
     var s2=document.getElementById('sideSignin');if(s2&&A.user){s2.textContent='Sign out';s2.setAttribute('href','#');s2.onclick=function(e){e.preventDefault();A.client.auth.signOut().then(function(){location.href='/'})}}
-    if(A.user){l.textContent='Sign out';l.setAttribute('href','#');l.onclick=function(e){e.preventDefault();A.client.auth.signOut().then(function(){location.href='/'})}}
+    if(A.user){l.textContent='Sign out';l.setAttribute('href','#');l.onclick=function(e){e.preventDefault();A.client.auth.signOut().then(function(){location.href='/'})}
+      var pb=document.getElementById('profileBtn');
+      if(!pb){pb=document.createElement('a');pb.id='profileBtn';pb.className='signin profilebtn';pb.href='#';pb.textContent='Update member profile';l.parentNode.insertBefore(pb,l);l.classList.add('acctend');pb.classList.add('acctstart')
+        pb.onclick=function(e){e.preventDefault();loadProfile(function(){window.ASRAProfile.edit()})}}
+    }else{var q=document.getElementById('profileBtn');if(q)q.remove();l.classList.remove('acctend')}
   }
   if(!A.configured){A.ready=Promise.resolve();return}
   A.ready=new Promise(function(res){

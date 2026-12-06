@@ -58,3 +58,26 @@ alter table public.forum_messages add column if not exists author_company text;
 alter table public.forum_messages add column if not exists edited_at timestamptz;
 drop policy if exists "authors can edit own messages" on public.forum_messages;
 create policy "authors can edit own messages" on public.forum_messages for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid());
+
+-- Member profiles. Contact details are only readable through the view, and only when the member opted in.
+create table if not exists public.member_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text, company text, role_title text, expertise text, bio text, linkedin text,
+  share_email boolean not null default false, contact_email text,
+  share_phone boolean not null default false, phone text,
+  updated_at timestamptz not null default now()
+);
+alter table public.member_profiles enable row level security;
+drop policy if exists "own profile read" on public.member_profiles;
+drop policy if exists "own profile insert" on public.member_profiles;
+drop policy if exists "own profile update" on public.member_profiles;
+create policy "own profile read" on public.member_profiles for select to authenticated using (user_id = auth.uid());
+create policy "own profile insert" on public.member_profiles for insert to authenticated with check (user_id = auth.uid());
+create policy "own profile update" on public.member_profiles for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create or replace view public.member_profiles_public as
+  select user_id, display_name, company, role_title, expertise, bio, linkedin,
+    case when share_email then contact_email end as email,
+    case when share_phone then phone end as phone, updated_at
+  from public.member_profiles;
+revoke all on public.member_profiles_public from anon;
+grant select on public.member_profiles_public to authenticated;

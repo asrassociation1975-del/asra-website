@@ -10,6 +10,9 @@
   var LINKS={};try{fetch('/assets/memberlinks.json').then(function(r){return r.json()}).then(function(j){LINKS=j;if(typeof render==='function'&&msgs&&msgs.length)render()}).catch(function(){})}catch(e){}
   function cnorm(n){return String(n||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(x){return x&&!/^(inc|llc|ltd|corp|corporation|co|company|the|lp|llp)$/.test(x)}).join('')}
   function companyOf(u){return ((u&&u.user_metadata&&u.user_metadata.company)||'').trim()}
+  function nameEl(m){var A=window.ASRAAuth;
+    if(!m.author_id||!A||!A.configured||!A.user||window.ASRA_FORUM_DEMO)return el('strong','',m.author_name);
+    var b=el('button','fnlink',m.author_name);b.type='button';b.title='View profile';b.onclick=function(){A.loadProfile(function(){window.ASRAProfile.view(m.author_id,m.author_name)})};return b}
   function coEl(name){if(!name)return null;var u=LINKS[cnorm(name)];var w=el('span','fco');w.appendChild(document.createTextNode(' \u00b7 '));
     if(u&&/^https?:\/\//.test(u)){var a=el('a','',name);a.href=u;a.target='_blank';a.rel='noopener';w.appendChild(a)}else w.appendChild(document.createTextNode(name));return w}
   function initials(n){var p=String(n).replace(/@.*/,'').split(/[\s._]+/).filter(Boolean);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
@@ -226,9 +229,9 @@
     if(depth){li.appendChild(avatar(m.author_name,true))}
     var main=el('div',depth?'fmain':'');
     var head=el('div','fhead');if(!depth)head.appendChild(avatar(m.author_name));
-    var who=el('div','fwho');var nm=el('div','fnm');nm.appendChild(el('strong','',m.author_name));if(!depth&&m.author_company)nm.appendChild(coEl(m.author_company));who.appendChild(nm);if(!depth)who.appendChild(el('span','ftime',ago(m.created_at)));head.appendChild(who);
+    var who=el('div','fwho');var nm=el('div','fnm');nm.appendChild(nameEl(m));if(!depth&&m.author_company)nm.appendChild(coEl(m.author_company));who.appendChild(nm);if(!depth)who.appendChild(el('span','ftime',ago(m.created_at)));head.appendChild(who);
     var bubble=el('div',depth?'fbubble':'fcard');
-    if(depth){bubble.appendChild(el('strong','',m.author_name));if(m.author_company)bubble.appendChild(coEl(m.author_company));bubble.appendChild(editing===m.id?editBox(m):show(m.body))}
+    if(depth){bubble.appendChild(nameEl(m));if(m.author_company)bubble.appendChild(coEl(m.author_company));bubble.appendChild(editing===m.id?editBox(m):show(m.body))}
     else{main.appendChild(head);main.appendChild(editing===m.id?editBox(m):show(m.body))}
     if(depth)main.appendChild(bubble);
     main.appendChild(actions(m,depth));

@@ -1,0 +1,71 @@
+/* Member profiles: edit your own from the header, view others from the forum. Signed in members only. */
+(function(){
+  var A=window.ASRAAuth;if(!A||!A.configured)return;
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function field(id,label,node,hint){var f=el('div','field'),l=el('label','',label);l.setAttribute('for',id);node.id=id;f.appendChild(l);f.appendChild(node);if(hint)f.appendChild(el('span','hint',hint));return f}
+  function inp(type,max){var i=el('input');i.type=type||'text';if(max)i.maxLength=max;return i}
+  function modal(title){
+    var ov=el('div','rmodal'),box=el('div','rbox');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',title);
+    box.appendChild(el('h2','',title));ov.appendChild(box);
+    function close(){ov.remove();document.removeEventListener('keydown',esc)}
+    function esc(e){if(e.key==='Escape')close()}
+    ov.addEventListener('mousedown',function(e){if(e.target===ov)close()});document.addEventListener('keydown',esc);
+    document.body.appendChild(ov);return{box:box,close:close}}
+  function safeLinkedIn(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;
+    try{var x=new URL(u);if(/(^|\.)linkedin\.com$/i.test(x.hostname))return x.href}catch(e){}return null}
+  function tags(s){return(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,12)}
+  function edit(){
+    var u=A.user;if(!u)return;var md=u.user_metadata||{};
+    var m=modal('Your member profile'),b=m.box;
+    b.appendChild(el('p','hint','Other signed in members can open this when they click your name in the forum. Your email and phone stay private unless you choose to share them below.'));
+    var f=el('form','f');f.noValidate=true;
+    var name=inp('text',80),co=inp('text',100),role=inp('text',100),exp=inp('text',200),bio=el('textarea'),li=inp('url',200),em=inp('email',120),ph=inp('tel',40),se=inp('checkbox'),sp=inp('checkbox');
+    bio.maxLength=600;
+    f.appendChild(field('pf_name','Your name *',name));f.appendChild(field('pf_co','Company',co));f.appendChild(field('pf_role','Current role',role));
+    f.appendChild(field('pf_exp','Areas of expertise',exp,'Separate with commas, for example travel insurance, accident and health, claims.'));
+    f.appendChild(field('pf_bio','Short description',bio,'Up to 600 characters.'));
+    f.appendChild(field('pf_li','LinkedIn profile link',li,'For example https://www.linkedin.com/in/yourname'));
+    var h=el('h3','','Contact details (optional)');h.style.margin='14px 0 4px';f.appendChild(h);
+    var r1=el('label','fcheck');r1.appendChild(se);r1.appendChild(document.createTextNode(' Let other members see my email address'));f.appendChild(r1);
+    f.appendChild(field('pf_em','Email to show',em));
+    var r2=el('label','fcheck');r2.appendChild(sp);r2.appendChild(document.createTextNode(' Let other members see my phone number'));f.appendChild(r2);
+    f.appendChild(field('pf_ph','Phone to show',ph));
+    var row=el('div','rrow'),save=el('button','btn','Save profile'),cancel=el('button','btn line','Cancel'),out=el('div','out');save.type='submit';cancel.type='button';
+    row.appendChild(cancel);row.appendChild(save);f.appendChild(row);f.appendChild(out);b.appendChild(f);cancel.onclick=m.close;
+    name.value=md.full_name||'';co.value=md.company||'';em.value=u.email||'';
+    A.client.from('member_profiles').select('*').eq('user_id',u.id).maybeSingle().then(function(r){var d=r&&r.data;if(!d)return;
+      name.value=d.display_name||name.value;co.value=d.company||'';role.value=d.role_title||'';exp.value=d.expertise||'';bio.value=d.bio||'';li.value=d.linkedin||'';
+      se.checked=!!d.share_email;sp.checked=!!d.share_phone;if(d.contact_email)em.value=d.contact_email;ph.value=d.phone||''});
+    function say(t,bad){out.className='out show';out.textContent=t;out.style.borderColor=bad?'#9b2c2c':''}
+    f.addEventListener('submit',function(e){e.preventDefault();
+      if(!name.value.trim()){say('Please enter your name.',true);name.focus();return}
+      var link=safeLinkedIn(li.value);if(link===null){say('The LinkedIn link should be a linkedin.com address.',true);li.focus();return}
+      if(se.checked&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){say('Enter the email address you want to show.',true);em.focus();return}
+      if(sp.checked&&!ph.value.trim()){say('Enter the phone number you want to show.',true);ph.focus();return}
+      save.disabled=true;say('Saving...');
+      var row={user_id:u.id,display_name:name.value.trim(),company:co.value.trim()||null,role_title:role.value.trim()||null,expertise:tags(exp.value).join(', ')||null,bio:bio.value.trim()||null,linkedin:link||null,
+        share_email:se.checked,contact_email:em.value.trim()||null,share_phone:sp.checked,phone:ph.value.trim()||null,updated_at:new Date().toISOString()};
+      A.client.from('member_profiles').upsert(row,{onConflict:'user_id'}).then(function(r){
+        save.disabled=false;if(r.error){say('We could not save your profile. '+r.error.message,true);return}
+        A.client.auth.updateUser({data:{full_name:row.display_name,company:row.company||''}});
+        say('Saved. Thank you.');setTimeout(m.close,900)})})
+  }
+  function view(id,fallbackName){
+    var m=modal(fallbackName||'Member profile'),b=m.box,body=el('div');b.appendChild(body);body.appendChild(el('p','hint','Loading...'));
+    var row=el('div','rrow'),c=el('button','btn line','Close');c.type='button';c.onclick=m.close;row.appendChild(c);
+    A.client.from('member_profiles_public').select('*').eq('user_id',id).maybeSingle().then(function(r){
+      body.innerHTML='';var d=r&&r.data;
+      if(!d){body.appendChild(el('p','','This member has not filled in a profile yet.'));b.appendChild(row);return}
+      b.querySelector('h2').textContent=d.display_name||fallbackName||'Member profile';
+      var sub=[d.role_title,d.company].filter(Boolean).join(' at ');if(sub)body.appendChild(el('p','prsub',sub));
+      if(d.bio){var p=el('p','',d.bio);p.style.whiteSpace='pre-wrap';body.appendChild(p)}
+      var t=tags(d.expertise);if(t.length){var w=el('p','');w.appendChild(el('strong','','Expertise: '));w.appendChild(document.createTextNode(t.join(', ')));body.appendChild(w)}
+      var l=safeLinkedIn(d.linkedin);if(l){var p2=el('p',''),a=el('a','','LinkedIn profile');a.href=l;a.target='_blank';a.rel='noopener';p2.appendChild(a);body.appendChild(p2)}
+      var any=false;
+      if(d.email){any=true;var p3=el('p',''),a3=el('a','',d.email);a3.href='mailto:'+d.email;a3.target='_blank';a3.rel='noopener';p3.appendChild(el('strong','','Email: '));p3.appendChild(a3);body.appendChild(p3)}
+      if(d.phone){any=true;var p4=el('p','');p4.appendChild(el('strong','','Phone: '));p4.appendChild(document.createTextNode(d.phone));body.appendChild(p4)}
+      if(!any)body.appendChild(el('p','hint','This member has not shared contact details.'));
+      b.appendChild(row)})
+  }
+  window.ASRAProfile={edit:edit,view:view};
+})();
