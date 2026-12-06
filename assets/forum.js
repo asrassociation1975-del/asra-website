@@ -160,7 +160,40 @@
     if(me&&m.author_id&&m.author_id===me.id&&store.del){var db=el('button','fact del','Delete');db.type='button';
       db.addEventListener('click',function(){if(!db.dataset.sure){db.dataset.sure='1';db.textContent='Tap again to delete';setTimeout(function(){db.dataset.sure='';db.textContent='Delete'},3500);return}
         store.del(m.id).then(refresh)});bar.appendChild(db)}
+    if(!(me&&m.author_id&&m.author_id===me.id)){var rp=el('button','fact rep','Report post');rp.type='button';rp.setAttribute('aria-haspopup','dialog');
+      rp.addEventListener('click',function(){if(!me){gate();return}reportBox(m,rp)});bar.appendChild(rp)}
     return bar}
+
+  /* ---------- report a post: sends the same way as the Contact Us form ---------- */
+  var REASONS=['Harassment or personal attack','Inappropriate or offensive content','Other','Personal or confidential information','Spam or advertising','Something untrue or misleading'];
+  function plain(h){var d=document.createElement('div');d.innerHTML=h||'';return (d.textContent||'').replace(/\s+/g,' ').trim()}
+  function reportBox(m,opener){
+    var bg=el('div','rmodal');var box=el('div','rbox');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','rTitle');
+    var h=el('h2','','Report this post');h.id='rTitle';box.appendChild(h);
+    box.appendChild(el('p','hint','Tell the ASRA board why you are reporting this post by '+m.author_name+'. A board member will review it.'));
+    var f1=el('div','field');var l1=el('label','','Why are you reporting this post? *');l1.setAttribute('for','rWhy');
+    var sel=document.createElement('select');sel.id='rWhy';var o0=el('option','','Choose a reason');o0.value='';sel.appendChild(o0);
+    REASONS.forEach(function(r){var o=el('option','',r);o.value=r;sel.appendChild(o)});f1.appendChild(l1);f1.appendChild(sel);box.appendChild(f1);
+    var f2=el('div','field');var l2=el('label','','Tell us more *');l2.setAttribute('for','rMore');var ta=document.createElement('textarea');ta.id='rMore';f2.appendChild(l2);f2.appendChild(ta);box.appendChild(f2);
+    var out=el('div','out');out.setAttribute('role','status');box.appendChild(out);
+    var row=el('div','rrow');var send=el('button','btn','Send report');send.type='button';var cx=el('button','btn line','Cancel');cx.type='button';row.appendChild(send);row.appendChild(document.createTextNode(' '));row.appendChild(cx);box.appendChild(row);
+    function close(){document.removeEventListener('keydown',key);bg.remove();if(opener&&opener.focus)opener.focus()}
+    function key(e){if(e.key==='Escape')close()}
+    document.addEventListener('keydown',key);cx.addEventListener('click',close);bg.addEventListener('click',function(e){if(e.target===bg)close()});
+    send.addEventListener('click',function(){
+      if(!sel.value||!ta.value.trim()){out.className='out show';out.textContent='Please choose a reason and tell us more.';return}
+      var body='Reported by: '+nameOf(me)+'\nEmail: '+(me.email||'')+'\n\nPost by: '+m.author_name+'\nPosted: '+new Date(m.created_at).toLocaleString('en-US')+'\nPost ID: '+m.id+'\nPage: '+location.origin+'/forum/\n\nPost text:\n'+plain(m.body).slice(0,1500)+'\n\nReason: '+sel.value+'\n\nDetails:\n'+ta.value.trim();
+      var subj='Forum post report';var ep=window.ASRA_FORM_ENDPOINT||'';
+      function draft(msg){out.className='out show';out.innerHTML='';var p=el('div');p.innerHTML=msg+' You can also send it to <a href="mailto:ASRAssociation@Outlook.com" target="_blank" rel="noopener">ASRAssociation@Outlook.com</a>.';
+        var pre=el('pre','','Subject: '+subj+'\n\n'+body);var b=el('button','btn','Copy message');b.type='button';
+        b.addEventListener('click',function(){try{navigator.clipboard.writeText(pre.textContent).then(function(){b.textContent='Copied'},function(){b.textContent='Select the text and copy it'})}catch(e){b.textContent='Select the text and copy it'}});
+        out.appendChild(p);out.appendChild(pre);out.appendChild(b)}
+      if(!ep){draft('<strong>Sending is switched on when the site launches.</strong> Your report is ready to copy. Nothing has been sent.');return}
+      send.disabled=true;out.className='out show';out.textContent='Sending...';
+      fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:subj,message:body,email:me.email||''})})
+        .then(function(r){send.disabled=false;if(r.ok){row.hidden=true;f1.hidden=true;f2.hidden=true;out.className='out show';out.textContent='Thank you. Your report was sent and a member of the ASRA board will review it.';var c2=el('button','btn','Close');c2.type='button';c2.addEventListener('click',close);box.appendChild(c2);c2.focus()}else draft('<strong>We could not send your report.</strong> Please copy it and email it instead.')})
+        .catch(function(){send.disabled=false;draft('<strong>We could not send your report.</strong> Please copy it and email it instead.')})});
+    bg.appendChild(box);document.body.appendChild(bg);sel.focus()}
 
   function replyBox(m,depth){
     var parent=depth>=2?m.parent_id:m.id;
