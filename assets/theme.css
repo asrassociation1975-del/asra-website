@@ -591,3 +591,7 @@ nav.main a.profilebtn{margin-left:auto}nav.main a.profilebtn+a.signin{margin-lef
 nav.main a.sugbox{display:inline-flex;align-items:center;gap:6px;background:#f2c14e;color:#0b2f57;font-weight:700;border-radius:999px;padding:6px 14px;margin:0 6px}
 nav.main a.sugbox:hover{background:#ffd56e}nav.main a.sugbox .sbico path:not([stroke="#f2c14e"]){stroke:#0b2f57}nav.main a.sugbox .sbico path[stroke="#f2c14e"]{stroke:#b8741a}
 .sbhero{text-align:center;color:#0b4f8a;margin:0 0 10px}.sbhero svg path[stroke="#f2c14e"]{stroke:#e0a21b}
+/* clearer opt in checkboxes */
+.rbox label.fcheck{display:flex;align-items:center;gap:12px;margin:12px 0 8px;padding:12px 14px;border:2px solid #0b78bd;border-radius:8px;background:#eef6fc;cursor:pointer;font-weight:700;color:#0b2f57;text-align:left}
+.rbox label.fcheck input[type=checkbox]{width:26px!important;height:26px;min-width:26px;flex:none;margin:0;padding:0;accent-color:#0b78bd;cursor:pointer}
+.rbox label.fcheck:has(input:checked){background:#dff1e6;border-color:#1a7a3d}
