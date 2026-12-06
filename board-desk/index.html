@@ -495,7 +495,7 @@ body.viewonly #mnSave, body.viewonly #mnSaveClose{display:none !important}
       <div class="brand-text"><h1>ASRA Command</h1>
       <span class="sub">American Special Risks Association</span></div>
     </div>
-    <nav class="tabs" aria-label="Sections"><button type="button" class="tab" data-tab="home">Home</button><button type="button" class="tab" data-tab="registrations">Event Registrations</button><button type="button" class="tab" data-tab="contacts">Contacts</button><button type="button" class="tab" data-tab="companies">Companies</button><button type="button" class="tab" data-tab="invites">Member invites</button><button type="button" class="tab" data-tab="menu">Holiday menu</button><button type="button" class="tab" data-tab="files">File Room</button><button type="button" class="tab" data-tab="send-email">Send email</button><details class="site-menu"><summary class="site-tab">ASRA website ▾</summary><div class="site-pop"><a href="/" target="_blank" rel="noopener">Home</a><a href="/members/brokers-and-assistance-providers/" target="_blank" rel="noopener">Brokers and Assistance Providers</a><a href="/bylaws/" target="_blank" rel="noopener">Bylaws</a><a href="/resources/data-resources-hub/" target="_blank" rel="noopener">Data Resources Hub</a><a href="/jobs/" target="_blank" rel="noopener">Industry Job Postings</a><a href="/members/carriers-and-administrators/" target="_blank" rel="noopener">Insurance Carriers and Administrators</a><a href="/resources/insurance-industry-associations/" target="_blank" rel="noopener">Insurance Industry Associations and Professional Resources</a><a href="/resources/insurance-regulators/" target="_blank" rel="noopener">Insurance Regulator Contacts</a><a href="/forum/" target="_blank" rel="noopener">Member Collaboration Forum</a><a href="/resources/member-directory/" target="_blank" rel="noopener">Member Directory</a><a href="/members/" target="_blank" rel="noopener">Corporate Members Directory</a><a href="/presentations/" target="_blank" rel="noopener">Past Event Presentations</a><a href="/resources/pro-rata-calculator/" target="_blank" rel="noopener">Pro Rata Calculator</a><a href="/resources/serff-state-filings/" target="_blank" rel="noopener">SERFF State Filings</a></div></details></nav>
+    <nav class="tabs" aria-label="Sections"><button type="button" class="tab" data-tab="home">Home</button><button type="button" class="tab" data-tab="registrations">Event Registrations</button><button type="button" class="tab" data-tab="contacts">Contacts</button><button type="button" class="tab" data-tab="companies">Companies</button><button type="button" class="tab" data-tab="invites">Member access</button><button type="button" class="tab" data-tab="menu">Holiday menu</button><button type="button" class="tab" data-tab="files">File Room</button><button type="button" class="tab" data-tab="send-email">Send email</button><details class="site-menu"><summary class="site-tab">ASRA website ▾</summary><div class="site-pop"><a href="/" target="_blank" rel="noopener">Home</a><a href="/members/brokers-and-assistance-providers/" target="_blank" rel="noopener">Brokers and Assistance Providers</a><a href="/bylaws/" target="_blank" rel="noopener">Bylaws</a><a href="/resources/data-resources-hub/" target="_blank" rel="noopener">Data Resources Hub</a><a href="/jobs/" target="_blank" rel="noopener">Industry Job Postings</a><a href="/members/carriers-and-administrators/" target="_blank" rel="noopener">Insurance Carriers and Administrators</a><a href="/resources/insurance-industry-associations/" target="_blank" rel="noopener">Insurance Industry Associations and Professional Resources</a><a href="/resources/insurance-regulators/" target="_blank" rel="noopener">Insurance Regulator Contacts</a><a href="/forum/" target="_blank" rel="noopener">Member Collaboration Forum</a><a href="/resources/member-directory/" target="_blank" rel="noopener">Member Directory</a><a href="/members/" target="_blank" rel="noopener">Corporate Members Directory</a><a href="/presentations/" target="_blank" rel="noopener">Past Event Presentations</a><a href="/resources/pro-rata-calculator/" target="_blank" rel="noopener">Pro Rata Calculator</a><a href="/resources/serff-state-filings/" target="_blank" rel="noopener">SERFF State Filings</a></div></details></nav>
     <div class="event-picker">
       <select id="eventSelect" aria-label="Event"></select>
       <button class="icon-btn" id="editEventBtn" title="Edit this event's defaults">&#9881;</button>
@@ -659,7 +659,7 @@ body.viewonly #mnSave, body.viewonly #mnSaveClose{display:none !important}
 </div>
 <div id="viewInvites" hidden>
   <div class="view-wide">
-    <div class="view-head"><h2>Member invites</h2></div>
+    <div class="view-head"><h2>Member access</h2></div>
     <p class="sub" style="margin:0 0 12px">Invite past attendees to create their ASRA website login and member profile. Everyone who attended an event in the last 12 months is a member. Pick who to invite, then send up to 50 at a time. Each person gets their own email with their own link.</p>
     <div id="invBody"></div>
   </div>
@@ -4161,7 +4161,7 @@ function mnDownload(){
 }
 
 /* ---------- member invites: bulk onboarding ---------- */
-var INV = { filter:"12", hideAcct:true, hideInv:true, q:"", sel:new Set(), st:null, stErr:"", stLoading:false, busy:false, stop:false };
+var INV = { filter:"12", hideAcct:true, hideInv:true, q:"", sel:new Set(), st:null, stErr:"", stLoading:false, view:"not", busy:false, stop:false };
 var INV_MAX = 50, INV_GAP = 1500;
 var INV_MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
 function invEvDate(e){
@@ -4245,7 +4245,16 @@ function renderInvites(){
     '<label><input type="checkbox" id="invHI"> Hide people already invited</label></div>'+
     '<p class="sub" id="invNote" style="margin:10px 0 0"></p></div>';
   var _w=document.querySelector('#invList .table-wrap'), _it=_w?_w.scrollTop:0, _py=window.scrollY, _sc=[]; for (var _e=body.parentElement; _e; _e=_e.parentElement){ if (_e.scrollTop) _sc.push([_e,_e.scrollTop]); }
-  body.innerHTML = evHtml + warn + ctr + '<div class="card" id="invListCard"><div id="invAct" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"></div><div id="invList"></div><div id="invProg" style="margin-top:10px"></div></div>';
+  var _nAct = rows.filter(function(p){ return invState(p).k==="acct"; }).length, _nNot = rows.filter(function(p){ var k=invState(p).k; return k==="new"||k==="inv"; }).length;
+  var sw = '<div class="card" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn'+(INV.view==="act"?"":" secondary")+'" id="invVAct">Activated ('+(INV.st?_nAct:"...")+')</button><button type="button" class="btn'+(INV.view==="act"?" secondary":"")+'" id="invVNot">Not activated ('+(INV.st?_nNot:"...")+')</button></div>';
+  if (INV.view==="act"){
+    var ar = rows.filter(function(p){ return invState(p).k==="acct"; });
+    body.innerHTML = sw + '<div class="card"><p class="sub" style="margin:0 0 8px">People who have signed in to the member site at least once.</p><div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th></tr></thead><tbody>'+(ar.length?ar.map(function(p){ return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td></tr>'; }).join(""):'<tr><td colspan="3" class="empty">'+(INV.st?"No one has activated yet.":"Checking...")+'</td></tr>')+'</tbody></table></div><p class="hint" style="margin:6px 0 0">'+ar.length+' activated.</p></div>';
+    $("#invVAct").onclick = function(){ INV.view="act"; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; renderInvites(); };
+    return;
+  }
+  body.innerHTML = sw + evHtml + warn + ctr + '<div class="card" id="invListCard"><div id="invAct" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"></div><div id="invList"></div><div id="invProg" style="margin-top:10px"></div></div>';
+  $("#invVAct").onclick = function(){ INV.view="act"; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; renderInvites(); };
   $("#invFilter").value = INV.filter; $("#invHA").checked = INV.hideAcct; $("#invHI").checked = INV.hideInv;
   $("#invFilter").onchange = function(){ INV.filter = this.value; invDraw(rows); };
   $("#invHA").onchange = function(){ INV.hideAcct = this.checked; invDraw(rows); };
