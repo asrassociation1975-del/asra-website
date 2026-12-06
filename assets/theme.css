@@ -567,7 +567,7 @@ header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3p
 .fedited{margin-left:auto;color:var(--muted);font-size:.85rem;font-style:italic}
 
 /* pro rata calculator */
-.prhero{margin:0 auto 22px;text-align:center}.prhero img{width:100%;max-width:340px;height:auto;display:inline-block;filter:drop-shadow(0 8px 14px rgba(11,47,87,.28))}
+.prhero{margin:0 auto 22px;text-align:center}.prhero img{width:100%;max-width:420px;height:auto;display:inline-block;filter:drop-shadow(0 8px 14px rgba(11,47,87,.28))}
 .prwrap .f{max-width:760px}.prtab{width:100%;border-collapse:collapse;background:#fff;margin:10px 0}.prtab th,.prtab td{padding:9px 12px;border:1px solid var(--line);text-align:left}.prtab th{width:46%;background:#f2f7fb}.prtab tr.big th,.prtab tr.big td{font-weight:700;background:#e4f3ea;font-size:1.05rem}
 .prwrap select,.prwrap input{max-width:100%}
 .prwrap .field[hidden],.prwrap [hidden]{display:none!important}
@@ -642,3 +642,9 @@ a.cowl::after{content:" \2197";font-size:.85em;text-decoration:none;display:inli
 .apprtbl{border-collapse:collapse;width:100%}.apprtbl th{text-align:left;color:var(--muted);font-weight:600;padding:6px 14px 6px 0;vertical-align:top;white-space:nowrap}.apprtbl td{padding:6px 0;overflow-wrap:anywhere}
 .apprbtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.apprgo{background:#1a7a3d!important;border-color:#1a7a3d!important}
 .apprmsg{margin-top:16px;padding:12px 14px;border-radius:8px;font-weight:700}.apprmsg.approved{background:#dff1e6;color:#1a5a30}.apprmsg.declined{background:#f7e3e3;color:#7a2020}
+
+/* Pro rata wheel */
+.prwheel{margin:18px auto 14px}.prwheel svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;overflow:visible}
+.pwdisk{transform-origin:300px 300px;transition:transform 1.35s cubic-bezier(.13,.75,.17,1)}
+.pwnote{text-align:center;color:var(--muted);font-size:.85rem;margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){.pwdisk{transition:none}}

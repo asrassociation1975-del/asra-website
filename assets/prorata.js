@@ -2,14 +2,15 @@
 (function(){
   var $=function(i){return document.getElementById(i)};
   if(!$('prForm'))return;
-  var DAY=86400000,S={prem:'',eff:'',exp:'',expTouched:false,cancel:'',method:'pro',sr:'10',comm:'',addPrem:'',addDate:'',newExp:''};
+  var DAY=86400000,S={prem:'',eff:'',exp:'',expTouched:false,cancel:'',method:'pro',sr:'10',comm:'',min:'',term:'12',addPrem:'',addDate:'',newExp:''};
   function pad(n){return String(n).padStart(2,'0')}
   function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
   function parse(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return null;var y=+m[1],mo=+m[2],d=+m[3],dt=new Date(Date.UTC(y,mo-1,d));
     if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;return{y:y,m:mo,d:d,t:dt.getTime()}}
   function days(a,b){return Math.round((b.t-a.t)/DAY)}
   function num(v){var n=parseFloat(String(v==null?'':v).replace(/[$,\s%]/g,''));return isNaN(n)?null:n}
-  function plusYear(v){var p=parse(v);if(!p)return'';var d=(p.m===2&&p.d===29)?28:p.d;return(p.y+1)+'-'+pad(p.m)+'-'+pad(d)}
+  function plusMonths(v,n){var p=parse(v);if(!p)return'';var t=(p.m-1)+n,y=p.y+Math.floor(t/12),m=((t%12)+12)%12,last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return y+'-'+pad(m+1)+'-'+pad(Math.min(p.d,last))}
+  function termExp(){return S.term==='custom'?S.exp:plusMonths(S.eff,+S.term)}
   function money(n){return n.toLocaleString('en-US',{style:'currency',currency:'USD'})}
   function dayw(n){return Number(n).toLocaleString('en-US')+(Number(n)===1?' day':' days')}
   function long(p){return new Date(p.t).toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'UTC'})}
@@ -17,15 +18,21 @@
   function kpi(l,v,n,c){return '<div class="kpi"><div class="label">'+esc(l)+'</div><div class="value '+(c||'')+'">'+v+'</div>'+(n?'<div class="note">'+esc(n)+'</div>':'')+'</div>'}
   function calcData(s){
     var prem=num(s.prem),eff=parse(s.eff),exp=parse(s.exp),can=parse(s.cancel),add=parse(s.addDate),addPrem=num(s.addPrem),comm=num(s.comm),sr=num(s.sr);
-    var o={termOk:false,cancel:null,added:null,msg:''};
+    var o={termOk:false,cancel:null,added:null,msg:''},c=null;
     if(!eff||!exp){o.msg='Enter the effective and expiration dates to begin.';return o}
     var term=days(eff,exp);if(term<=0){o.msg='The expiration date must come after the effective date.';return o}
     o.termOk=true;o.term=term;
     if(prem!==null&&prem>=0){o.perDay=prem/term;
       if(can){var raw=days(eff,can),used=Math.min(Math.max(raw,0),term),rem=term-used,earned=prem*used/term,un=prem-earned,
-        rate=s.method==='short'?Math.min(Math.max(sr===null?0:sr,0),100):0,pen=un*rate/100,ref=un-pen,
+        isShort=s.method==='short',isCar=s.method==='carrier',mn=num(s.min),mnp=mn===null?0:Math.min(Math.max(mn,0),100),
+        rate=isShort?Math.min(Math.max(sr===null?0:sr,0),100):0,pen=used>0?un*rate/100:0,ref=un-pen,adj=0,bad='';
+        if(isCar&&used>0&&used<term){var ef=Math.min(Math.max(sr===null?0:sr,0),100),proEarned=used/term*100;
+          if(ef<proEarned-1e-9)bad='The carrier earned factor ('+ef+'%) is less than the pro rata earned share ('+proEarned.toFixed(2)+'%). Check the percentage.';
+          else{ref=prem*(1-ef/100);pen=un-ref;rate=ef}}
+        if(!bad&&mnp>0){var cap=prem*(1-mnp/100);if(ref>cap){adj=ref-cap;ref=Math.max(cap,0)}}
+        if(bad)o.cmsg=bad;else{
         c=comm!==null&&comm>0?{pct:comm,back:ref*comm/100}:null;
-        o.cancel={raw:raw,used:used,remaining:rem,earned:earned,unearned:un,penalty:pen,refund:ref,rate:rate,short:s.method==='short',comm:c,before:raw<0,after:raw>term}}}
+        o.cancel={raw:raw,used:used,remaining:rem,earned:earned,unearned:un,penalty:pen,refund:ref,rate:rate,short:isShort||isCar,car:isCar,minAdj:adj,minPct:mnp,factor:prem>0?ref/prem:0,comm:c,before:raw<0,after:raw>term,flat:used===0}}}}
     if(add&&addPrem!==null&&addPrem>=0){var r2=days(add,exp),rm=Math.min(Math.max(r2,0),term);
       o.added={raw:r2,remaining:rm,charge:addPrem*rm/term,annual:addPrem,before:days(eff,add)<0,after:r2<0}}
     var ne=parse(s.newExp);
@@ -35,12 +42,14 @@
   function html(r){
     if(!r.termOk)return '<div class="prmuted">'+esc(r.msg)+'</div>';
     var c=r.cancel,h='<div class="prmuted" style="margin-bottom:8px">Term: <strong>'+dayw(r.term)+'</strong>'+(r.perDay!==undefined?' &middot; Premium per day: <strong>'+money(r.perDay)+'</strong>':'')+'</div>';
+    if(r.cmsg)return h+'<div class="prwarn">'+esc(r.cmsg)+'</div>';
     if(!c)return h+'<div class="prmuted">Enter the premium and the cancellation date to see the return.</div>';
     h+='<div class="kpi-grid">'+kpi('Days in force',dayw(c.used),c.before?'Cancelled before the policy starts':(c.after?'Cancelled after expiration':'Effective date to cancellation date'))
       +kpi('Days remaining',dayw(c.remaining),'Cancellation date to expiration')
       +kpi('Earned premium',money(c.earned),(c.used/r.term*100).toFixed(2)+'% of the term used')
       +kpi('Unearned premium',money(c.unearned),'Pro rata, before any short rate charge')
-      +(c.short?kpi('Short rate charge',money(c.penalty),c.rate+'% of the unearned premium kept by the carrier','neg'):'')
+      +(c.short?kpi('Short rate charge',money(c.penalty),c.flat?'No short rate charge on a same day cancellation':(c.car?'Carrier earned factor of '+c.rate+'% instead of the pro rata share':c.rate+'% of the unearned premium kept by the carrier'),'neg'):'')
+      +(c.minAdj>0?kpi('Minimum earned adjustment',money(c.minAdj),'Held back to meet the '+c.minPct+'% minimum earned premium','neg'):'')
       +kpi(c.short?'Return premium (short rate)':'Return premium (pro rata)',money(c.refund),'Amount owed back to the customer','pos')
       +(c.comm?kpi('Commission to return',money(c.comm.back),c.comm.pct+'% of the return premium','neg'):'')+'</div>';
     if(c.before)h+='<div class="prwarn">The cancellation date is before the effective date, so the whole premium comes back.</div>';
@@ -65,25 +74,51 @@
     if(r.termOk&&eff&&exp)L.push('Term: '+long(eff)+' to '+long(exp)+' ('+dayw(r.term)+')');
     if(r.cancel&&can){var c=r.cancel;L.push('Premium: '+money(num(s.prem)));L.push('Cancellation date: '+long(can));L.push('Days in force: '+c.used+', days remaining: '+c.remaining);
       L.push('Earned premium: '+money(c.earned));L.push('Unearned premium: '+money(c.unearned));
-      if(c.short)L.push('Short rate charge ('+c.rate+'%): '+money(c.penalty));
+      if(c.short)L.push((c.car?'Carrier earned factor ('+c.rate+'%) adjustment: ':'Short rate charge ('+c.rate+'%): ')+money(c.penalty));
+      if(c.minAdj>0)L.push('Minimum earned adjustment ('+c.minPct+'%): '+money(c.minAdj));
       L.push('Return premium'+(c.short?' (short rate)':' (pro rata)')+': '+money(c.refund));
       if(c.comm)L.push('Commission to return ('+c.comm.pct+'%): '+money(c.comm.back))}
     if(r.added)L.push('Added coverage for the rest of the term: '+money(r.added.charge)+' ('+r.added.remaining+' of '+r.term+' days)');
     if(r.ext&&!r.ext.bad)L.push('Extended term: '+r.ext.days+' added days to '+long(parse(s.newExp))+', extension premium '+money(r.ext.charge)+', new total premium '+money(r.ext.newTotal));
     return L.join('\n')}
-  var map={prPrem:'prem',prEff:'eff',prExp:'exp',prCan:'cancel',prMethod:'method',prSr:'sr',prComm:'comm',prAddPrem:'addPrem',prAddDate:'addDate',prNewExp:'newExp'};
-  function calc(){var r=calcData(S);$('prRes').innerHTML=html(r);$('prAddRes').innerHTML=addHtml(r);$('prExtRes').innerHTML=extHtml(r);$('prSrWrap').hidden=S.method!=='short';return r}
+  var map={prPrem:'prem',prEff:'eff',prExp:'exp',prCan:'cancel',prMethod:'method',prSr:'sr',prComm:'comm',prMin:'min',prTermSel:'term',prAddPrem:'addPrem',prAddDate:'addDate',prNewExp:'newExp'};
+  function calc(){var r=calcData(S);wheel(r);$('prRes').innerHTML=html(r);$('prAddRes').innerHTML=addHtml(r);$('prExtRes').innerHTML=extHtml(r);$('prSrWrap').hidden=S.method==='pro';$('prSrLabel').textContent=S.method==='carrier'?'Carrier earned premium factor, %':'Short rate charge, % of unearned';$('prSrHint').textContent=S.method==='carrier'?'The share of premium the carrier says is earned. It cannot be lower than the pro rata share.':'Many carriers keep 10%. Use the rate your carrier states.';return r}
   function fill(){Object.keys(map).forEach(function(id){$(id).value=S[map[id]]})}
-  function reset(){S={prem:'',eff:'',exp:'',expTouched:false,cancel:iso(new Date()),method:'pro',sr:'10',comm:'',addPrem:'',addDate:'',newExp:''};fill();calc()}
+  function reset(){S={prem:'',eff:'',exp:'',expTouched:false,cancel:iso(new Date()),method:'pro',sr:'10',comm:'',min:'',term:'12',addPrem:'',addDate:'',newExp:''};fill();calc()}
   Object.keys(map).forEach(function(id){var el=$(id),k=map[id];
     el.addEventListener('input',function(){S[k]=el.value;
-      if(id==='prEff'&&!S.expTouched){S.exp=plusYear(S.eff);$('prExp').value=S.exp}
-      if(id==='prExp')S.expTouched=!!S.exp;calc()});
-    el.addEventListener('change',function(){S[k]=el.value;calc()})});
+      if(id==='prEff'&&S.term!=='custom'){S.exp=termExp();$('prExp').value=S.exp}
+      if(id==='prExp'&&S.exp&&S.term!=='custom'){S.term='custom';$('prTermSel').value='custom'}
+      calc()});
+    el.addEventListener('change',function(){S[k]=el.value;if(id==='prTermSel'&&S.term!=='custom'&&S.eff){S.exp=termExp();$('prExp').value=S.exp}calc()})});
   document.querySelectorAll('[data-today]').forEach(function(b){b.addEventListener('click',function(){var el=$(b.getAttribute('data-today'));el.value=iso(new Date());el.dispatchEvent(new Event('input'))})});
   $('prCopy').addEventListener('click',function(){var t=text(S,calc()),b=$('prCopy');
     function ok(){b.textContent='Copied'}function bad(){b.textContent='Select the numbers and copy them'}
     try{navigator.clipboard.writeText(t).then(ok,bad)}catch(e){bad()}setTimeout(function(){b.textContent='Copy summary'},2500)});
   $('prClear').addEventListener('click',reset);
+  /* ---------- the wheel ---------- */
+  var NS='http://www.w3.org/2000/svg',rot=0,hadResult=false,lastMode='';
+  function sv(tag,at,par){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e}
+  function pt(r,a){var t=(a-90)*Math.PI/180;return[300+r*Math.cos(t),300+r*Math.sin(t)]}
+  function tk(par,r1,r2,a,col,w){var p1=pt(r1,a),p2=pt(r2,a);sv('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:col,'stroke-width':w},par)}
+  function rt(par,r,a,v,size,wt,col){var p=pt(r,a),t=sv('text',{x:p[0],y:p[1],'text-anchor':'middle','dominant-baseline':'central',transform:'rotate('+a+' '+p[0]+' '+p[1]+')','font-size':size,'font-weight':wt||'normal',fill:col||'#554b2d'},par);t.textContent=v}
+  function angleFor(f){return 20+320*f}
+  var pwOk=!!$('pwSvg');
+  if(pwOk){
+    var fx=$('pwFixed'),mk=$('pwMarks'),inn=$('pwInner'),MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],i;
+    for(i=0;i<360;i++)tk(fx,i%30===0?260:274,279,i,'#a89d7c',i%30===0?1.25:.45);
+    MON.forEach(function(m,j){rt(fx,266,j*30+15,m,10,'bold')});
+    [234,217,196,181,165].forEach(function(r){sv('circle',{cx:300,cy:300,r:r,fill:'none',stroke:'#aa9557','stroke-width':.7},mk)});
+    for(i=0;i<=1000;i++)tk(mk,i%100===0?219:i%50===0?227:238,244,angleFor(i/1000),'#796b3c',i%100===0?1.5:i%50===0?1:.35);
+    for(i=0;i<=100;i++){var a=angleFor(i/100);if(i%5===0)rt(mk,208,a,i+'%',i%10===0?13:9,i%10===0?'bold':'normal');tk(mk,181,196,a,'#927d43',i%10===0?1.1:.4);if(i%10===0)rt(mk,173,a,(100-i)+'%',10,'normal')}
+    for(i=0;i<60;i++)tk(inn,135,145,i*6,'#b8a974',i%5===0?1:.5);
+    rt(mk,223,0,'RETURN',11,'bold');rt(mk,186,0,'EARNED',9,'bold')}
+  function wheel(r){
+    if(!pwOk)return;var c=r&&r.cancel,mode=S.method==='pro'?'PRO RATA RETURN':'SHORT RATE RETURN';
+    $('pwMode').textContent=mode;
+    if(!c){$('pwValue').textContent='\u2014';hadResult=false;return}
+    var f=Math.max(0,Math.min(1,c.factor));$('pwValue').textContent=(f*100).toFixed(2)+'%';
+    var target=((360-angleFor(f))%360+360)%360,cur=((rot%360)+360)%360,delta=(target-cur+360)%360,spin=!hadResult||mode!==lastMode;
+    rot+=spin?360+delta:delta;hadResult=true;lastMode=mode;$('pwDisk').style.transform='rotate('+rot+'deg)'}
   reset();
 })();
