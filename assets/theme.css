@@ -613,3 +613,9 @@ nav.main a.sugbox:hover{background:#ffd56e}nav.main a.sugbox .sbico path:not([st
 .hero.home .herologo{display:block;width:170px;height:auto;margin:0 0 22px;border-radius:50%;box-shadow:0 0 0 5px #fff}
 .hero.home .kicker{font-size:1.45rem}
 .hero.home + .intro{padding-top:12px}
+
+/* Directory cards: contact line and open hint instead of skill chips */
+.dircard .dsub a{color:#0b6aa8;font-weight:600;text-decoration:underline}
+.dircard .dcontact{margin-top:6px;font-size:.88rem;color:#0b2f57;overflow-wrap:anywhere}.dircard .dcontact a{color:#0b6aa8;text-decoration:underline}
+.dircard .dmore{margin-top:8px;font-size:.8rem;color:var(--muted)}
+.dircard:focus-visible{outline:3px solid #0b78bd;outline-offset:2px}

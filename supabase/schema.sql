@@ -94,3 +94,14 @@ create view public.member_profiles_public as
   from public.member_profiles;
 revoke all on public.member_profiles_public from anon;
 grant select on public.member_profiles_public to authenticated;
+
+-- Website on the profile
+alter table public.member_profiles add column if not exists website text;
+drop view if exists public.member_profiles_public;
+create view public.member_profiles_public as
+  select user_id, display_name, company, role_title, expertise, bio, linkedin, website,
+    case when share_email then contact_email end as email,
+    case when share_phone then phone end as phone, updated_at, member_types, products, skills
+  from public.member_profiles;
+revoke all on public.member_profiles_public from anon;
+grant select on public.member_profiles_public to authenticated;

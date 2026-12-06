@@ -13,6 +13,8 @@
     document.body.appendChild(ov);return{box:box,close:close}}
   function safeLinkedIn(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;
     try{var x=new URL(u);if(/(^|\.)linkedin\.com$/i.test(x.hostname))return x.href}catch(e){}return null}
+  function safeSite(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;
+    try{var x=new URL(u);if(/^https?:$/.test(x.protocol)&&x.hostname.indexOf('.')>0)return x.href}catch(e){}return null}
   function tags(s){return(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,12)}
   var LISTS={
     types:['Actuary or analytics','Assistance company','Attorney or consultant','Broker or agent','Carrier','Claims administrator','MGA or MGU','Reinsurer','Technology or insurtech','Third party administrator (TPA)'],
@@ -26,9 +28,9 @@
     var m=modal('Your member profile'),b=m.box;
     b.appendChild(el('p','hint','Other signed in members can open this when they click your name in the forum. Your email and phone stay private unless you choose to share them below.'));
     var f=el('form','f');f.noValidate=true;
-    var name=inp('text',80),co=inp('text',100),role=inp('text',100),exp=inp('text',200),bio=el('textarea'),li=inp('url',200),em=inp('email',120),ph=inp('tel',40),se=inp('checkbox'),sp=inp('checkbox');
+    var name=inp('text',80),co=inp('text',100),role=inp('text',100),exp=inp('text',200),bio=el('textarea'),li=inp('url',200),web=inp('text',200),em=inp('email',120),ph=inp('tel',40),se=inp('checkbox'),sp=inp('checkbox');
     bio.maxLength=600;
-    f.appendChild(field('pf_name','Your name *',name));f.appendChild(field('pf_co','Company',co));f.appendChild(field('pf_role','Current role',role));
+    f.appendChild(field('pf_name','Your name *',name));f.appendChild(field('pf_co','Company',co));f.appendChild(field('pf_web','Company website',web,'Optional. Your company name will link to it. For example www.yourcompany.com'));f.appendChild(field('pf_role','Current role',role));
     var gw=el('div','pgroups');f.appendChild(gw);
     f.appendChild(field('pf_exp','Anything else you are known for',exp,'Optional. Separate with commas.'));
     f.appendChild(field('pf_bio','Short description',bio,'Up to 600 characters.'));
@@ -43,17 +45,18 @@
     name.value=md.full_name||'';co.value=md.company||'';em.value=u.email||'';
     gw.appendChild(group('I am a','types',[]));gw.appendChild(group('Products I work with','products',[]));gw.appendChild(group('My skills','skills',[]));
     A.client.from('member_profiles').select('*').eq('user_id',u.id).maybeSingle().then(function(r){var d=r&&r.data;if(!d)return;
-      name.value=d.display_name||name.value;co.value=d.company||'';role.value=d.role_title||'';exp.value=d.expertise||'';bio.value=d.bio||'';li.value=d.linkedin||'';
+      name.value=d.display_name||name.value;co.value=d.company||'';role.value=d.role_title||'';exp.value=d.expertise||'';bio.value=d.bio||'';li.value=d.linkedin||'';web.value=d.website||'';
       gw.innerHTML='';gw.appendChild(group('I am a','types',d.member_types||[]));gw.appendChild(group('Products I work with','products',d.products||[]));gw.appendChild(group('My skills','skills',d.skills||[]));
       se.checked=!!d.share_email;sp.checked=!!d.share_phone;if(d.contact_email)em.value=d.contact_email;ph.value=d.phone||''});
     function say(t,bad){out.className='out show';out.textContent=t;out.style.borderColor=bad?'#9b2c2c':''}
     f.addEventListener('submit',function(e){e.preventDefault();
       if(!name.value.trim()){say('Please enter your name.',true);name.focus();return}
+      var site=safeSite(web.value);if(site===null){say('Enter a website address such as www.yourcompany.com.',true);web.focus();return}
       var link=safeLinkedIn(li.value);if(link===null){say('The LinkedIn link should be a linkedin.com address.',true);li.focus();return}
       if(se.checked&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){say('Enter the email address you want to show.',true);em.focus();return}
       if(sp.checked&&!ph.value.trim()){say('Enter the phone number you want to show.',true);ph.focus();return}
       save.disabled=true;say('Saving...');
-      var row={user_id:u.id,display_name:name.value.trim(),company:co.value.trim()||null,role_title:role.value.trim()||null,expertise:tags(exp.value).join(', ')||null,member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:link||null,
+      var row={user_id:u.id,display_name:name.value.trim(),company:co.value.trim()||null,role_title:role.value.trim()||null,expertise:tags(exp.value).join(', ')||null,member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:link||null,website:site||null,
         share_email:se.checked,contact_email:em.value.trim()||null,share_phone:sp.checked,phone:ph.value.trim()||null,updated_at:new Date().toISOString()};
       A.client.from('member_profiles').upsert(row,{onConflict:'user_id'}).then(function(r){
         save.disabled=false;if(r.error){say('We could not save your profile. '+r.error.message,true);return}
@@ -67,7 +70,7 @@
     body.innerHTML='';
     if(!d){body.appendChild(el('p','','This member has not filled in a profile yet.'));return}
     if(titleEl)titleEl.textContent=d.display_name||fallbackName||'Member profile';
-    var sub=[d.role_title,d.company].filter(Boolean).join(' at ');if(sub)body.appendChild(el('p','prsub',sub));
+    if(d.role_title||d.company){var sp0=el('p','prsub');if(d.role_title)sp0.appendChild(document.createTextNode(d.role_title+(d.company?' at ':'')));if(d.company){var ws=safeSite(d.website);if(ws){var ca=el('a','',d.company);ca.href=ws;ca.target='_blank';ca.rel='noopener';sp0.appendChild(ca)}else sp0.appendChild(document.createTextNode(d.company))}body.appendChild(sp0)}
     if(d.bio){var p=el('p','',d.bio);p.style.whiteSpace='pre-wrap';body.appendChild(p)}
     [['I am a',d.member_types],['Products',d.products],['Skills',d.skills],['Also known for',tags(d.expertise)]].forEach(function(x){if(x[1]&&x[1].length){var w=el('p','');w.appendChild(el('strong','',x[0]+': '));w.appendChild(document.createTextNode(x[1].join(', ')));body.appendChild(w)}});
     var l=safeLinkedIn(d.linkedin);if(l){var p2=el('p',''),a=el('a','','LinkedIn profile');a.href=l;a.target='_blank';a.rel='noopener';p2.appendChild(a);body.appendChild(p2)}
@@ -97,5 +100,5 @@
     anchor.addEventListener('mouseenter',open);anchor.addEventListener('focus',open);
     anchor.addEventListener('mouseleave',function(){clearTimeout(showT);hideCard()});anchor.addEventListener('blur',function(){clearTimeout(showT);hideCard()});
     open()}
-  window.ASRAProfile={edit:edit,view:view,hover:hover,lists:LISTS,get:get,all:function(){return A.client.from('member_profiles_public').select('*').order('display_name')}};
+  window.ASRAProfile={safeSite:safeSite,safeLinkedIn:safeLinkedIn,edit:edit,view:view,hover:hover,lists:LISTS,get:get,all:function(){return A.client.from('member_profiles_public').select('*').order('display_name')}};
 })();
