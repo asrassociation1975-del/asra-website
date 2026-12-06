@@ -1,54 +1,89 @@
-/* ASRA pro rata and short rate return premium calculator. Runs in the browser only. Nothing is sent anywhere. */
+/* ASRA pro rata calculator. Runs in the browser only. Nothing is saved or sent. */
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var f=$('prForm');if(!f)return;
-  var DAY=86400000;
-  function pd(s){if(!s)return null;var p=s.split('-');if(p.length!==3)return null;var d=Date.UTC(+p[0],+p[1]-1,+p[2]);return isNaN(d)?null:d}
-  function fmt(t){var d=new Date(t);return ('0'+(d.getUTCMonth()+1)).slice(-2)+'/'+('0'+d.getUTCDate()).slice(-2)+'/'+d.getUTCFullYear()}
-  function iso(t){var d=new Date(t);return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2)}
-  function addMonths(t,n){var d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth()+n,day=d.getUTCDate();
-    var last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return Date.UTC(y,m,Math.min(day,last))}
+  if(!$('prForm'))return;
+  var DAY=86400000,S={prem:'',eff:'',exp:'',expTouched:false,cancel:'',method:'pro',sr:'10',comm:'',addPrem:'',addDate:'',newExp:''};
+  function pad(n){return String(n).padStart(2,'0')}
+  function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function parse(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return null;var y=+m[1],mo=+m[2],d=+m[3],dt=new Date(Date.UTC(y,mo-1,d));
+    if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;return{y:y,m:mo,d:d,t:dt.getTime()}}
+  function days(a,b){return Math.round((b.t-a.t)/DAY)}
+  function num(v){var n=parseFloat(String(v==null?'':v).replace(/[$,\s%]/g,''));return isNaN(n)?null:n}
+  function plusYear(v){var p=parse(v);if(!p)return'';var d=(p.m===2&&p.d===29)?28:p.d;return(p.y+1)+'-'+pad(p.m)+'-'+pad(d)}
   function money(n){return n.toLocaleString('en-US',{style:'currency',currency:'USD'})}
-  function pct(n){return (Math.round(n*10000)/100).toFixed(2)+'%'}
-  var term=$('pr_term'),expW=$('pr_exp_wrap'),exp=$('pr_exp'),eff=$('pr_eff'),can=$('pr_can'),prem=$('pr_prem'),meth=$('pr_method'),penW=$('pr_pen_wrap'),pen=$('pr_pen'),minp=$('pr_min'),out=$('prOut'),copy=$('prCopy');
-  var last='';
-  function expiry(){
-    var e=pd(eff.value);if(e===null)return null;
-    if(term.value==='custom')return pd(exp.value);
-    return addMonths(e,+term.value)}
-  function sync(){
-    expW.hidden=term.value!=='custom';
-    penW.hidden=meth.value!=='short';
-    var x=expiry();$('pr_expshow').textContent=(term.value!=='custom'&&x!==null)?'Expiration date: '+fmt(x):''}
-  function calc(){
-    sync();var msg=function(t){out.className='out show';out.textContent=t;copy.hidden=true;last=''};
-    var e=pd(eff.value),c=pd(can.value),x=expiry(),p=parseFloat(String(prem.value).replace(/[$,\s]/g,''));
-    if(e===null||c===null||x===null||isNaN(p)){return msg('Enter the effective date, expiration, cancellation date and total premium to see the result.')}
-    if(x<=e){return msg('The expiration date must be after the effective date.')}
-    if(p<0){return msg('Premium cannot be negative.')}
-    var termDays=Math.round((x-e)/DAY),inForce=Math.round((c-e)/DAY),flat=false,full=false;
-    if(inForce<=0){inForce=0;flat=true}
-    if(c>=x){inForce=termDays;full=true}
-    var prEarnedPct=inForce/termDays,prEarned=p*prEarnedPct,prReturn=p-prEarned;
-    var minPct=Math.max(0,Math.min(100,parseFloat(minp.value)||0))/100,penPct=Math.max(0,Math.min(100,parseFloat(pen.value)||0))/100;
-    var shortOn=meth.value==='short',earned=prEarned,ret=prReturn,penalty=0;
-    if(shortOn&&!full){penalty=prReturn*penPct;ret=prReturn-penalty;earned=p-ret}
-    var minApplied=false;if(earned<p*minPct){earned=p*minPct;ret=p-earned;minApplied=true}
-    var rows=[['Policy term',fmt(e)+' to '+fmt(x)+' ('+termDays+' days)'],['Cancellation date',fmt(c)],['Days in force',inForce+' of '+termDays],['Days remaining',String(termDays-inForce)],
-      ['Pro rata earned',pct(prEarnedPct)],['Method',shortOn?'Short rate, '+(penPct*100).toFixed(0)+'% of unearned premium withheld':'Pro rata'],
-      ['Total premium',money(p)]];
-    if(shortOn&&!full)rows.push(['Pro rata return',money(prReturn)],['Short rate penalty withheld',money(penalty)]);
-    if(minApplied)rows.push(['Minimum earned premium applied',money(p*minPct)]);
-    rows.push(['Earned premium',money(earned)],['Return premium',money(ret)]);
-    var h='<table class="prtab"><tbody>';rows.forEach(function(r,i){var big=i>=rows.length-2;h+='<tr'+(big?' class="big"':'')+'><th scope="row">'+r[0]+'</th><td>'+r[1]+'</td></tr>'});h+='</tbody></table>';
-    if(flat)h+='<p class="hint">The cancellation date is on or before the effective date, so this is a flat cancellation with nothing earned (before any minimum earned premium).</p>';
-    if(full)h+='<p class="hint">The cancellation date is on or after the expiration date, so the full premium is earned.</p>';
-    out.className='out show';out.innerHTML=h;
-    last=rows.map(function(r){return r[0]+': '+r[1]}).join('\n');copy.hidden=false;copy.textContent='Copy results'}
-  term.addEventListener('change',function(){if(term.value==='custom'&&!exp.value&&eff.value){exp.value=iso(addMonths(pd(eff.value),12))}calc()});
-  ['input','change'].forEach(function(ev){[eff,exp,can,prem,meth,pen,minp].forEach(function(i){i.addEventListener(ev,calc)})});
-  f.addEventListener('submit',function(e){e.preventDefault();calc()});
-  f.addEventListener('reset',function(){setTimeout(function(){out.className='out';out.textContent='';copy.hidden=true;last='';sync()},0)});
-  copy.addEventListener('click',function(){try{navigator.clipboard.writeText(last).then(function(){copy.textContent='Copied'},function(){copy.textContent='Select the results and copy them'})}catch(e){copy.textContent='Select the results and copy them'}});
-  sync();
+  function dayw(n){return Number(n).toLocaleString('en-US')+(Number(n)===1?' day':' days')}
+  function long(p){return new Date(p.t).toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'UTC'})}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function kpi(l,v,n,c){return '<div class="kpi"><div class="label">'+esc(l)+'</div><div class="value '+(c||'')+'">'+v+'</div>'+(n?'<div class="note">'+esc(n)+'</div>':'')+'</div>'}
+  function calcData(s){
+    var prem=num(s.prem),eff=parse(s.eff),exp=parse(s.exp),can=parse(s.cancel),add=parse(s.addDate),addPrem=num(s.addPrem),comm=num(s.comm),sr=num(s.sr);
+    var o={termOk:false,cancel:null,added:null,msg:''};
+    if(!eff||!exp){o.msg='Enter the effective and expiration dates to begin.';return o}
+    var term=days(eff,exp);if(term<=0){o.msg='The expiration date must come after the effective date.';return o}
+    o.termOk=true;o.term=term;
+    if(prem!==null&&prem>=0){o.perDay=prem/term;
+      if(can){var raw=days(eff,can),used=Math.min(Math.max(raw,0),term),rem=term-used,earned=prem*used/term,un=prem-earned,
+        rate=s.method==='short'?Math.min(Math.max(sr===null?0:sr,0),100):0,pen=un*rate/100,ref=un-pen,
+        c=comm!==null&&comm>0?{pct:comm,back:ref*comm/100}:null;
+        o.cancel={raw:raw,used:used,remaining:rem,earned:earned,unearned:un,penalty:pen,refund:ref,rate:rate,short:s.method==='short',comm:c,before:raw<0,after:raw>term}}}
+    if(add&&addPrem!==null&&addPrem>=0){var r2=days(add,exp),rm=Math.min(Math.max(r2,0),term);
+      o.added={raw:r2,remaining:rm,charge:addPrem*rm/term,annual:addPrem,before:days(eff,add)<0,after:r2<0}}
+    var ne=parse(s.newExp);
+    if(ne&&prem!==null&&prem>=0){var ex=days(exp,ne),nt=term+ex;
+      o.ext={days:ex,charge:ex>0?prem*ex/term:0,perDay:prem/term,newTerm:nt,newTotal:ex>0?prem+prem*ex/term:prem,bad:ex<=0}}
+    return o}
+  function html(r){
+    if(!r.termOk)return '<div class="prmuted">'+esc(r.msg)+'</div>';
+    var c=r.cancel,h='<div class="prmuted" style="margin-bottom:8px">Term: <strong>'+dayw(r.term)+'</strong>'+(r.perDay!==undefined?' &middot; Premium per day: <strong>'+money(r.perDay)+'</strong>':'')+'</div>';
+    if(!c)return h+'<div class="prmuted">Enter the premium and the cancellation date to see the return.</div>';
+    h+='<div class="kpi-grid">'+kpi('Days in force',dayw(c.used),c.before?'Cancelled before the policy starts':(c.after?'Cancelled after expiration':'Effective date to cancellation date'))
+      +kpi('Days remaining',dayw(c.remaining),'Cancellation date to expiration')
+      +kpi('Earned premium',money(c.earned),(c.used/r.term*100).toFixed(2)+'% of the term used')
+      +kpi('Unearned premium',money(c.unearned),'Pro rata, before any short rate charge')
+      +(c.short?kpi('Short rate charge',money(c.penalty),c.rate+'% of the unearned premium kept by the carrier','neg'):'')
+      +kpi(c.short?'Return premium (short rate)':'Return premium (pro rata)',money(c.refund),'Amount owed back to the customer','pos')
+      +(c.comm?kpi('Commission to return',money(c.comm.back),c.comm.pct+'% of the return premium','neg'):'')+'</div>';
+    if(c.before)h+='<div class="prwarn">The cancellation date is before the effective date, so the whole premium comes back.</div>';
+    if(c.after)h+='<div class="prwarn">The cancellation date is after the expiration date, so nothing is left to return.</div>';
+    return h}
+  function addHtml(r){
+    if(!r.termOk)return '<div class="prmuted">Enter the policy dates above first.</div>';
+    var a=r.added;if(!a)return '<div class="prmuted">Enter the premium for the added coverage and the date it starts.</div>';
+    var h='<div class="kpi-grid">'+kpi('Days remaining in the term',dayw(a.remaining),'Start date to expiration')+kpi('Additional premium',money(a.charge),'Pro rata share of '+money(a.annual)+' for the rest of the term','pos')+'</div>';
+    if(a.before)h+='<div class="prwarn">The start date is before the effective date, so the full term premium applies.</div>';
+    if(a.after)h+='<div class="prwarn">The start date is after the expiration date, so there is nothing to charge.</div>';
+    return h}
+  function extHtml(r){
+    if(!r.termOk)return '<div class="prmuted">Enter the policy dates above first.</div>';
+    var e=r.ext;if(r.perDay===undefined)return '<div class="prmuted">Enter the term premium above, then the new expiration date.</div>';
+    if(!e)return '<div class="prmuted">Enter the new expiration date.</div>';
+    if(e.bad)return '<div class="prwarn">The new expiration date must be after the original expiration date.</div>';
+    return '<div class="kpi-grid">'+kpi('Days added',dayw(e.days),'Original expiration to new expiration')+kpi('Premium per day',money(e.perDay),'Term premium divided by the original term')
+      +kpi('Extension premium',money(e.charge),'Pro rata charge for the added days','pos')+kpi('New total term',dayw(e.newTerm),'Effective date to new expiration')+kpi('New total premium',money(e.newTotal),'Original term premium plus the extension')+'</div>'}
+  function text(s,r){
+    var L=['Pro rata calculation'],eff=parse(s.eff),exp=parse(s.exp),can=parse(s.cancel);
+    if(r.termOk&&eff&&exp)L.push('Term: '+long(eff)+' to '+long(exp)+' ('+dayw(r.term)+')');
+    if(r.cancel&&can){var c=r.cancel;L.push('Premium: '+money(num(s.prem)));L.push('Cancellation date: '+long(can));L.push('Days in force: '+c.used+', days remaining: '+c.remaining);
+      L.push('Earned premium: '+money(c.earned));L.push('Unearned premium: '+money(c.unearned));
+      if(c.short)L.push('Short rate charge ('+c.rate+'%): '+money(c.penalty));
+      L.push('Return premium'+(c.short?' (short rate)':' (pro rata)')+': '+money(c.refund));
+      if(c.comm)L.push('Commission to return ('+c.comm.pct+'%): '+money(c.comm.back))}
+    if(r.added)L.push('Added coverage for the rest of the term: '+money(r.added.charge)+' ('+r.added.remaining+' of '+r.term+' days)');
+    if(r.ext&&!r.ext.bad)L.push('Extended term: '+r.ext.days+' added days to '+long(parse(s.newExp))+', extension premium '+money(r.ext.charge)+', new total premium '+money(r.ext.newTotal));
+    return L.join('\n')}
+  var map={prPrem:'prem',prEff:'eff',prExp:'exp',prCan:'cancel',prMethod:'method',prSr:'sr',prComm:'comm',prAddPrem:'addPrem',prAddDate:'addDate',prNewExp:'newExp'};
+  function calc(){var r=calcData(S);$('prRes').innerHTML=html(r);$('prAddRes').innerHTML=addHtml(r);$('prExtRes').innerHTML=extHtml(r);$('prSrWrap').hidden=S.method!=='short';return r}
+  function fill(){Object.keys(map).forEach(function(id){$(id).value=S[map[id]]})}
+  function reset(){S={prem:'',eff:'',exp:'',expTouched:false,cancel:iso(new Date()),method:'pro',sr:'10',comm:'',addPrem:'',addDate:'',newExp:''};fill();calc()}
+  Object.keys(map).forEach(function(id){var el=$(id),k=map[id];
+    el.addEventListener('input',function(){S[k]=el.value;
+      if(id==='prEff'&&!S.expTouched){S.exp=plusYear(S.eff);$('prExp').value=S.exp}
+      if(id==='prExp')S.expTouched=!!S.exp;calc()});
+    el.addEventListener('change',function(){S[k]=el.value;calc()})});
+  document.querySelectorAll('[data-today]').forEach(function(b){b.addEventListener('click',function(){var el=$(b.getAttribute('data-today'));el.value=iso(new Date());el.dispatchEvent(new Event('input'))})});
+  $('prCopy').addEventListener('click',function(){var t=text(S,calc()),b=$('prCopy');
+    function ok(){b.textContent='Copied'}function bad(){b.textContent='Select the numbers and copy them'}
+    try{navigator.clipboard.writeText(t).then(ok,bad)}catch(e){bad()}setTimeout(function(){b.textContent='Copy summary'},2500)});
+  $('prClear').addEventListener('click',reset);
+  reset();
 })();

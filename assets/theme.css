@@ -571,3 +571,11 @@ header.top .brand img{height:54px;width:54px;box-shadow:0 0 0 2px #fff;margin:3p
 .prwrap .f{max-width:760px}.prtab{width:100%;border-collapse:collapse;background:#fff;margin:10px 0}.prtab th,.prtab td{padding:9px 12px;border:1px solid var(--line);text-align:left}.prtab th{width:46%;background:#f2f7fb}.prtab tr.big th,.prtab tr.big td{font-weight:700;background:#e4f3ea;font-size:1.05rem}
 .prwrap select,.prwrap input{max-width:100%}
 .prwrap .field[hidden],.prwrap [hidden]{display:none!important}
+/* pro rata calculator, matched to the ALIS version */
+.prwrap{max-width:1100px}.prhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 14px}.prh{margin:0;font-size:1.5rem}.prsub{margin:4px 0 0;color:var(--muted)}
+.prcard{border:1px solid #cfdceb;border-radius:10px;background:#fff;padding:16px 18px;margin:0 0 16px;box-shadow:0 1px 3px rgba(11,47,87,.08)}.prcard>summary{cursor:pointer;font-weight:600;font-size:1.05rem;color:#0b2f57;margin-bottom:12px}
+.prgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}.prgrid .field label{font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;font-weight:700}
+.prtoday{background:none;border:0;padding:0;margin-left:6px;color:#0b4f8a;text-decoration:underline;font-size:.75rem;cursor:pointer;text-transform:uppercase}
+.prmuted{color:var(--muted);font-size:.9rem;margin-top:10px}.prwarn{color:#9a5b00;font-size:.9rem;margin-top:8px}.prfoot{color:var(--muted);font-size:.9rem}
+.prwrap .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}.prwrap .kpi{border:1px solid #cfdceb;border-radius:8px;padding:12px;background:#f7fafd}
+.prwrap .kpi .label{font-size:.75rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:700}.prwrap .kpi .value{font-size:1.35rem;font-weight:700;margin:4px 0}.prwrap .kpi .value.pos{color:#1a7a3d}.prwrap .kpi .value.neg{color:#b03a2e}.prwrap .kpi .note{font-size:.8rem;color:var(--muted)}
