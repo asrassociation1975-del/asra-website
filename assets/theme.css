@@ -650,9 +650,9 @@ a.cowl::after{content:" \2197";font-size:.85em;text-decoration:none;display:inli
 @media(prefers-reduced-motion:reduce){.pwdisk{transition:none}}
 
 /* pro rata: header photo, spin stage */
-.prband .prbandin{display:flex;align-items:center;justify-content:space-between;gap:28px}.prbandtx{flex:1;min-width:0}
+.prband .prbandin{display:flex;align-items:center;justify-content:flex-start;gap:24px}.prbandtx{flex:0 1 auto;min-width:0}
 .prbandimg{width:230px;height:230px;flex:0 0 auto;margin:-14px 0;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
-@media(max-width:640px){.prband .prbandin{flex-direction:column-reverse;align-items:flex-start}.prbandimg{width:170px;height:170px;margin:0}}
+@media(max-width:640px){.prband .prbandin{flex-direction:column;align-items:flex-start;gap:12px}.prbandimg{width:170px;height:170px;margin:0}}
 .prstage{position:relative;text-align:center;margin:0 auto 22px;padding:18px 12px 20px;border-radius:14px;background:linear-gradient(#fff,#f1f6fa);border:1px solid var(--line);overflow:hidden}
 .prstage .prwheel{margin:0 auto 6px}.prstage .prwheel svg{max-width:440px}
 .pwbanner{min-height:2.6em;font-weight:700;font-size:1.05rem;color:#37566e;display:flex;align-items:center;justify-content:center;padding:0 10px}
