@@ -185,16 +185,19 @@ Deno.serve(async (req) => {
 
     if (action === "memberstatus") {
       const accounts: string[] = [], pending: string[] = [];
-      const banned: Record<string, string> = {}, lastIn: Record<string, string> = {};
+      const banned: Record<string, string> = {}, lastIn: Record<string, string> = {}, idEm: Record<string, string> = {};
       for (let page = 1; page <= 10; page++) {
         const ul = await admin.auth.admin.listUsers({ page, perPage: 1000 });
         const list = (ul.data?.users || []) as any[];
-        for (const x of list) { const em = String(x.email || "").toLowerCase(); if (em) { (x.last_sign_in_at ? accounts : pending).push(em); if (x.last_sign_in_at) lastIn[em] = x.last_sign_in_at; if (x.banned_until && new Date(x.banned_until).getTime() > Date.now()) banned[em] = x.banned_until; } }
+        for (const x of list) { const em = String(x.email || "").toLowerCase(); if (em) { idEm[x.id] = em; (x.last_sign_in_at ? accounts : pending).push(em); if (x.last_sign_in_at) lastIn[em] = x.last_sign_in_at; if (x.banned_until && new Date(x.banned_until).getTime() > Date.now()) banned[em] = x.banned_until; } }
         if (list.length < 1000) break;
       }
+      const profiles: any[] = [];
+      const pr = await admin.from("member_profiles").select("user_id,display_name,company,role_title");
+      for (const r of (pr.data || []) as any[]) { const em = idEm[r.user_id]; if (em && String(r.display_name || "").trim()) profiles.push({ email: em, name: r.display_name, company: r.company || "", title: r.role_title || "" }); }
       const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
       const { count } = await admin.from("desk_docs").select("id", { count: "exact", head: true }).eq("collection", "memberInvites").gte("updated_at", since);
-      return json({ ok: true, accounts, pending, banned, lastIn, sentLast24h: count || 0 });
+      return json({ ok: true, accounts, pending, banned, lastIn, profiles, sentLast24h: count || 0 });
     }
 
     const email = String(b.email || "").trim().toLowerCase();

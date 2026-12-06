@@ -4217,13 +4217,24 @@ function invVisible(rows){
   });
 }
 function invKey(){ return '<div class="inv-key"><i></i><span>Purple rows are board members. Suspending or terminating a board member blocks their sign in the same as anyone else.</span></div>'; }
+var INV_SYNCED = {};
+function invSyncRoster(){
+  var prof = window.__invProf || []; if (!prof.length || !S.db || !S.canWrite || !S.ready.contacts) return;
+  var have = new Set(); sendPeople().forEach(function(p){ (p.allAddrs||p.addrs).forEach(function(a){ have.add(lower(a)); }); });
+  S.contacts.forEach(function(c){ emailsOf(c).forEach(function(a){ have.add(lower(a)); }); });
+  prof.forEach(function(pr){
+    var em = lower(pr.email); if (!em || have.has(em) || INV_SYNCED[em]) return; INV_SYNCED[em] = 1;
+    var now = new Date().toISOString();
+    S.db.collection("contacts").doc(newId("kt")).set({ name:properCase(pr.name||""), company:pr.company||"", title:pr.title||"", category:"Member", tags:[], email:pr.email, emailLabel:"", phone:"", phoneLabel:"", website:"", address:"", moreEmails:[], morePhones:[], docs:[], noteLog:[{ ts:now, type:"Note", text:"Added automatically when this person set up a member profile on the ASRA website." }], doNotEmail:false, importedFrom:"Member profile", createdAt:now, updatedAt:now }).then(function(){ toast("Added "+(pr.name||pr.email)+" to Contacts as a Member."); }, function(){ delete INV_SYNCED[em]; });
+  });
+}
 function invLoadStatus(){
   if (INV.stLoading || !window.ASRADeskMail) return Promise.resolve();
   INV.stLoading = true; INV.stErr = "";
   window.ASRADeskMail({ action:"list" }).then(function(d){ var m = {}; (d.members||[]).forEach(function(x){ if (x.email) m[lower(x.email)] = { name:x.name||"", role:x.role }; }); INV.board = m; if (UI.tab==="invites" && !INV.busy && !INV.stLoading) renderInvites(); }, function(){});
   return window.ASRADeskMail({ action:"memberstatus" }).then(function(d){
-    INV.st = { accounts:new Set((d.accounts||[]).map(lower)), pending:new Set((d.pending||[]).map(lower)), banned:d.banned||{}, lastIn:d.lastIn||{}, sent24:d.sentLast24h||0 };
-  }, function(e){ INV.stErr = (e && e.message) || "Could not check who already has an account."; }).then(function(){ INV.stLoading = false; if (UI.tab==="invites" && !INV.busy) renderInvites(); });
+    window.__invProf = d.profiles||[]; INV.st = { accounts:new Set((d.accounts||[]).map(lower)), pending:new Set((d.pending||[]).map(lower)), banned:d.banned||{}, lastIn:d.lastIn||{}, profiles:d.profiles||[], sent24:d.sentLast24h||0 };
+  invSyncRoster(); }, function(e){ INV.stErr = (e && e.message) || "Could not check who already has an account."; }).then(function(){ INV.stLoading = false; if (UI.tab==="invites" && !INV.busy) renderInvites(); });
 }
 function renderInvites(){
   var body = $("#invBody"); if (!body) return;
