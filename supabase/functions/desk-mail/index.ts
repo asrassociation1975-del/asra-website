@@ -185,16 +185,16 @@ Deno.serve(async (req) => {
 
     if (action === "memberstatus") {
       const accounts: string[] = [], pending: string[] = [];
-      const banned: Record<string, string> = {};
+      const banned: Record<string, string> = {}, lastIn: Record<string, string> = {};
       for (let page = 1; page <= 10; page++) {
         const ul = await admin.auth.admin.listUsers({ page, perPage: 1000 });
         const list = (ul.data?.users || []) as any[];
-        for (const x of list) { const em = String(x.email || "").toLowerCase(); if (em) { (x.last_sign_in_at ? accounts : pending).push(em); if (x.banned_until && new Date(x.banned_until).getTime() > Date.now()) banned[em] = x.banned_until; } }
+        for (const x of list) { const em = String(x.email || "").toLowerCase(); if (em) { (x.last_sign_in_at ? accounts : pending).push(em); if (x.last_sign_in_at) lastIn[em] = x.last_sign_in_at; if (x.banned_until && new Date(x.banned_until).getTime() > Date.now()) banned[em] = x.banned_until; } }
         if (list.length < 1000) break;
       }
       const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
       const { count } = await admin.from("desk_docs").select("id", { count: "exact", head: true }).eq("collection", "memberInvites").gte("updated_at", since);
-      return json({ ok: true, accounts, pending, banned, sentLast24h: count || 0 });
+      return json({ ok: true, accounts, pending, banned, lastIn, sentLast24h: count || 0 });
     }
 
     const email = String(b.email || "").trim().toLowerCase();
@@ -202,8 +202,6 @@ Deno.serve(async (req) => {
 
     if (action === "membersuspend" || action === "memberreinstate" || action === "memberterminate") {
       if (email === me.email.toLowerCase()) return json({ error: "You cannot change your own access." }, 400);
-      const { data: bm } = await admin.from("board_members").select("email").ilike("email", email).maybeSingle();
-      if (bm) return json({ error: "That person is on the board list. Change board access under Board access instead." }, 400);
       let uid = "";
       for (let page = 1; page <= 10 && !uid; page++) {
         const ul = await admin.auth.admin.listUsers({ page, perPage: 1000 });

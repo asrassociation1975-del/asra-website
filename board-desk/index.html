@@ -4216,13 +4216,13 @@ function invVisible(rows){
     return true;
   });
 }
-function invKey(){ return '<div class="inv-key"><i></i><span>Purple rows are board members. They already have board access, so they cannot be suspended or terminated from this page.</span></div>'; }
+function invKey(){ return '<div class="inv-key"><i></i><span>Purple rows are board members. Suspending or terminating a board member blocks their sign in the same as anyone else.</span></div>'; }
 function invLoadStatus(){
   if (INV.stLoading || !window.ASRADeskMail) return Promise.resolve();
   INV.stLoading = true; INV.stErr = "";
   window.ASRADeskMail({ action:"list" }).then(function(d){ var m = {}; (d.members||[]).forEach(function(x){ if (x.email) m[lower(x.email)] = { name:x.name||"", role:x.role }; }); INV.board = m; if (UI.tab==="invites" && !INV.busy && !INV.stLoading) renderInvites(); }, function(){});
   return window.ASRADeskMail({ action:"memberstatus" }).then(function(d){
-    INV.st = { accounts:new Set((d.accounts||[]).map(lower)), pending:new Set((d.pending||[]).map(lower)), banned:d.banned||{}, sent24:d.sentLast24h||0 };
+    INV.st = { accounts:new Set((d.accounts||[]).map(lower)), pending:new Set((d.pending||[]).map(lower)), banned:d.banned||{}, lastIn:d.lastIn||{}, sent24:d.sentLast24h||0 };
   }, function(e){ INV.stErr = (e && e.message) || "Could not check who already has an account."; }).then(function(){ INV.stLoading = false; if (UI.tab==="invites" && !INV.busy) renderInvites(); });
 }
 function renderInvites(){
@@ -4264,15 +4264,14 @@ function renderInvites(){
     var _ban = (INV.st && INV.st.banned) || {}, _bd = INV.board || {};
     function _row(nm, co, em){
       var bm = _bd[lower(em)]; if (bm && !nm) nm = bm.name;
-      var b = _ban[lower(em)], st = "Active", acts;
-      if (b){ var yr = new Date(b).getFullYear(); st = yr > 2100 ? "Terminated" : "Suspended until " + new Date(b).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); acts = '<button class="btn secondary small" data-acc="reinstate" data-e="'+esc(em)+'" data-n="'+esc(nm)+'">Reinstate</button>'; }
-      else if (bm) acts = '<span class="hint">Board member</span>';
-      else acts = '<button class="btn secondary small" data-acc="suspend" data-e="'+esc(em)+'" data-n="'+esc(nm)+'">Suspend</button> <button class="btn secondary small" data-acc="terminate" data-e="'+esc(em)+'" data-n="'+esc(nm)+'">Terminate</button>';
-      return '<tr'+(bm?' class="inv-board"':'')+'><td>'+(nm?esc(nm):'<i>Not in your contacts list</i>')+'</td><td>'+esc(co)+'</td><td>'+esc(em)+'</td><td><span class="badge'+(b?"":" good")+'">'+esc(st)+'</span></td><td>'+acts+'</td></tr>';
+      var b = _ban[lower(em)], st = "Active";
+      if (b){ var yr = new Date(b).getFullYear(); st = yr > 2100 ? "Terminated" : "Suspended until " + new Date(b).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); }
+      var li = (INV.st.lastIn||{})[lower(em)], lis = li ? new Date(li).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "Not recorded";
+      return '<tr'+(bm?' class="inv-board"':'')+'><td>'+(nm?esc(nm):'<i>Not in your contacts list</i>')+'</td><td>'+esc(co)+'</td><td>'+esc(em)+'</td><td>'+esc(lis)+'</td><td><span class="badge'+(b?"":" good")+'">'+esc(st)+'</span></td></tr>';
     }
     var _all = ar.map(function(p){ return _row(p.name, p.company, invAcct(p)||p.email); }).concat(_extra.map(function(e){ return _row("", "", e); }));
-    body.innerHTML = sw + '<div class="card">'+invKey()+'<p class="sub" style="margin:0 0 8px">People who have signed in to the member site at least once. Suspend blocks sign in for a set time and then lifts on its own. Terminate blocks sign in until you reinstate the person. Anyone already signed in stays signed in for up to an hour.</p><div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Access</th><th></th></tr></thead><tbody>'+(_all.length?_all.join(""):'<tr><td colspan="5" class="empty">'+(INV.st?"No one has activated yet.":(INV.stErr?"Could not check who has activated ("+esc(INV.stErr)+")":"Checking..."))+'</td></tr>')+'</tbody></table></div><p class="hint" style="margin:6px 0 0">'+_all.length+' activated.</p></div>';
-    $$("[data-acc]", body).forEach(function(bt){ bt.onclick = function(){ invAccess(bt.getAttribute("data-acc"), bt.getAttribute("data-e"), bt.getAttribute("data-n")); }; });
+    body.innerHTML = sw + '<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><p class="sub" style="margin:0 0 8px;flex:1 1 360px">People who have signed in to the member site at least once. Suspend blocks sign in for a set time and then lifts on its own. Terminate blocks sign in until you reinstate the person. Anyone already signed in stays signed in for up to an hour.</p><button type="button" class="btn" id="invManage">Suspend or terminate access</button></div>'+invKey()+'<div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Last login</th><th>Access</th></tr></thead><tbody>'+(_all.length?_all.join(""):'<tr><td colspan="5" class="empty">'+(INV.st?"No one has activated yet.":(INV.stErr?"Could not check who has activated ("+esc(INV.stErr)+")":"Checking..."))+'</td></tr>')+'</tbody></table></div><p class="hint" style="margin:6px 0 0">'+_all.length+' activated.</p></div>';
+    $("#invManage").onclick = function(){ invManage(ar.map(function(p){ return { n:p.name, e:invAcct(p)||p.email }; }).concat(_extra.map(function(e){ return { n:(_bd[e]&&_bd[e].name)||"", e:e }; }))); };
     $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); };
     return;
   }
@@ -4313,6 +4312,13 @@ function invDraw(rows, keepTop){
   $("#invSend").onclick = function(){ invConfirm(rows); };
   $("#invTest").onclick = function(){ invTest(); };
   upd();
+}
+function invManage(list){
+  var seen = {}, opts = list.filter(function(x){ if (seen[lower(x.e)]) return false; seen[lower(x.e)] = 1; return true; }).sort(function(a,b){ return byText(a.n||a.e, b.n||b.e); });
+  var ban = (INV.st && INV.st.banned) || {};
+  var w = openWin("Suspend or terminate access", '<label for="mPick" style="display:block;font-weight:600">Person</label><select id="mPick" style="width:100%"><option value="">Choose a person</option>'+opts.map(function(x){ var b = ban[lower(x.e)]; return '<option value="'+esc(x.e)+'" data-n="'+esc(x.n)+'">'+esc((x.n||x.e)+" ("+x.e+")"+(b?(new Date(b).getFullYear()>2100?" - terminated":" - suspended"):""))+'</option>'; }).join("")+'</select><label for="mAct" style="display:block;font-weight:600;margin-top:10px">What to do</label><select id="mAct"><option value="suspend">Suspend for a set time</option><option value="terminate">Terminate access</option><option value="reinstate">Reinstate access</option></select>', '<button class="btn secondary" id="mNo">Cancel</button><button class="btn" id="mGo">Continue</button>', { sticky:true });
+  $("#mNo").onclick = w.close;
+  $("#mGo").onclick = function(){ var sel = $("#mPick"), e = sel.value; if (!e){ toast("Choose a person first.", true); return; } var n = sel.options[sel.selectedIndex].getAttribute("data-n"), k = $("#mAct").value; w.close(); invAccess(k, e, n); };
 }
 function invAccess(kind, email, name){
   var who = name || email;
