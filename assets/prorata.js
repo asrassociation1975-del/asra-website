@@ -51,7 +51,7 @@
       +(c.short?kpi('Short rate charge',money(c.penalty),c.flat?'No short rate charge on a same day cancellation':(c.car?'Carrier earned factor of '+c.rate+'% instead of the pro rata share':c.rate+'% of the unearned premium kept by the carrier'),'neg'):'')
       +(c.minAdj>0?kpi('Minimum earned adjustment',money(c.minAdj),'Held back to meet the '+c.minPct+'% minimum earned premium','neg'):'')
       +kpi(c.short?'Return premium (short rate)':'Return premium (pro rata)',money(c.refund),'Amount owed back to the customer','pos')
-      +(c.comm?kpi('Commission to return',money(c.comm.back),c.comm.pct+'% of the return premium','neg'):'')+'</div>';
+      +(c.comm?kpi('Unearned commission',money(c.comm.back),c.comm.pct+'% commission on the return premium','neg'):'')+'</div>';
     if(c.before)h+='<div class="prwarn">The cancellation date is before the effective date, so the whole premium comes back.</div>';
     if(c.after)h+='<div class="prwarn">The cancellation date is after the expiration date, so nothing is left to return.</div>';
     return h}
@@ -77,7 +77,7 @@
       if(c.short)L.push((c.car?'Carrier earned factor ('+c.rate+'%) adjustment: ':'Short rate charge ('+c.rate+'%): ')+money(c.penalty));
       if(c.minAdj>0)L.push('Minimum earned adjustment ('+c.minPct+'%): '+money(c.minAdj));
       L.push('Return premium'+(c.short?' (short rate)':' (pro rata)')+': '+money(c.refund));
-      if(c.comm)L.push('Commission to return ('+c.comm.pct+'%): '+money(c.comm.back))}
+      if(c.comm)L.push('Unearned commission ('+c.comm.pct+'%): '+money(c.comm.back))}
     if(r.added)L.push('Added coverage for the rest of the term: '+money(r.added.charge)+' ('+r.added.remaining+' of '+r.term+' days)');
     if(r.ext&&!r.ext.bad)L.push('Extended term: '+r.ext.days+' added days to '+long(parse(s.newExp))+', extension premium '+money(r.ext.charge)+', new total premium '+money(r.ext.newTotal));
     L.push('For convenience and entertainment only. Not a replacement for company approved tools. Check every calculation against approved tools. The American Special Risks Association has no responsibility for these results.');
@@ -157,7 +157,8 @@
     var ac=soundOn?ctx():null;if(ac)sounds(ac,total);
     function done(){rot=from+total;disk.style.transform='rotate('+rot+'deg)';stage.classList.remove('spinning');stage.classList.add('won');
       spinning=false;spun=true;$('pwValue').textContent=(f*100).toFixed(2)+'%';
-      $('pwBanner').className='pwbanner win';$('pwBanner').textContent='Return premium: '+money(c.refund)+' ('+(f*100).toFixed(2)+'% of the term premium)';
+      $('pwBanner').className='pwbanner win';var wb=$('pwBanner');wb.textContent='';var mn=document.createElement('span');mn.className='pwmain';mn.textContent='Return premium: '+money(c.refund)+' ('+(f*100).toFixed(2)+'% of the term premium)';wb.appendChild(mn);
+      if(c.comm){var uc=document.createElement('span');uc.className='pwcomm';uc.textContent='Unearned commission ('+c.comm.pct+'%): '+money(c.comm.back);wb.appendChild(uc)}
       $('prSpin').disabled=false;$('prSpin2').disabled=false;confetti();calc();
       var res=$('prRes');res.classList.remove('pop');void res.offsetWidth;res.classList.add('pop');
       setTimeout(function(){stage.classList.remove('won')},2600)}

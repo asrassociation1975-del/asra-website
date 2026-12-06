@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=PT+Sans:wght@400;700&family=Mrs+Saint+Delafield&family=Homemade+Apple&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/theme.css?v=20261205bh">
+<link rel="stylesheet" href="/assets/theme.css?v=20261206e">
 
 <link rel="alternate" type="application/rss+xml" title="ASRA Insights" href="/insights/feed.xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pro Rata Calculator","url":"https://www.asrassociation.org/resources/pro-rata-calculator/","description":"Free pro rata and short rate calculator for return premium and earned premium on insurance policies of any term. For ASRA members.","applicationCategory":"BusinessApplication","operatingSystem":"Any","publisher":{"@type":"Organization","name":"American Special Risks Association","url":"https://www.asrassociation.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.asrassociation.org/"},{"@type":"ListItem","position":2,"name":"Resources","item":"https://www.asrassociation.org/resources/"},{"@type":"ListItem","position":3,"name":"Pro Rata Calculator","item":"https://www.asrassociation.org/resources/pro-rata-calculator/"}]}]}</script>
@@ -76,7 +76,7 @@
 <div class="field"><label for="prMethod">Method</label><select id="prMethod"><option value="pro" selected>Pro rata</option><option value="short">Short rate</option><option value="carrier">Short rate, carrier earned factor</option></select></div>
 <div class="field" id="prSrWrap" hidden><label for="prSr" id="prSrLabel">Short rate charge, % of unearned</label><input id="prSr" inputmode="decimal" value="10"><span class="hint" id="prSrHint">Many carriers keep 10%. Use the rate your carrier states.</span></div>
 <div class="field"><label for="prMin">Minimum earned premium % (optional)</label><input id="prMin" inputmode="decimal" placeholder="for example 25"><span class="hint">The contractual minimum, if the policy has one.</span></div>
-<div class="field"><label for="prComm">Commission % (optional)</label><input id="prComm" inputmode="decimal" placeholder="for example 15"><span class="hint">Shows the commission to return on the refund.</span></div>
+<div class="field"><label for="prComm">Commission % (optional)</label><input id="prComm" inputmode="decimal" placeholder="for example 15"><span class="hint">Shows the unearned commission on the return premium.</span></div>
 </div><div class="spinrow"><button type="button" class="spinbtn small" id="prSpin2" disabled>Spin the wheel to calculate</button></div><div id="prRes" role="status" aria-live="polite"></div><div><button type="button" class="btn line" id="prCopy">Copy summary</button></div></details>
 <details class="prcard" id="prAdd" open><summary>Added coverage: charge for the rest of the term</summary><div class="prgrid">
 <div class="field"><label for="prAddPrem">Full term premium of the added coverage</label><input id="prAddPrem" inputmode="decimal" placeholder="0.00"></div>
@@ -105,6 +105,6 @@
 <script src="/assets/app.js?v=20261205x" defer></script><script src="/assets/tour.js?v=20261206b" defer></script>
 <script src="/assets/auth.js?v=20261205i" defer></script>
 <script src="/assets/members.js?v=20261205f" defer></script>
-<script src="/assets/prorata.js?v=20261205j" defer></script>
+<script src="/assets/prorata.js?v=20261206b" defer></script>
 </body>
 </html>
