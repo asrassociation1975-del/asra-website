@@ -50,22 +50,42 @@
         A.client.auth.updateUser({data:{full_name:row.display_name,company:row.company||''}});
         say('Saved. Thank you.');setTimeout(m.close,900)})})
   }
+  var cache={};
+  function get(id){if(cache[id])return cache[id];
+    cache[id]=A.client.from('member_profiles_public').select('*').eq('user_id',id).maybeSingle().then(function(r){return(r&&r.data)||null},function(){delete cache[id];return null});return cache[id]}
+  function fill(body,d,fallbackName,titleEl){
+    body.innerHTML='';
+    if(!d){body.appendChild(el('p','','This member has not filled in a profile yet.'));return}
+    if(titleEl)titleEl.textContent=d.display_name||fallbackName||'Member profile';
+    var sub=[d.role_title,d.company].filter(Boolean).join(' at ');if(sub)body.appendChild(el('p','prsub',sub));
+    if(d.bio){var p=el('p','',d.bio);p.style.whiteSpace='pre-wrap';body.appendChild(p)}
+    var t=tags(d.expertise);if(t.length){var w=el('p','');w.appendChild(el('strong','','Expertise: '));w.appendChild(document.createTextNode(t.join(', ')));body.appendChild(w)}
+    var l=safeLinkedIn(d.linkedin);if(l){var p2=el('p',''),a=el('a','','LinkedIn profile');a.href=l;a.target='_blank';a.rel='noopener';p2.appendChild(a);body.appendChild(p2)}
+    var any=false;
+    if(d.email){any=true;var p3=el('p',''),a3=el('a','',d.email);a3.href='mailto:'+d.email;a3.target='_blank';a3.rel='noopener';p3.appendChild(el('strong','','Email: '));p3.appendChild(a3);body.appendChild(p3)}
+    if(d.phone){any=true;var p4=el('p','');p4.appendChild(el('strong','','Phone: '));p4.appendChild(document.createTextNode(d.phone));body.appendChild(p4)}
+    if(!any)body.appendChild(el('p','hint','This member has not shared contact details.'))}
   function view(id,fallbackName){
+    hideCard(true);
     var m=modal(fallbackName||'Member profile'),b=m.box,body=el('div');b.appendChild(body);body.appendChild(el('p','hint','Loading...'));
     var row=el('div','rrow'),c=el('button','btn line','Close');c.type='button';c.onclick=m.close;row.appendChild(c);
-    A.client.from('member_profiles_public').select('*').eq('user_id',id).maybeSingle().then(function(r){
-      body.innerHTML='';var d=r&&r.data;
-      if(!d){body.appendChild(el('p','','This member has not filled in a profile yet.'));b.appendChild(row);return}
-      b.querySelector('h2').textContent=d.display_name||fallbackName||'Member profile';
-      var sub=[d.role_title,d.company].filter(Boolean).join(' at ');if(sub)body.appendChild(el('p','prsub',sub));
-      if(d.bio){var p=el('p','',d.bio);p.style.whiteSpace='pre-wrap';body.appendChild(p)}
-      var t=tags(d.expertise);if(t.length){var w=el('p','');w.appendChild(el('strong','','Expertise: '));w.appendChild(document.createTextNode(t.join(', ')));body.appendChild(w)}
-      var l=safeLinkedIn(d.linkedin);if(l){var p2=el('p',''),a=el('a','','LinkedIn profile');a.href=l;a.target='_blank';a.rel='noopener';p2.appendChild(a);body.appendChild(p2)}
-      var any=false;
-      if(d.email){any=true;var p3=el('p',''),a3=el('a','',d.email);a3.href='mailto:'+d.email;a3.target='_blank';a3.rel='noopener';p3.appendChild(el('strong','','Email: '));p3.appendChild(a3);body.appendChild(p3)}
-      if(d.phone){any=true;var p4=el('p','');p4.appendChild(el('strong','','Phone: '));p4.appendChild(document.createTextNode(d.phone));body.appendChild(p4)}
-      if(!any)body.appendChild(el('p','hint','This member has not shared contact details.'));
-      b.appendChild(row)})
-  }
-  window.ASRAProfile={edit:edit,view:view};
+    get(id).then(function(d){fill(body,d,fallbackName,b.querySelector('h2'));b.appendChild(row)})}
+  /* Hover card: appears when you point at or tab to a name, stays while the pointer is on it or the card. Clicking opens the full popup. */
+  var card=null,showT=null,hideT=null;
+  function hideCard(now){clearTimeout(showT);clearTimeout(hideT);var go=function(){if(card){card.remove();card=null}};if(now)go();else hideT=setTimeout(go,250)}
+  function hover(anchor,id,name){
+    if(anchor.__hov)return;anchor.__hov=true;
+    function open(){clearTimeout(hideT);clearTimeout(showT);showT=setTimeout(function(){
+      if(card)card.remove();
+      var c=el('div','pcard');c.setAttribute('role','tooltip');var h=el('strong','pcname',name||'Member');c.appendChild(h);var body=el('div');body.appendChild(el('p','hint','Loading...'));c.appendChild(body);
+      c.addEventListener('mouseenter',function(){clearTimeout(hideT)});c.addEventListener('mouseleave',function(){hideCard()});
+      document.body.appendChild(c);card=c;
+      var r=anchor.getBoundingClientRect(),w=c.offsetWidth,left=Math.min(Math.max(8,r.left),window.innerWidth-w-8),below=r.bottom+6;
+      c.style.left=(left+window.scrollX)+'px';c.style.top=(below+window.scrollY)+'px';
+      get(id).then(function(d){if(card!==c)return;fill(body,d,name,h);
+        var r2=anchor.getBoundingClientRect();if(r2.bottom+6+c.offsetHeight>window.innerHeight&&r2.top>c.offsetHeight+10)c.style.top=(r2.top-c.offsetHeight-6+window.scrollY)+'px'})},280)}
+    anchor.addEventListener('mouseenter',open);anchor.addEventListener('focus',open);
+    anchor.addEventListener('mouseleave',function(){clearTimeout(showT);hideCard()});anchor.addEventListener('blur',function(){clearTimeout(showT);hideCard()});
+    open()}
+  window.ASRAProfile={edit:edit,view:view,hover:hover};
 })();

@@ -12,7 +12,7 @@
   function companyOf(u){return ((u&&u.user_metadata&&u.user_metadata.company)||'').trim()}
   function nameEl(m){var A=window.ASRAAuth;
     if(!m.author_id||!A||!A.configured||!A.user||window.ASRA_FORUM_DEMO)return el('strong','',m.author_name);
-    var b=el('button','fnlink',m.author_name);b.type='button';b.title='View profile';b.onclick=function(){A.loadProfile(function(){window.ASRAProfile.view(m.author_id,m.author_name)})};return b}
+    var b=el('button','fnlink',m.author_name);b.type='button';b.title='View profile';b.onmouseenter=b.onfocus=function(){A.loadProfile(function(){window.ASRAProfile.hover(b,m.author_id,m.author_name)})};b.onclick=function(){A.loadProfile(function(){window.ASRAProfile.view(m.author_id,m.author_name)})};return b}
   function coEl(name){if(!name)return null;var u=LINKS[cnorm(name)];var w=el('span','fco');w.appendChild(document.createTextNode(' \u00b7 '));
     if(u&&/^https?:\/\//.test(u)){var a=el('a','',name);a.href=u;a.target='_blank';a.rel='noopener';w.appendChild(a)}else w.appendChild(document.createTextNode(name));return w}
   function initials(n){var p=String(n).replace(/@.*/,'').split(/[\s._]+/).filter(Boolean);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
