@@ -55,6 +55,24 @@ function memberHtml(name: string, link: string) {
   return `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#132639"><p>${hi}</p><p>You have been invited to join the American Special Risks Association Member Collaboration Forum and the member resources on our website. Use the button below to choose your password. After that you can sign in any time with your email and password.</p><p><a href="${link}" style="background:#0b78bd;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">Choose my password</a></p><p>If the button does not work, copy this link into your browser:<br>${link}</p><p>American Special Risks Association</p></div>`;
 }
 
+const esc = (x: unknown) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
+const ASRA_INBOX = "ASRAssociation@Outlook.com";
+const clip = (x: unknown, n: number) => String(x ?? "").trim().slice(0, n);
+
+async function inviteMember(email: string, nm: string) {
+  const redirectTo = `${SITE}/signin/`;
+  let r = await admin.auth.admin.generateLink({ type: "invite", email, options: { redirectTo, data: nm ? { full_name: nm } : {} } } as any);
+  if (r.error) r = await admin.auth.admin.generateLink({ type: "recovery", email, options: { redirectTo } } as any);
+  if (r.error) throw new Error(r.error.message);
+  const link = (r.data as any).properties.action_link as string;
+  await sendMail({ to: [email], subject: "You are invited to the ASRA Member Collaboration Forum", html: memberHtml(nm, link) });
+}
+
+function appRows(r: any) {
+  const row = (k: string, v: string) => v ? `<tr><td style="padding:3px 14px 3px 0;color:#5b6b79;vertical-align:top">${k}</td><td style="padding:3px 0">${esc(v)}</td></tr>` : "";
+  return `<table style="border-collapse:collapse;font-size:11pt">${row("Name", r.name)}${row("Email", r.email)}${row("Company", r.company)}${row("Title", r.title)}${row("Role", r.role_type)}${row("Lines of business", r.lines)}${row("Cities", r.cities)}${row("Note", r.note)}</table>`;
+}
+
 function inviteHtml(name: string, link: string, kind: "invite" | "reset") {
   const hi = name ? `Hi ${name},` : "Hello,";
   const body = kind === "invite"
@@ -87,6 +105,38 @@ Deno.serve(async (req) => {
         }
       }
       return json({ ok: true });
+    }
+
+    if (action === "joinsubmit") {
+      if (b.hp) return json({ ok: true });
+      const email = clip(b.email, 200).toLowerCase(), name = clip(b.name, 120), company = clip(b.company, 160);
+      if (!name || !company || !EMAIL_RE.test(email)) return json({ error: "Please fill in your name, email and company." }, 400);
+      const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+      const { count } = await admin.from("join_requests").select("id", { count: "exact", head: true }).ilike("email", email).gte("created_at", since);
+      if ((count || 0) >= 3) return json({ ok: true });
+      const token = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, "");
+      const rec = { token, name, email, company, title: clip(b.title, 120), role_type: clip(b.type, 120), lines: clip(b.lines, 200), cities: clip(b.cities, 200), note: clip(b.note, 2000) };
+      const ins = await admin.from("join_requests").insert(rec);
+      if (ins.error) throw new Error(ins.error.message);
+      const ap = `${SITE}/approve/?t=${token}`;
+      await sendMail({ to: [ASRA_INBOX], subject: `Membership application: ${name}, ${company}`, html:
+        `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#132639"><p>A new membership application came in through the website.</p>${appRows(rec)}<p style="margin-top:18px"><a href="${ap}" style="background:#1a7a3d;color:#fff;padding:11px 20px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:bold">Approve this application</a> &nbsp; <a href="${ap}&a=decline" style="color:#9b2c2c">Decline</a></p><p style="color:#5b6b79;font-size:10pt">The link opens a page that shows these details and asks you to confirm. Approving emails ${esc(name)} an invitation to choose a password. Anyone with access to this inbox can use the link, and it works once.</p></div>` });
+      await sendMail({ to: [email], subject: "We received your ASRA membership application", html:
+        `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#132639"><p>Hi ${esc(name)},</p><p>Thank you for applying to join the American Special Risks Association. We received your application and the board will review it. You will receive another email from us once it has been reviewed.</p><p>If you have questions in the meantime, reply to this email.</p><p>American Special Risks Association</p></div>` });
+      return json({ ok: true });
+    }
+    if (action === "joinview" || action === "joindecide") {
+      const token = clip(b.token, 100);
+      const { data: r } = token ? await admin.from("join_requests").select("*").eq("token", token).maybeSingle() : { data: null };
+      if (!r) return json({ error: "This link is not valid." }, 404);
+      const info = { name: r.name, email: r.email, company: r.company, title: r.title, role_type: r.role_type, lines: r.lines, cities: r.cities, note: r.note, status: r.status };
+      if (action === "joinview") return json({ ok: true, request: info });
+      if (r.status !== "pending") return json({ ok: true, request: info, already: true });
+      const decision = b.decision === "approve" ? "approve" : "decline";
+      if (decision === "approve") await inviteMember(r.email, r.name);
+      const status = decision === "approve" ? "approved" : "declined";
+      await admin.from("join_requests").update({ status, decided_at: new Date().toISOString() }).eq("id", r.id);
+      return json({ ok: true, request: { ...info, status } });
     }
 
     const me = await caller(req);
@@ -137,13 +187,7 @@ Deno.serve(async (req) => {
     if (!EMAIL_RE.test(email)) return json({ error: "Type a valid email address." }, 400);
 
     if (action === "memberinvite") {
-      const nm = String(b.name || "").trim();
-      const redirectTo = `${SITE}/signin/`;
-      let r = await admin.auth.admin.generateLink({ type: "invite", email, options: { redirectTo, data: nm ? { full_name: nm } : {} } } as any);
-      if (r.error) r = await admin.auth.admin.generateLink({ type: "recovery", email, options: { redirectTo } } as any);
-      if (r.error) throw new Error(r.error.message);
-      const link = (r.data as any).properties.action_link as string;
-      await sendMail({ to: [email], subject: "You are invited to the ASRA Member Collaboration Forum", html: memberHtml(nm, link) });
+      await inviteMember(email, String(b.name || "").trim());
       return json({ ok: true });
     }
     if (action === "invite" || action === "resend") {

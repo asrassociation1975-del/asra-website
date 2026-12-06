@@ -125,3 +125,14 @@ create policy "members can upload own avatar" on storage.objects for insert to a
   with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "members can delete own avatar" on storage.objects for delete to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Membership applications from the Join page (read and written only by the desk-mail function)
+create table if not exists public.join_requests (
+  id uuid primary key default gen_random_uuid(),
+  token text not null unique,
+  name text not null, email text not null, company text not null,
+  title text, role_type text, lines text, cities text, note text,
+  status text not null default 'pending',
+  created_at timestamptz not null default now(), decided_at timestamptz
+);
+alter table public.join_requests enable row level security;

@@ -36,7 +36,7 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     cb.form.addEventListener('reset',function(){wrap.hidden=true;});
   });
   function val(id){return document.getElementById(id).value.trim()}
-  function prepare(formId,outId,subject,build,required){
+  function prepare(formId,outId,subject,build,required,side){
     var fm0=document.getElementById(formId);if(!fm0)return;
     fm0.addEventListener('submit',function(ev){
       ev.preventDefault();
@@ -47,6 +47,7 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
       var body=build();
       var form=document.getElementById(formId);
       if(form.querySelector('.hp').value){return;}
+      if(side){try{side()}catch(e){}}
       out.className='out show';
       out.innerHTML='';
       var endpoint=window.ASRA_FORM_ENDPOINT||'';
@@ -95,7 +96,11 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     s+='\nCities: '+(checked('j_city')||'Any');
     if(val('j_note'))s+='\n\n'+val('j_note');
     return s;
-  },['j_name','j_email','j_company']);
+  },['j_name','j_email','j_company'],function(){
+    var c=window.ASRA_SUPABASE||{};if(!c.url)return;
+    fetch(c.url+'/functions/v1/desk-mail',{method:'POST',headers:{'Content-Type':'application/json',apikey:c.anonKey,Authorization:'Bearer '+c.anonKey},keepalive:true,
+      body:JSON.stringify({action:'joinsubmit',hp:'',name:val('j_name'),email:val('j_email'),company:val('j_company'),title:val('j_title'),type:val('j_type'),lines:val('j_lines'),cities:checked('j_city'),note:val('j_note')})}).catch(function(){});
+  });
 })();
 
 

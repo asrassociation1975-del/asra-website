@@ -636,3 +636,9 @@ a.cowl::after{content:" \2197";font-size:.85em;text-decoration:none;display:inli
 .azb{min-width:34px;height:34px;padding:0 8px;border:1px solid #9aa9b5;border-radius:6px;background:#fff;color:#0b2f57;font:700 .9rem var(--display);cursor:pointer}
 .azb:hover:not(:disabled){border-color:#0b78bd;background:#eef6fc}.azb.on{background:#0b2f57;color:#fff;border-color:#0b2f57}.azb:disabled{opacity:.35;cursor:default}
 .azb.on,.azb.on:hover{background:#0b2f57;color:#fff;border-color:#0b2f57}
+
+/* Membership application review page */
+.apprbox{max-width:640px;background:#fff;border:1px solid #cfdceb;border-radius:10px;padding:22px 24px;box-shadow:0 1px 3px rgba(11,47,87,.08)}
+.apprtbl{border-collapse:collapse;width:100%}.apprtbl th{text-align:left;color:var(--muted);font-weight:600;padding:6px 14px 6px 0;vertical-align:top;white-space:nowrap}.apprtbl td{padding:6px 0;overflow-wrap:anywhere}
+.apprbtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.apprgo{background:#1a7a3d!important;border-color:#1a7a3d!important}
+.apprmsg{margin-top:16px;padding:12px 14px;border-radius:8px;font-weight:700}.apprmsg.approved{background:#dff1e6;color:#1a5a30}.apprmsg.declined{background:#f7e3e3;color:#7a2020}
