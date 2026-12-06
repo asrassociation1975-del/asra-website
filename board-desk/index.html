@@ -4211,7 +4211,7 @@ function invLoadStatus(){
   if (INV.stLoading || !window.ASRADeskMail) return Promise.resolve();
   INV.stLoading = true; INV.stErr = "";
   return window.ASRADeskMail({ action:"memberstatus" }).then(function(d){
-    INV.st = { accounts:new Set((d.accounts||[]).map(lower)), pending:new Set((d.pending||[]).map(lower)), sent24:d.sentLast24h||0 };
+    INV.st = { accounts:new Set((d.accounts||[]).map(lower)), pending:new Set((d.pending||[]).map(lower)), banned:d.banned||{}, sent24:d.sentLast24h||0 };
   }, function(e){ INV.stErr = (e && e.message) || "Could not check who already has an account."; }).then(function(){ INV.stLoading = false; if (UI.tab==="invites" && !INV.busy) renderInvites(); });
 }
 function renderInvites(){
@@ -4250,7 +4250,16 @@ function renderInvites(){
   if (INV.view==="act"){
     var ar = rows.filter(function(p){ return invState(p).k==="acct"; });
     var _have = new Set(rows.map(function(p){ return p.low; })), _extra = INV.st ? Array.from(INV.st.accounts).filter(function(e){ return !_have.has(e); }).sort() : [];
-    body.innerHTML = sw + '<div class="card"><p class="sub" style="margin:0 0 8px">People who have signed in to the member site at least once.</p><div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th></tr></thead><tbody>'+((ar.length||_extra.length)?ar.map(function(p){ return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td></tr>'; }).join("")+_extra.map(function(e){ return '<tr><td><i>Not in your contacts list</i></td><td></td><td>'+esc(e)+'</td></tr>'; }).join(""):'<tr><td colspan="3" class="empty">'+(INV.st?"No one has activated yet.":(INV.stErr?"Could not check who has activated ("+esc(INV.stErr)+")":"Checking..."))+'</td></tr>')+'</tbody></table></div><p class="hint" style="margin:6px 0 0">'+(ar.length+_extra.length)+' activated.</p></div>';
+    var _ban = (INV.st && INV.st.banned) || {};
+    function _row(nm, co, em){
+      var b = _ban[lower(em)], st = "Active", acts;
+      if (b){ var yr = new Date(b).getFullYear(); st = yr > 2100 ? "Terminated" : "Suspended until " + new Date(b).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); acts = '<button class="btn secondary small" data-acc="reinstate" data-e="'+esc(em)+'" data-n="'+esc(nm)+'">Reinstate</button>'; }
+      else acts = '<button class="btn secondary small" data-acc="suspend" data-e="'+esc(em)+'" data-n="'+esc(nm)+'">Suspend</button> <button class="btn secondary small" data-acc="terminate" data-e="'+esc(em)+'" data-n="'+esc(nm)+'">Terminate</button>';
+      return '<tr><td>'+(nm?esc(nm):'<i>Not in your contacts list</i>')+'</td><td>'+esc(co)+'</td><td>'+esc(em)+'</td><td><span class="badge'+(b?"":" good")+'">'+esc(st)+'</span></td><td>'+acts+'</td></tr>';
+    }
+    var _all = ar.map(function(p){ return _row(p.name, p.company, p.email); }).concat(_extra.map(function(e){ return _row("", "", e); }));
+    body.innerHTML = sw + '<div class="card"><p class="sub" style="margin:0 0 8px">People who have signed in to the member site at least once. Suspend blocks sign in for a set time and then lifts on its own. Terminate blocks sign in until you reinstate the person. Anyone already signed in stays signed in for up to an hour.</p><div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Access</th><th></th></tr></thead><tbody>'+(_all.length?_all.join(""):'<tr><td colspan="5" class="empty">'+(INV.st?"No one has activated yet.":(INV.stErr?"Could not check who has activated ("+esc(INV.stErr)+")":"Checking..."))+'</td></tr>')+'</tbody></table></div><p class="hint" style="margin:6px 0 0">'+_all.length+' activated.</p></div>';
+    $$("[data-acc]", body).forEach(function(bt){ bt.onclick = function(){ invAccess(bt.getAttribute("data-acc"), bt.getAttribute("data-e"), bt.getAttribute("data-n")); }; });
     $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); };
     return;
   }
@@ -4291,6 +4300,21 @@ function invDraw(rows, keepTop){
   $("#invSend").onclick = function(){ invConfirm(rows); };
   $("#invTest").onclick = function(){ invTest(); };
   upd();
+}
+function invAccess(kind, email, name){
+  var who = name || email;
+  function go(action, days){
+    return window.ASRADeskMail({ action:action, email:email, days:days }).then(function(){ toast(action==="memberreinstate"?"Access restored for "+who+".":action==="memberterminate"?"Access ended for "+who+".":"Access suspended for "+who+"."); INV.st = null; INV.stErr = ""; return invLoadStatus(); }, function(e){ toast("Could not change access: "+((e&&e.message)||e), true); });
+  }
+  if (kind==="reinstate"){ go("memberreinstate"); return; }
+  if (kind==="terminate"){
+    var w = openWin("Terminate access?", "<p>This stops <b>"+esc(who)+"</b> from signing in to the member site. Their profile and forum posts stay as they are. You can reinstate them later from this list.</p>", '<button class="btn secondary" id="aNo">Cancel</button><button class="btn" id="aYes">Terminate access</button>', { sticky:true });
+    $("#aNo").onclick = w.close; $("#aYes").onclick = function(){ w.close(); go("memberterminate"); }; return;
+  }
+  var w2 = openWin("Suspend access", '<p>How long should <b>'+esc(who)+'</b> be blocked from signing in? Access comes back on its own after this time.</p><label for="aDays" style="display:block;font-weight:600">Length</label><select id="aDays"><option value="7">1 week</option><option value="14">2 weeks</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">1 year</option><option value="custom">Other number of days</option></select><div id="aCW" style="margin-top:8px" hidden><label for="aCust" style="display:block;font-weight:600">Number of days (1 to 730)</label><input id="aCust" type="number" min="1" max="730" style="width:120px"></div>', '<button class="btn secondary" id="aNo">Cancel</button><button class="btn" id="aYes">Suspend</button>', { sticky:true });
+  $("#aDays").onchange = function(){ $("#aCW").hidden = this.value!=="custom"; };
+  $("#aNo").onclick = w2.close;
+  $("#aYes").onclick = function(){ var v = $("#aDays").value, d = v==="custom" ? parseInt($("#aCust").value,10) : parseInt(v,10); if (!(d>=1 && d<=730)){ toast("Enter a number of days from 1 to 730.", true); return; } w2.close(); go("membersuspend", d); };
 }
 function invTest(){
   var cl = window.ASRA_DESK_CLIENT;

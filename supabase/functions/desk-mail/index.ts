@@ -185,20 +185,46 @@ Deno.serve(async (req) => {
 
     if (action === "memberstatus") {
       const accounts: string[] = [], pending: string[] = [];
+      const banned: Record<string, string> = {};
       for (let page = 1; page <= 10; page++) {
         const ul = await admin.auth.admin.listUsers({ page, perPage: 1000 });
         const list = (ul.data?.users || []) as any[];
-        for (const x of list) { const em = String(x.email || "").toLowerCase(); if (em) (x.last_sign_in_at ? accounts : pending).push(em); }
+        for (const x of list) { const em = String(x.email || "").toLowerCase(); if (em) { (x.last_sign_in_at ? accounts : pending).push(em); if (x.banned_until && new Date(x.banned_until).getTime() > Date.now()) banned[em] = x.banned_until; } }
         if (list.length < 1000) break;
       }
       const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
       const { count } = await admin.from("desk_docs").select("id", { count: "exact", head: true }).eq("collection", "memberInvites").gte("updated_at", since);
-      return json({ ok: true, accounts, pending, sentLast24h: count || 0 });
+      return json({ ok: true, accounts, pending, banned, sentLast24h: count || 0 });
     }
 
     const email = String(b.email || "").trim().toLowerCase();
     if (!EMAIL_RE.test(email)) return json({ error: "Type a valid email address." }, 400);
 
+    if (action === "membersuspend" || action === "memberreinstate" || action === "memberterminate") {
+      if (email === me.email.toLowerCase()) return json({ error: "You cannot change your own access." }, 400);
+      const { data: bm } = await admin.from("board_members").select("email").ilike("email", email).maybeSingle();
+      if (bm) return json({ error: "That person is on the board list. Change board access under Board access instead." }, 400);
+      let uid = "";
+      for (let page = 1; page <= 10 && !uid; page++) {
+        const ul = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+        const list = (ul.data?.users || []) as any[];
+        const f = list.find((x) => String(x.email || "").toLowerCase() === email);
+        if (f) uid = f.id;
+        if (list.length < 1000) break;
+      }
+      if (!uid) return json({ error: "That person does not have an account yet." }, 404);
+      let dur = "none";
+      if (action === "membersuspend") {
+        const hrs = Math.round(Number(b.days) * 24);
+        if (!(hrs >= 24 && hrs <= 24 * 730)) return json({ error: "Choose between 1 and 730 days." }, 400);
+        dur = hrs + "h";
+      }
+      if (action === "memberterminate") dur = "876000h";
+      const r = await admin.auth.admin.updateUserById(uid, { ban_duration: dur } as any);
+      if (r.error) throw new Error(r.error.message);
+      await admin.from("desk_docs").upsert({ collection: "memberAccess", id: email + "|" + Date.now(), data: { email, action, days: action === "membersuspend" ? Number(b.days) : null, by: me.email, at: new Date().toISOString() }, updated_at: new Date().toISOString() }, { onConflict: "collection,id" });
+      return json({ ok: true });
+    }
     if (action === "memberinvite") {
       const nm = String(b.name || "").trim();
       await inviteMember(email, nm);
