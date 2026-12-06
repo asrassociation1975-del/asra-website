@@ -526,7 +526,7 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     }).join('')||'<div class="empty"><h3>No jobs match</h3><p style="margin-inline:auto">Try a different search.</p></div>';
   }
   q.addEventListener('input',draw);c.addEventListener('change',draw);drawKinds();draw();
-  fetch('/assets/jobs.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){J=d.jobs||[];drawKinds();draw();var ck=document.getElementById('ij_checked');if(ck&&d.checked){var t=new Date(d.checked+'T12:00:00');ck.textContent=t.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}}).catch(function(){cnt.textContent='The job list could not load. Please try again later.'});
+  fetch('/assets/jobs.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){J=d.jobs||[];drawKinds();draw();var ck=document.getElementById('ij_checked'),up=document.getElementById('ij_upd');if(up&&d.checked){up.textContent=new Date(d.checked+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}if(ck&&d.checked){var t=new Date(d.checked+'T12:00:00');ck.textContent=t.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}}).catch(function(){cnt.textContent='The job list could not load. Please try again later.'});
 })();
 /* Left side page list: filter, hide and show, phone drawer */
 (function(){
