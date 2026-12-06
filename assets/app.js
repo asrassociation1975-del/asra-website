@@ -563,10 +563,10 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
   });
 
   /* Collapsible page list groups: click a group heading (or the arrow beside a linked heading) to fold or unfold it.
-     Only About ASRA, For Members and the group holding the current page start open. */
-  var OPEN={'about asra':1,'for members':1};
+     Every group starts folded; only the group holding the current page starts open. Groups with no pages under them get no arrow. */
+  var OPEN={};
   [].forEach.call(nav.querySelectorAll('.sidegrp'),function(g){
-    var h=g.querySelector(':scope > h2');if(!h)return;
+    var h=g.querySelector(':scope > h2');if(!h)return;if(!g.querySelector(':scope > a'))return;
     var linked=h.classList.contains('sidelink'),ctl=h;
     if(linked){
       ctl=document.createElement('button');ctl.type='button';ctl.className='sidecaret';
