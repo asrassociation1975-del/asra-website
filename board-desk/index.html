@@ -4181,7 +4181,9 @@ function invEvDate(e){
   return null;
 }
 function invCutoff(){ var d = new Date(); d.setFullYear(d.getFullYear()-1); d.setHours(0,0,0,0); return d; }
-function invCounts(slug){ var d = invEvDate(A.events.get(slug)); return !!d && d>=invCutoff() && d<=new Date(); }
+function invCounts(slug){ var ev = A.events.get(slug), d = invEvDate(ev); if (ev && ev.current) return true; return !!d && d>=invCutoff(); }
+// A person counts for an event they paid for. For the current or an upcoming event, being registered and paid is enough. For a past event they must have attended.
+function invReg(r){ var ev = A.events.get(r.eventSlug), dd = invEvDate(ev), soon = (ev && ev.current) || (dd && dd>new Date()); return soon ? regHeld(r) : regAttended(r); }
 function invFmt(d){ return d ? d.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}) : ""; }
 function invIso(d){ return d ? d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2) : ""; }
 function invRows(){
@@ -4189,11 +4191,11 @@ function invRows(){
   sendPeople().forEach(function(p){
     var row = p.row, regSrc = row.srcs.filter(function(s){ return s.type==="Registrant"; }), att = [];
     regSrc.forEach(function(s){ regsOf(s.id).forEach(function(r){ var ev = A.events.get(r.eventSlug), dd = invEvDate(ev); if (regAttended(r) && !(ev && ev.current) && !(dd && dd>new Date()) && att.indexOf(r.eventSlug)<0) att.push(r.eventSlug); }); });
-    var evsAll = []; regSrc.forEach(function(s){ regsOf(s.id).forEach(function(r){ if (regAttended(r) && evsAll.indexOf(r.eventSlug)<0) evsAll.push(r.eventSlug); }); });
+    var evsAll = []; regSrc.forEach(function(s){ regsOf(s.id).forEach(function(r){ if (invReg(r) && evsAll.indexOf(r.eventSlug)<0) evsAll.push(r.eventSlug); }); });
     var last = null; att.forEach(function(sl){ var d = invEvDate(A.events.get(sl)); if (d && (!last || d>last.d)) last = { d:d, slug:sl }; });
     var rec = (regSrc[0] && regSrc[0].rec) || row.srcs[0].rec || {};
     var first = norm(rec.first) || norm(p.name).split(/\s+/)[0];
-    out.push({ key:p.key, name:p.name, first:first, company:row.company||"", email:p.addrs[0], low:lower(p.addrs[0]), lows:(p.allAddrs||p.addrs).map(lower), att:att, evs:evsAll, inWin:att.filter(invCounts), last:last, skip:!!p.skip });
+    out.push({ key:p.key, name:p.name, first:first, company:row.company||"", email:p.addrs[0], low:lower(p.addrs[0]), lows:(p.allAddrs||p.addrs).map(lower), att:att, evs:evsAll, inWin:evsAll.filter(invCounts), last:last, skip:!!p.skip });
   });
   return out.sort(function(a,b){ return byText(a.name,b.name); });
 }
@@ -4247,13 +4249,13 @@ function renderInvites(){
   // events panel
   var evRows = [];
   A.events.forEach(function(e, slug){
-    var n = 0; A.regs.forEach(function(r){ if (r.eventSlug===slug && regAttended(r)) n++; });
+    var n = 0; A.regs.forEach(function(r){ if (r.eventSlug===slug && invReg(r)) n++; });
     var d = invEvDate(e), est = !(e.eventDate) && !!d;
     evRows.push({ slug:slug, e:e, n:n, d:d, est:est, counts:invCounts(slug) });
   });
   evRows.sort(function(a,b){ return (b.d?b.d.getTime():0)-(a.d?a.d.getTime():0); });
   var evHtml = '<details class="card" open><summary style="cursor:pointer;font-weight:700">Which events count toward the 12 month rule</summary>'+
-    '<p class="sub" style="margin:8px 0">Anyone who attended one of the events marked Counts, which took place between '+esc(invFmt(cut))+' and today, is a member and can be invited. Check each date. Where an event only has a month, I used the last day of that month, so change it to the real date if that matters.</p>'+
+    '<p class="sub" style="margin:8px 0">Anyone who attended one of the events marked Counts, which took place on or after '+esc(invFmt(cut))+', is a member and can be invited. For the current or an upcoming event, being registered and paid counts, whether or not they end up attending. Check each date. Where an event only has a month, I used the last day of that month, so change it to the real date if that matters.</p>'+
     '<div class="table-wrap"><table class="data"><thead><tr><th>Event</th><th>Label</th><th>Date</th><th class="num-col">Attendees</th><th>Counts</th></tr></thead><tbody>'+
     evRows.map(function(x){ var op = !!INV.openEv[x.slug]; return '<tr class="inv-evrow" data-evx="'+esc(x.slug)+'" tabindex="0" role="button" aria-expanded="'+op+'" title="Click to see who attended"><td>'+(op?'&#9662; ':'&#9656; ')+esc(x.e.name)+'</td><td>'+esc(x.e.dateLabel||"")+'</td><td><input type="date" data-evd="'+esc(x.slug)+'" value="'+esc(invIso(x.d))+'" aria-label="Date of '+esc(x.e.name)+'">'+(x.est?' <span class="hint">estimated</span>':(x.d?'':' <span class="hint">date needed</span>'))+'</td><td class="num-col">'+x.n+'</td><td>'+(x.counts?'<span class="badge good">Counts</span>':'<span class="badge">Does not count</span>')+'</td></tr>'+(op?'<tr class="inv-evd"><td colspan="5" data-evp="'+esc(x.slug)+'">'+invEvPanel(x.slug, rows)+'</td></tr>':''); }).join("")+
     '</tbody></table></div></details>';
@@ -4263,7 +4265,7 @@ function renderInvites(){
     '<li>A burst of identical emails to people who do not expect them can land in spam, and that can hurt delivery of the ASRA address for good. Send one batch, check that a few arrive in the inbox, then send the next batch a few hours or a day later.</li>'+
     '<li>Sending to your own address first is the best test. This only matters during the first round of onboarding. Once everyone is in, new members come in through the Join form and no bulk sending is needed.</li></ul></details>';
   var ctr = '<div class="card"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">'+
-    '<div><label for="invFilter" style="display:block;font-weight:600">Show</label><select id="invFilter"><option value="12">Attended an event in the last 12 months</option><option value="any">Attended any past event</option><option value="all">Everyone with an email address</option></select></div>'+
+    '<div><label for="invFilter" style="display:block;font-weight:600">Show</label><select id="invFilter"><option value="12">Attended or registered for an event in the last 12 months</option><option value="any">Attended any past event</option><option value="all">Everyone with an email address</option></select></div>'+
     '<div style="flex:1 1 220px"><label for="invQ" style="display:block;font-weight:600">Search</label><input id="invQ" type="search" placeholder="Name, company or email" style="width:100%" value="'+esc(INV.q)+'"></div>'+
     '<label><input type="checkbox" id="invHA"> Hide people who already have an account</label>'+
     '<label><input type="checkbox" id="invHI"> Hide people already invited</label></div>'+
