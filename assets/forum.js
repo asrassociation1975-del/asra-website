@@ -1,4 +1,4 @@
-/* ASRA Member Forum: a social style feed with rich posts, photos, links, likes and collapsible reply chains.
+/* ASRA Member Collaboration Forum: a social style feed with rich posts, photos, links, likes and collapsible reply chains.
    Works with Supabase (see supabase/schema.sql). Without it the feed is read only. */
 (function(){
   var A=window.ASRAAuth,$=function(i){return document.getElementById(i)};
@@ -7,6 +7,11 @@
   var DAY=86400000;
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function nameOf(u){return (u.user_metadata&&u.user_metadata.full_name)||u.email||'Member'}
+  var LINKS={};try{fetch('/assets/memberlinks.json').then(function(r){return r.json()}).then(function(j){LINKS=j;if(typeof render==='function'&&msgs&&msgs.length)render()}).catch(function(){})}catch(e){}
+  function cnorm(n){return String(n||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(x){return x&&!/^(inc|llc|ltd|corp|corporation|co|company|the|lp|llp)$/.test(x)}).join('')}
+  function companyOf(u){return ((u&&u.user_metadata&&u.user_metadata.company)||'').trim()}
+  function coEl(name){if(!name)return null;var u=LINKS[cnorm(name)];var w=el('span','fco');w.appendChild(document.createTextNode(' \u00b7 '));
+    if(u&&/^https?:\/\//.test(u)){var a=el('a','',name);a.href=u;a.target='_blank';a.rel='noopener';w.appendChild(a)}else w.appendChild(document.createTextNode(name));return w}
   function initials(n){var p=String(n).replace(/@.*/,'').split(/[\s._]+/).filter(Boolean);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
   function hue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return h}
   function ago(d){var s=(Date.now()-new Date(d).getTime())/1000;
@@ -61,7 +66,8 @@
     var mem={msgs:SEED.slice(),likes:{}};
     store={
       load:function(){return Promise.resolve({msgs:mem.msgs.slice(),likes:JSON.parse(JSON.stringify(mem.likes))})},
-      add:function(m){m.id='m'+Date.now()+Math.floor(Math.random()*1000);m.created_at=new Date().toISOString();mem.msgs.push(m);return Promise.resolve()},
+      add:function(m){m.author_id=me&&me.id;m.id='m'+Date.now()+Math.floor(Math.random()*1000);m.created_at=new Date().toISOString();mem.msgs.push(m);return Promise.resolve()},
+      upd:function(id,body){mem.msgs.forEach(function(m){if(m.id===id){m.body=body;m.edited_at=new Date().toISOString()}});return Promise.resolve()},
       del:function(id){var kill={};kill[id]=1;var ch=true;while(ch){ch=false;mem.msgs.forEach(function(m){if(!kill[m.id]&&kill[m.parent_id]){kill[m.id]=1;ch=true}})}
         mem.msgs=mem.msgs.filter(function(m){return !kill[m.id]});return Promise.resolve()},
       like:function(id,uid){var a=mem.likes[id]||(mem.likes[id]=[]);var i=a.indexOf(uid);if(i<0)a.push(uid);else a.splice(i,1);return Promise.resolve()},
@@ -74,7 +80,11 @@
         A.client.from('forum_likes').select('*')]).then(function(r){
           var lk={};(r[1].data||[]).forEach(function(x){(lk[x.message_id]||(lk[x.message_id]=[])).push(x.user_id)});
           return {msgs:r[0].data||[],likes:lk}})},
-      add:function(m){return A.client.from('forum_messages').insert({parent_id:m.parent_id,body:m.body,author_id:me.id,author_name:m.author_name}).then(function(r){if(r.error)throw r.error})},
+      add:function(m){var row={parent_id:m.parent_id,body:m.body,author_id:me.id,author_name:m.author_name};
+        function go(r0){return A.client.from('forum_messages').insert(r0).then(function(r){if(r.error)throw r.error})}
+        if(m.author_company){var withCo=Object.assign({author_company:m.author_company},row);return go(withCo).catch(function(){return go(row)})}
+        return go(row)},
+      upd:function(id,body){var at=new Date().toISOString();return A.client.from('forum_messages').update({body:body,edited_at:at}).eq('id',id).eq('author_id',me.id).select().then(function(r){if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('not saved')})},
       del:function(id){return A.client.from('forum_messages').delete().eq('id',id)},
       like:function(id,uid){var q=A.client.from('forum_likes');
         return q.select('message_id').eq('message_id',id).eq('user_id',uid).then(function(r){
@@ -143,7 +153,7 @@
     return {el:wrap,area:area,html:function(){return sanitize(area.innerHTML)},set:function(h){area.innerHTML=sanitize(h);upd()},focus:function(){area.focus()}}}
 
   /* ---------- feed ---------- */
-  var open={},replying=null,drafts={},eds={};
+  var open={},replying=null,editing=null,drafts={},eds={};
   function avatar(n,small){var a=el('span','fav'+(small?' sm':''),initials(n));a.style.background='hsl('+hue(n)+',45%,38%)';a.setAttribute('aria-hidden','true');return a}
   function kids(id){return msgs.filter(function(m){return m.parent_id===id})}
   function count(id){var n=0;kids(id).forEach(function(k){n+=1+count(k.id)});return n}
@@ -157,9 +167,12 @@
     rb.addEventListener('click',function(){if(!me||!store.add){gate();return}snap();replying=(replying===m.id)?null:m.id;open[m.id]=true;if(depth>=2)open[m.parent_id]=true;render()});bar.appendChild(rb);
     if(L.length)bar.appendChild(el('span','fstat',L.length+(L.length===1?' like':' likes')));
     bar.appendChild(el('span','fstat',ago(m.created_at)));
+    if(me&&m.author_id&&m.author_id===me.id&&store.upd){var eb=el('button','fact','Edit');eb.type='button';
+      eb.addEventListener('click',function(){snap();editing=(editing===m.id)?null:m.id;render()});bar.appendChild(eb)}
     if(me&&m.author_id&&m.author_id===me.id&&store.del){var db=el('button','fact del','Delete');db.type='button';
       db.addEventListener('click',function(){if(!db.dataset.sure){db.dataset.sure='1';db.textContent='Tap again to delete';setTimeout(function(){db.dataset.sure='';db.textContent='Delete'},3500);return}
         store.del(m.id).then(refresh)});bar.appendChild(db)}
+    if(m.edited_at){var ed=el('span','fedited','Edited');ed.title='Edited '+new Date(m.edited_at).toLocaleString('en-US');bar.appendChild(ed)}
     if(!(me&&m.author_id&&m.author_id===me.id)){var rp=el('button','fact rep','Report post');rp.type='button';rp.setAttribute('aria-haspopup','dialog');
       rp.addEventListener('click',function(){if(!me){gate();return}reportBox(m,rp)});bar.appendChild(rp)}
     return bar}
@@ -199,18 +212,24 @@
     var parent=depth>=2?m.parent_id:m.id;
     var box=el('div','freplybox');box.appendChild(avatar(nameOf(me),true));
     var ed=editor({compact:true,placeholder:'Write a reply…',submit:'Reply',cancel:function(){replying=null;delete drafts[m.id];render()},
-      onSubmit:function(html,done){store.add({parent_id:parent,body:html,author_name:nameOf(me)}).then(function(){replying=null;delete drafts[m.id];open[parent]=true;refresh()}).catch(function(){done(false)})}});
+      onSubmit:function(html,done){store.add({parent_id:parent,body:html,author_name:nameOf(me),author_company:companyOf(me)}).then(function(){replying=null;delete drafts[m.id];open[parent]=true;refresh()}).catch(function(){done(false)})}});
     if(drafts[m.id])ed.set(drafts[m.id]);eds[m.id]=ed;box.appendChild(ed.el);setTimeout(function(){if(replying===m.id)ed.focus()},0);return box}
+
+  function editBox(m){
+    var box=el('div','freplybox');
+    var ed=editor({compact:true,placeholder:'Edit your post',submit:'Save',cancel:function(){editing=null;render()},
+      onSubmit:function(html,done){store.upd(m.id,html).then(function(){editing=null;refresh()}).catch(function(){done(false);var n=el('p','fnote2','We could not save your change. Please try again.');box.appendChild(n)})}});
+    ed.set(m.body);setTimeout(function(){ed.focus()},0);box.appendChild(ed.el);return box}
 
   function node(m,depth){
     var li=el('div',depth?'freply':'fpost');
     if(depth){li.appendChild(avatar(m.author_name,true))}
     var main=el('div',depth?'fmain':'');
     var head=el('div','fhead');if(!depth)head.appendChild(avatar(m.author_name));
-    var who=el('div','fwho');who.appendChild(el('strong','',m.author_name));if(!depth)who.appendChild(el('span','ftime',ago(m.created_at)));head.appendChild(who);
+    var who=el('div','fwho');var nm=el('div','fnm');nm.appendChild(el('strong','',m.author_name));if(!depth&&m.author_company)nm.appendChild(coEl(m.author_company));who.appendChild(nm);if(!depth)who.appendChild(el('span','ftime',ago(m.created_at)));head.appendChild(who);
     var bubble=el('div',depth?'fbubble':'fcard');
-    if(depth){bubble.appendChild(el('strong','',m.author_name));bubble.appendChild(show(m.body))}
-    else{main.appendChild(head);main.appendChild(show(m.body))}
+    if(depth){bubble.appendChild(el('strong','',m.author_name));if(m.author_company)bubble.appendChild(coEl(m.author_company));bubble.appendChild(editing===m.id?editBox(m):show(m.body))}
+    else{main.appendChild(head);main.appendChild(editing===m.id?editBox(m):show(m.body))}
     if(depth)main.appendChild(bubble);
     main.appendChild(actions(m,depth));
     var ch=kids(m.id),n=count(m.id);
@@ -242,7 +261,7 @@
       g.appendChild(a1);g.appendChild(document.createTextNode(' '));g.appendChild(a2);comp.appendChild(g);return}
     var row=el('div','fcomp');row.appendChild(avatar(nameOf(me)));
     mainEd=editor({placeholder:'Share something with ASRA members. Ask a question, post a link or add a photo.',submit:'Post',
-      onSubmit:function(html,done){store.add({parent_id:null,body:html,author_name:nameOf(me)}).then(function(){mainEd.set('');refresh();done(true)}).catch(function(e){done(false);alert&&0})}});
+      onSubmit:function(html,done){store.add({parent_id:null,body:html,author_name:nameOf(me),author_company:companyOf(me)}).then(function(){mainEd.set('');refresh();done(true)}).catch(function(e){done(false);alert&&0})}});
     row.appendChild(mainEd.el);comp.appendChild(row)}
 
   function start(u){me=u;var w=$('who');

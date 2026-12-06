@@ -52,3 +52,9 @@ create policy "anyone can record a click" on public.link_clicks for insert to an
 create or replace view public.monthly_clicks as
   select date_trunc('month', clicked_at) as month, member, line, page, count(*) as clicks
   from public.link_clicks group by 1,2,3,4 order by 1 desc, 5 desc;
+
+-- Company shown next to a poster's name, and editing of your own posts
+alter table public.forum_messages add column if not exists author_company text;
+alter table public.forum_messages add column if not exists edited_at timestamptz;
+drop policy if exists "authors can edit own messages" on public.forum_messages;
+create policy "authors can edit own messages" on public.forum_messages for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid());
