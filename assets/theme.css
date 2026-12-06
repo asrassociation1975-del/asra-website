@@ -607,3 +607,9 @@ nav.main a.sugbox:hover{background:#ffd56e}nav.main a.sugbox .sbico path:not([st
 .dircount{color:var(--muted);margin:8px 0}.dirres{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .dircard{border:1px solid #cfdceb;border-radius:10px;background:#fff;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:0 1px 3px rgba(11,47,87,.08)}.dircard:hover{border-color:#0b78bd}
 .dircard h3{margin:0 0 2px;font-size:1.05rem;color:#0b2f57}.dircard .dsub{color:var(--muted);font-size:.9rem}.dircard .dchips{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}.dchip{background:#e9f2fa;color:#0b2f57;border-radius:999px;padding:2px 9px;font-size:.78rem}
+
+/* Home hero: logo above the kicker, larger kicker, tighter gap to the intro text */
+.hero.home{padding:56px 0 70px}
+.hero.home .herologo{display:block;width:170px;height:auto;margin:0 0 22px;border-radius:50%;box-shadow:0 0 0 5px #fff}
+.hero.home .kicker{font-size:1.45rem}
+.hero.home + .intro{padding-top:12px}
