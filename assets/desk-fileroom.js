@@ -382,7 +382,7 @@ async function addDoc(form,close){
   var folder=fid?fById(fid):infer(title)||fById(UNS);
   var btns=$$("button",form);btns.forEach(function(b){b.disabled=true;});
   var id=rid(),path=null;
-  var row={id:id,folder_id:folder.id,kind:"doc",title:title,description:desc,url:url?webUrl(url):null,tags:readTags(form),event_id:f.event.value||null,added_by_email:D.email,added_by_name:D.name};
+  var row={id:id,folder_id:folder.id,kind:"doc",title:title,description:desc,url:url?webUrl(url):"",tags:readTags(form),event_id:f.event.value||null,added_by_email:D.email,added_by_name:D.name};
   try{
     if(file){path=id+"/"+pathName(file.name);row.storage_path=path;row.file_name=file.name;row.file_size=file.size;}
     var ins=await sb.from("fr_docs").insert(row).select().single();if(ins.error)throw ins.error;
