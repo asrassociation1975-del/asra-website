@@ -80,7 +80,9 @@
     store={
       load:function(){return Promise.all([
         A.client.from('forum_messages').select('*').order('created_at'),
-        A.client.from('forum_likes').select('*')]).then(function(r){
+        A.client.from('forum_likes').select('*'),
+        A.client.from('member_profiles_public').select('user_id,avatar_url').then(function(x){return x},function(){return{}})]).then(function(r){
+          ((r[2]&&r[2].data)||[]).forEach(function(x){if(x.avatar_url)avmap[x.user_id]=x.avatar_url});
           var lk={};(r[1].data||[]).forEach(function(x){(lk[x.message_id]||(lk[x.message_id]=[])).push(x.user_id)});
           return {msgs:r[0].data||[],likes:lk}})},
       add:function(m){var row={parent_id:m.parent_id,body:m.body,author_id:me.id,author_name:m.author_name};
@@ -157,7 +159,9 @@
 
   /* ---------- feed ---------- */
   var open={},replying=null,editing=null,drafts={},eds={};
-  function avatar(n,small){var a=el('span','fav'+(small?' sm':''),initials(n));a.style.background='hsl('+hue(n)+',45%,38%)';a.setAttribute('aria-hidden','true');return a}
+  var avmap={};
+  function avatar(n,small,id){var a=el('span','fav'+(small?' sm':''),initials(n));a.style.background='hsl('+hue(n)+',45%,38%)';a.setAttribute('aria-hidden','true');
+    var u=id&&avmap[id];if(u&&/^https:\/\/[^\s"'<>]+$/i.test(u)){a.textContent='';var i=el('img');i.src=u;i.alt='';i.loading='lazy';i.onerror=function(){i.remove();a.textContent=initials(n)};a.appendChild(i)}return a}
   function kids(id){return msgs.filter(function(m){return m.parent_id===id})}
   function count(id){var n=0;kids(id).forEach(function(k){n+=1+count(k.id)});return n}
   function gate(){var u=$('composer');u.scrollIntoView&&u.scrollIntoView({behavior:'smooth',block:'center'})}
@@ -213,7 +217,7 @@
 
   function replyBox(m,depth){
     var parent=depth>=2?m.parent_id:m.id;
-    var box=el('div','freplybox');box.appendChild(avatar(nameOf(me),true));
+    var box=el('div','freplybox');box.appendChild(avatar(nameOf(me),true,me.id));
     var ed=editor({compact:true,placeholder:'Write a reply…',submit:'Reply',cancel:function(){replying=null;delete drafts[m.id];render()},
       onSubmit:function(html,done){store.add({parent_id:parent,body:html,author_name:nameOf(me),author_company:companyOf(me)}).then(function(){replying=null;delete drafts[m.id];open[parent]=true;refresh()}).catch(function(){done(false)})}});
     if(drafts[m.id])ed.set(drafts[m.id]);eds[m.id]=ed;box.appendChild(ed.el);setTimeout(function(){if(replying===m.id)ed.focus()},0);return box}
@@ -226,9 +230,9 @@
 
   function node(m,depth){
     var li=el('div',depth?'freply':'fpost');
-    if(depth){li.appendChild(avatar(m.author_name,true))}
+    if(depth){li.appendChild(avatar(m.author_name,true,m.author_id))}
     var main=el('div',depth?'fmain':'');
-    var head=el('div','fhead');if(!depth)head.appendChild(avatar(m.author_name));
+    var head=el('div','fhead');if(!depth)head.appendChild(avatar(m.author_name,false,m.author_id));
     var who=el('div','fwho');var nm=el('div','fnm');nm.appendChild(nameEl(m));if(!depth&&m.author_company)nm.appendChild(coEl(m.author_company));who.appendChild(nm);if(!depth)who.appendChild(el('span','ftime',ago(m.created_at)));head.appendChild(who);
     var bubble=el('div',depth?'fbubble':'fcard');
     if(depth){bubble.appendChild(nameEl(m));if(m.author_company)bubble.appendChild(coEl(m.author_company));bubble.appendChild(editing===m.id?editBox(m):show(m.body))}
@@ -262,7 +266,7 @@
       g.appendChild(el('p','','You need to be registered to interact with the community.'));
       var a1=el('a','btn','Sign up');a1.href='/signin/?mode=signup';var a2=el('a','btn line','Member sign in');a2.href='/signin/';
       g.appendChild(a1);g.appendChild(document.createTextNode(' '));g.appendChild(a2);comp.appendChild(g);return}
-    var row=el('div','fcomp');row.appendChild(avatar(nameOf(me)));
+    var row=el('div','fcomp');row.appendChild(avatar(nameOf(me),false,me.id));
     mainEd=editor({placeholder:'Share something with ASRA members. Ask a question, post a link or add a photo.',submit:'Post',
       onSubmit:function(html,done){store.add({parent_id:null,body:html,author_name:nameOf(me),author_company:companyOf(me)}).then(function(){mainEd.set('');refresh();done(true)}).catch(function(e){done(false);alert&&0})}});
     row.appendChild(mainEd.el);comp.appendChild(row)}

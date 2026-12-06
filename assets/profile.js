@@ -15,6 +15,35 @@
     try{var x=new URL(u);if(/(^|\.)linkedin\.com$/i.test(x.hostname))return x.href}catch(e){}return null}
   function safeSite(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;
     try{var x=new URL(u);if(/^https?:$/.test(x.protocol)&&x.hostname.indexOf('.')>0)return x.href}catch(e){}return null}
+  function hue(n){var h=0;n=String(n||'');for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return h}
+  function initialsOf(n){var p=String(n||'').replace(/@.*/,'').split(/[\s._]+/).filter(Boolean);return((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
+  function safeImg(u){u=(u||'').trim();return /^(https:\/\/|blob:)[^\s"'<>]+$/i.test(u)?u:''}
+  function avatarEl(url,name,size){var a=el('span','pav');if(size)a.style.cssText='width:'+size+'px;height:'+size+'px;flex-basis:'+size+'px;font-size:'+Math.round(size*.36)+'px';
+    var u=safeImg(url);if(u){var i=el('img');i.src=u;i.alt='';i.loading='lazy';i.onerror=function(){i.remove();a.textContent=initialsOf(name);a.style.background='hsl('+hue(name)+',45%,38%)'};a.appendChild(i)}
+    else{a.textContent=initialsOf(name);a.style.background='hsl('+hue(name)+',45%,38%)'}a.setAttribute('aria-hidden','true');return a}
+  function pathOf(url){var m=String(url||'').match(/\/object\/public\/avatars\/(.+?)(\?|$)/);return m?decodeURIComponent(m[1]):null}
+  /* Crop panel: drag the photo, zoom with the slider, then use it. Calls done(blob) or done(null) if cancelled. */
+  function cropper(file,done){
+    var W=300,OUT=256,wrap=el('div','crop');wrap.appendChild(el('p','hint','Drag the photo to center your face in the circle. Use the slider to zoom.'));
+    var stage=el('div','cropstage');stage.style.width=W+'px';stage.style.height=W+'px';var cv=document.createElement('canvas');cv.width=W;cv.height=W;stage.appendChild(cv);stage.appendChild(el('div','cropring'));wrap.appendChild(stage);
+    var zl=el('label','cropzoom','Zoom '),z=inp('range');z.min='1';z.max='4';z.step='0.01';z.value='1';z.setAttribute('aria-label','Zoom');zl.appendChild(z);wrap.appendChild(zl);
+    var row=el('div','rrow'),ok=el('button','btn','Use this photo'),no=el('button','btn line','Cancel');ok.type='button';no.type='button';row.appendChild(no);row.appendChild(ok);wrap.appendChild(row);
+    var img=null,base=1,sc=1,ox=0,oy=0,ctx=cv.getContext('2d');
+    function clamp(){var w=img.width*base*sc,h=img.height*base*sc;ox=Math.min(0,Math.max(W-w,ox));oy=Math.min(0,Math.max(H0()-h,oy))}
+    function H0(){return W}
+    function draw(){if(!img)return;clamp();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,W);ctx.drawImage(img,ox,oy,img.width*base*sc,img.height*base*sc)}
+    function load(){var p=window.createImageBitmap?createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){return null}):Promise.resolve(null);
+      return p.then(function(b){if(b)return b;return new Promise(function(res,rej){var i=new Image(),u=URL.createObjectURL(file);i.onload=function(){res(i)};i.onerror=rej;i.src=u})})}
+    load().then(function(i){img=i;base=Math.max(W/i.width,W/i.height);sc=1;ox=(W-i.width*base)/2;oy=(W-i.height*base)/2;draw()},function(){done(null,'That file could not be read as a picture.')});
+    var drag=null;
+    stage.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,ox:ox,oy:oy};stage.setPointerCapture(e.pointerId)});
+    stage.addEventListener('pointermove',function(e){if(!drag)return;ox=drag.ox+(e.clientX-drag.x);oy=drag.oy+(e.clientY-drag.y);draw()});
+    stage.addEventListener('pointerup',function(){drag=null});stage.addEventListener('pointercancel',function(){drag=null});
+    z.addEventListener('input',function(){if(!img)return;var old=sc,cx=(W/2-ox)/(img.width*base*old),cy=(W/2-oy)/(img.height*base*old);sc=parseFloat(z.value);ox=W/2-cx*img.width*base*sc;oy=W/2-cy*img.height*base*sc;draw()});
+    no.onclick=function(){done(null)};
+    ok.onclick=function(){if(!img)return;var o=document.createElement('canvas');o.width=OUT;o.height=OUT;var c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,OUT,OUT);var k=OUT/W;c.drawImage(img,ox*k,oy*k,img.width*base*sc*k,img.height*base*sc*k);
+      o.toBlob(function(b){done(b)},'image/jpeg',.86)};
+    return wrap}
   function tags(s){return(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,12)}
   var LISTS={
     types:['Actuary or analytics','Assistance company','Attorney or consultant','Broker or agent','Carrier','Claims administrator','MGA or MGU','Reinsurer','Technology or insurtech','Third party administrator (TPA)'],
@@ -30,6 +59,17 @@
     var f=el('form','f');f.noValidate=true;
     var name=inp('text',80),co=inp('text',100),role=inp('text',100),exp=inp('text',200),bio=el('textarea'),li=inp('url',200),web=inp('text',200),em=inp('email',120),ph=inp('tel',40),se=inp('checkbox'),sp=inp('checkbox');
     bio.maxLength=600;
+    var photo={blob:null,remove:false,url:null,prev:null},ph0=el('div','photorow'),phBox=el('span','photoav'),phBtns=el('div','photobtns'),phAdd=el('button','btn line','Add a photo'),phDel=el('button','btn line','Remove photo'),phFile=inp('file');
+    phFile.accept='image/*';phFile.hidden=true;phAdd.type='button';phDel.type='button';phDel.hidden=true;phBtns.appendChild(phAdd);phBtns.appendChild(phDel);phBtns.appendChild(phFile);ph0.appendChild(phBox);ph0.appendChild(phBtns);
+    function paintPhoto(){phBox.innerHTML='';var shown=photo.prev||(photo.remove?'':photo.url);phBox.appendChild(avatarEl(shown,name.value||md.full_name||u.email,72));phAdd.textContent=shown?'Change photo':'Add a photo';phDel.hidden=!shown}
+    phAdd.onclick=function(){phFile.value='';phFile.click()};
+    phDel.onclick=function(){photo.blob=null;if(photo.prev){URL.revokeObjectURL(photo.prev);photo.prev=null}photo.remove=true;paintPhoto()};
+    phFile.addEventListener('change',function(){var fl=phFile.files&&phFile.files[0];if(!fl)return;
+      if(!/^image\//.test(fl.type)){say('Please choose a picture file.',true);return}
+      var c=cropper(fl,function(blob,err){c.remove();f.style.display='';if(err){say(err,true);return}
+        if(blob){photo.blob=blob;photo.remove=false;if(photo.prev)URL.revokeObjectURL(photo.prev);photo.prev=URL.createObjectURL(blob);paintPhoto()}});
+      f.style.display='none';b.appendChild(c)});
+    f.appendChild(ph0);
     f.appendChild(field('pf_name','Your name *',name));f.appendChild(field('pf_co','Company',co));f.appendChild(field('pf_web','Company website',web,'Optional. Your company name will link to it. For example www.yourcompany.com'));f.appendChild(field('pf_role','Current role',role));
     var gw=el('div','pgroups');f.appendChild(gw);
     f.appendChild(field('pf_exp','Anything else you are known for',exp,'Optional. Separate with commas.'));
@@ -42,10 +82,10 @@
     f.appendChild(field('pf_ph','Phone to show',ph));
     var row=el('div','rrow'),save=el('button','btn','Save profile'),cancel=el('button','btn line','Cancel'),out=el('div','out');save.type='submit';cancel.type='button';
     row.appendChild(cancel);row.appendChild(save);f.appendChild(row);f.appendChild(out);b.appendChild(f);cancel.onclick=m.close;
-    name.value=md.full_name||'';co.value=md.company||'';em.value=u.email||'';
+    name.value=md.full_name||'';co.value=md.company||'';em.value=u.email||'';paintPhoto();
     gw.appendChild(group('I am a','types',[]));gw.appendChild(group('Products I work with','products',[]));gw.appendChild(group('My skills','skills',[]));
     A.client.from('member_profiles').select('*').eq('user_id',u.id).maybeSingle().then(function(r){var d=r&&r.data;if(!d)return;
-      name.value=d.display_name||name.value;co.value=d.company||'';role.value=d.role_title||'';exp.value=d.expertise||'';bio.value=d.bio||'';li.value=d.linkedin||'';web.value=d.website||'';
+      name.value=d.display_name||name.value;co.value=d.company||'';role.value=d.role_title||'';exp.value=d.expertise||'';bio.value=d.bio||'';li.value=d.linkedin||'';photo.url=d.avatar_url||null;paintPhoto();web.value=d.website||'';
       gw.innerHTML='';gw.appendChild(group('I am a','types',d.member_types||[]));gw.appendChild(group('Products I work with','products',d.products||[]));gw.appendChild(group('My skills','skills',d.skills||[]));
       se.checked=!!d.share_email;sp.checked=!!d.share_phone;if(d.contact_email)em.value=d.contact_email;ph.value=d.phone||''});
     function say(t,bad){out.className='out show';out.textContent=t;out.style.borderColor=bad?'#9b2c2c':''}
@@ -56,12 +96,19 @@
       if(se.checked&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){say('Enter the email address you want to show.',true);em.focus();return}
       if(sp.checked&&!ph.value.trim()){say('Enter the phone number you want to show.',true);ph.focus();return}
       save.disabled=true;say('Saving...');
-      var row={user_id:u.id,display_name:name.value.trim(),company:co.value.trim()||null,role_title:role.value.trim()||null,expertise:tags(exp.value).join(', ')||null,member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:link||null,website:site||null,
+      var oldPath=pathOf(photo.url),newUrl=photo.url,chain=Promise.resolve();
+      if(photo.blob){var np=u.id+'/'+Date.now()+'.jpg';
+        chain=A.client.storage.from('avatars').upload(np,photo.blob,{contentType:'image/jpeg'}).then(function(r){if(r.error)throw r.error;newUrl=A.client.storage.from('avatars').getPublicUrl(np).data.publicUrl})}
+      else if(photo.remove)newUrl=null;
+      chain.then(function(){
+      var row={user_id:u.id,display_name:name.value.trim(),company:co.value.trim()||null,role_title:role.value.trim()||null,expertise:tags(exp.value).join(', ')||null,member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:link||null,website:site||null,avatar_url:newUrl||null,
         share_email:se.checked,contact_email:em.value.trim()||null,share_phone:sp.checked,phone:ph.value.trim()||null,updated_at:new Date().toISOString()};
-      A.client.from('member_profiles').upsert(row,{onConflict:'user_id'}).then(function(r){
+      return A.client.from('member_profiles').upsert(row,{onConflict:'user_id'}).then(function(r){
         save.disabled=false;if(r.error){say('We could not save your profile. '+r.error.message,true);return}
+        if(oldPath&&(photo.blob||photo.remove)&&u.id===oldPath.split('/')[0])A.client.storage.from('avatars').remove([oldPath]);
+        delete cache[u.id];
         A.client.auth.updateUser({data:{full_name:row.display_name,company:row.company||''}});
-        say('Saved. Thank you.');setTimeout(m.close,900)})})
+        say('Saved. Thank you.');setTimeout(m.close,900)})}).catch(function(err){save.disabled=false;say('We could not save your photo. '+(err&&err.message||''),true)})})
   }
   var cache={};
   function get(id){if(cache[id])return cache[id];
@@ -69,7 +116,7 @@
   function fill(body,d,fallbackName,titleEl){
     body.innerHTML='';
     if(!d){body.appendChild(el('p','','This member has not filled in a profile yet.'));return}
-    if(titleEl)titleEl.textContent=d.display_name||fallbackName||'Member profile';
+    if(titleEl){titleEl.textContent=d.display_name||fallbackName||'Member profile';var pe=titleEl.parentNode.querySelector('.pavhead');if(!pe){pe=el('div','pavhead');titleEl.parentNode.insertBefore(pe,titleEl)}pe.innerHTML='';pe.appendChild(avatarEl(d.avatar_url,d.display_name||fallbackName,64))}
     if(d.role_title||d.company){var sp0=el('p','prsub');if(d.role_title)sp0.appendChild(document.createTextNode(d.role_title+(d.company?' at ':'')));if(d.company){var ws=safeSite(d.website);if(ws){var ca=el('a','',d.company);ca.href=ws;ca.target='_blank';ca.rel='noopener';sp0.appendChild(ca)}else sp0.appendChild(document.createTextNode(d.company))}body.appendChild(sp0)}
     if(d.bio){var p=el('p','',d.bio);p.style.whiteSpace='pre-wrap';body.appendChild(p)}
     [['I am a',d.member_types],['Products',d.products],['Skills',d.skills],['Also known for',tags(d.expertise)]].forEach(function(x){if(x[1]&&x[1].length){var w=el('p','');w.appendChild(el('strong','',x[0]+': '));w.appendChild(document.createTextNode(x[1].join(', ')));body.appendChild(w)}});
@@ -100,5 +147,5 @@
     anchor.addEventListener('mouseenter',open);anchor.addEventListener('focus',open);
     anchor.addEventListener('mouseleave',function(){clearTimeout(showT);hideCard()});anchor.addEventListener('blur',function(){clearTimeout(showT);hideCard()});
     open()}
-  window.ASRAProfile={safeSite:safeSite,safeLinkedIn:safeLinkedIn,edit:edit,view:view,hover:hover,lists:LISTS,get:get,all:function(){return A.client.from('member_profiles_public').select('*').order('display_name')}};
+  window.ASRAProfile={avatar:avatarEl,safeImg:safeImg,safeSite:safeSite,safeLinkedIn:safeLinkedIn,edit:edit,view:view,hover:hover,lists:LISTS,get:get,all:function(){return A.client.from('member_profiles_public').select('*').order('display_name')}};
 })();

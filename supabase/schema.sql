@@ -105,3 +105,23 @@ create view public.member_profiles_public as
   from public.member_profiles;
 revoke all on public.member_profiles_public from anon;
 grant select on public.member_profiles_public to authenticated;
+
+-- Profile photos
+alter table public.member_profiles add column if not exists avatar_url text;
+drop view if exists public.member_profiles_public;
+create view public.member_profiles_public as
+  select user_id, display_name, company, role_title, expertise, bio, linkedin, website, avatar_url,
+    case when share_email then contact_email end as email,
+    case when share_phone then phone end as phone, updated_at, member_types, products, skills
+  from public.member_profiles;
+revoke all on public.member_profiles_public from anon;
+grant select on public.member_profiles_public to authenticated;
+insert into storage.buckets (id, name, public) values ('avatars', 'avatars', true) on conflict (id) do nothing;
+drop policy if exists "anyone can view avatars" on storage.objects;
+drop policy if exists "members can upload own avatar" on storage.objects;
+drop policy if exists "members can delete own avatar" on storage.objects;
+create policy "anyone can view avatars" on storage.objects for select using (bucket_id = 'avatars');
+create policy "members can upload own avatar" on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "members can delete own avatar" on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
