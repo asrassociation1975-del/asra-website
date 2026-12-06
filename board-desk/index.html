@@ -4244,6 +4244,7 @@ function renderInvites(){
     '<label><input type="checkbox" id="invHA"> Hide people who already have an account</label>'+
     '<label><input type="checkbox" id="invHI"> Hide people already invited</label></div>'+
     '<p class="sub" id="invNote" style="margin:10px 0 0"></p></div>';
+  var _w=document.querySelector('#invList .table-wrap'), _it=_w?_w.scrollTop:0, _py=window.scrollY, _sc=[]; for (var _e=body.parentElement; _e; _e=_e.parentElement){ if (_e.scrollTop) _sc.push([_e,_e.scrollTop]); }
   body.innerHTML = evHtml + warn + ctr + '<div class="card" id="invListCard"><div id="invAct" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"></div><div id="invList"></div><div id="invProg" style="margin-top:10px"></div></div>';
   $("#invFilter").value = INV.filter; $("#invHA").checked = INV.hideAcct; $("#invHI").checked = INV.hideInv;
   $("#invFilter").onchange = function(){ INV.filter = this.value; invDraw(rows); };
@@ -4251,9 +4252,10 @@ function renderInvites(){
   $("#invHI").onchange = function(){ INV.hideInv = this.checked; invDraw(rows); };
   var t; $("#invQ").oninput = function(){ INV.q = this.value; clearTimeout(t); t = setTimeout(function(){ invDraw(rows); }, 150); };
   $$("[data-evd]", body).forEach(function(inp){ inp.onchange = function(){ var slug = inp.getAttribute("data-evd"); if (!S.db) return; S.db.collection("events").doc(slug).update({ eventDate:inp.value||"" }).then(function(){ var e = A.events.get(slug); if (e) e.eventDate = inp.value||""; toast("Event date saved."); renderInvites(); }, function(er){ toast("Could not save: "+((er&&er.message)||er), true); }); }; });
-  invDraw(rows);
+  invDraw(rows, _it);
+  _sc.forEach(function(x){ x[0].scrollTop = x[1]; }); window.scrollTo(0, _py);
 }
-function invDraw(rows){
+function invDraw(rows, keepTop){
   var list = $("#invList"); if (!list) return;
   var vis = invVisible(rows), elig = vis.filter(function(p){ var k = invState(p).k; return k==="new" || k==="inv"; });
   // drop selections that are no longer eligible
@@ -4271,6 +4273,7 @@ function invDraw(rows){
     (vis.length ? vis.map(function(p){ var s = invState(p), can = s.k==="new" || s.k==="inv";
       return '<tr><td><input type="checkbox" data-k="'+esc(p.key)+'" '+(INV.sel.has(p.key)?"checked ":"")+(can?"":"disabled ")+'aria-label="Select '+esc(p.name)+'"></td><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td><td>'+(p.last?esc(A.events.get(p.last.slug).name):(p.att.length?"Date needed":"None"))+'</td><td><span class="badge'+(s.k==="acct"?" good":"")+'">'+esc(s.t)+'</span></td></tr>'; }).join("") : '<tr><td colspan="6" class="empty">No one matches these filters.</td></tr>')+
     '</tbody></table></div><p class="hint" style="margin:6px 0 0">'+vis.length+' people shown, '+elig.length+' can be invited.</p>';
+  var _nw = list.querySelector('.table-wrap'); if (_nw && keepTop) _nw.scrollTop = keepTop;
   function upd(){ var n = INV.sel.size; $("#invCount").textContent = n+" selected (up to "+INV_MAX+" at a time)"; $("#invSend").disabled = !n || !!INV.stErr || !st; $("#invSend").textContent = n ? "Send invites to "+n : "Send invites"; }
   $$("[data-k]", list).forEach(function(cb){ cb.onchange = function(){ var k = cb.getAttribute("data-k"); if (cb.checked){ if (INV.sel.size>=INV_MAX){ cb.checked = false; toast("Up to "+INV_MAX+" at a time. Send this batch first.", true); return; } INV.sel.add(k); } else INV.sel.delete(k); upd(); }; });
   $("#invNext").onclick = function(){ INV.sel.clear(); elig.slice(0, INV_MAX).forEach(function(p){ INV.sel.add(p.key); }); invDraw(rows); };
