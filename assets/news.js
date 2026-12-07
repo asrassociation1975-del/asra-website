@@ -1,5 +1,5 @@
 (function(){
-  var ORDER=["Mergers and acquisitions","Legislative and regulatory","New products","Everything else"];
+  var ORDER=["Mergers and acquisitions","Legislative and regulatory","New products","Claims settlements and lawsuits","Everything else"];
   var M=["January","February","March","April","May","June","July","August","September","October","November","December"];
   function fd(iso){var p=iso.split("-");return M[+p[1]-1]+" "+(+p[2])+", "+p[0]}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
