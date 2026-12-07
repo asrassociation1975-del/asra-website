@@ -46,12 +46,18 @@
     return wrap}
   function tags(s){return(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,12)}
   var LISTS={
+    open_to:['Open to consult','Open to network','Open to work'],
     types:['Actuary or analytics','Assistance company','Attorney or consultant','Broker or agent','Carrier','Claims administrator','MGA or MGU','Reinsurer','Technology or insurtech','Third party administrator (TPA)'],
     products:['Accidental death and dismemberment (AD&D)','Accident and health','Blanket accident','Business travel accident','Cancel for any reason (CFAR)','Critical illness','Dental and vision','Disability','Event cancellation','Group accident','Hospital indemnity','Kidnap and ransom','Medical stop loss','Occupational accident','Participant accident','Pet insurance','Special risk','Student and international health','Supplemental health','Travel insurance','Travel medical'],
     skills:['Actuarial','Assistance services','Brokerage and distribution','Claims','Compliance and regulatory','Data and analytics','Legal','Marketing','Policy administration','Pricing and rating','Product development','Program management','Reinsurance','Sales and business development','Technology and insurtech','Underwriting','Wholesale placement']
   };
   function group(title,key,sel){var d=el('details','pgroup');d.open=true;d.appendChild(el('summary','',title));var g=el('div','pgrid');LISTS[key].forEach(function(n,i){var l=el('label','pchk'),c=inp('checkbox');c.value=n;c.checked=sel.indexOf(n)>-1;c.setAttribute('data-k',key);l.appendChild(c);l.appendChild(document.createTextNode(' '+n));g.appendChild(l)});d.appendChild(g);return d}
   function picked(root,key){return Array.prototype.map.call(root.querySelectorAll('input[data-k="'+key+'"]:checked'),function(c){return c.value})}
+  var OPENTIP={'Open to consult':'Open to consulting or advisory work','Open to network':'Open to networking with other members','Open to work':'Open to new work opportunities'};
+  var OPENCLS={'Open to consult':'bc','Open to network':'bn','Open to work':'bw'};
+  (function(){var st=document.createElement('style');st.textContent='.pbadges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pbadge{display:inline-block;padding:3px 11px;border-radius:999px;font:700 .78rem/1.3 var(--body,inherit);border:1.5px solid;white-space:nowrap}.pbadge.bw{background:#e3f5e8;color:#14612d;border-color:#2e9b4f}.pbadge.bc{background:#e1effa;color:#0b4f82;border-color:#0878b8}.pbadge.bn{background:#fff0dc;color:#8a4a00;border-color:#e08a1e}.dircard .pbadges{margin:8px 0 0}.pnote{font-size:.85rem;color:var(--muted,#555);margin:4px 0 0}';document.head.appendChild(st)})();
+  function badges(arr){var w=el('div','pbadges');w.setAttribute('aria-label','Open to');(arr||[]).slice().sort().forEach(function(n){if(!OPENTIP[n])return;var b=el('span','pbadge '+OPENCLS[n],n);b.title=OPENTIP[n];w.appendChild(b)});return w.children.length?w:null}
+  function groupOpen(sel){var d=group('Open to','open_to',sel);d.insertBefore(el('p','pnote','Only signed in members can see this. You can change it any time.'),d.children[1]);return d}
   function edit(opt){
     var u=A.user;if(!u)return;var md=u.user_metadata||{};
     var m=modal('Your member profile'),b=m.box;
@@ -84,10 +90,10 @@
     var row=el('div','rrow'),save=el('button','btn','Save profile'),cancel=el('button','btn line','Cancel'),out=el('div','out');save.type='submit';cancel.type='button';
     row.appendChild(cancel);row.appendChild(save);f.appendChild(row);f.appendChild(out);b.appendChild(f);cancel.onclick=m.close;
     name.value=md.full_name||'';co.value=md.company||'';em.value=u.email||'';paintPhoto();
-    gw.appendChild(group('Professional type','types',[]));gw.appendChild(group('Products I work with','products',[]));gw.appendChild(group('My skills','skills',[]));
+    gw.appendChild(groupOpen([]));gw.appendChild(group('Professional type','types',[]));gw.appendChild(group('Products I work with','products',[]));gw.appendChild(group('My skills','skills',[]));
     A.client.from('member_profiles').select('*').eq('user_id',u.id).maybeSingle().then(function(r){var d=r&&r.data;if(!d)return;
       name.value=d.display_name||name.value;co.value=d.company||'';role.value=d.role_title||'';exp.value=d.expertise||'';bio.value=d.bio||'';li.value=d.linkedin||'';photo.url=d.avatar_url||null;paintPhoto();web.value=d.website||'';
-      gw.innerHTML='';gw.appendChild(group('Professional type','types',d.member_types||[]));gw.appendChild(group('Products I work with','products',d.products||[]));gw.appendChild(group('My skills','skills',d.skills||[]));
+      gw.innerHTML='';gw.appendChild(groupOpen(d.open_to||[]));gw.appendChild(group('Professional type','types',d.member_types||[]));gw.appendChild(group('Products I work with','products',d.products||[]));gw.appendChild(group('My skills','skills',d.skills||[]));
       se.checked=!!d.share_email;sp.checked=!!d.share_phone;if(d.contact_email)em.value=d.contact_email;ph.value=d.phone||''});
     function say(t,bad){out.className='out show';out.textContent=t;out.style.borderColor=bad?'#9b2c2c':''}
     f.addEventListener('submit',function(e){e.preventDefault();
@@ -102,7 +108,7 @@
         chain=A.client.storage.from('avatars').upload(np,photo.blob,{contentType:'image/jpeg'}).then(function(r){if(r.error)throw r.error;newUrl=A.client.storage.from('avatars').getPublicUrl(np).data.publicUrl})}
       else if(photo.remove)newUrl=null;
       chain.then(function(){
-      var row={user_id:u.id,display_name:name.value.trim(),company:co.value.trim()||null,role_title:role.value.trim()||null,expertise:tags(exp.value).join(', ')||null,member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:link||null,website:site||null,avatar_url:newUrl||null,
+      var row={user_id:u.id,display_name:name.value.trim(),company:co.value.trim()||null,role_title:role.value.trim()||null,expertise:tags(exp.value).join(', ')||null,open_to:picked(f,'open_to'),member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:link||null,website:site||null,avatar_url:newUrl||null,
         share_email:se.checked,contact_email:em.value.trim()||null,share_phone:sp.checked,phone:ph.value.trim()||null,updated_at:new Date().toISOString()};
       return A.client.from('member_profiles').upsert(row,{onConflict:'user_id'}).then(function(r){
         save.disabled=false;if(r.error){say('We could not save your profile. '+r.error.message,true);return}
@@ -119,6 +125,7 @@
     if(!d){body.appendChild(el('p','','This member has not filled in a profile yet.'));return}
     if(titleEl){titleEl.textContent=d.display_name||fallbackName||'Member profile';var pe=titleEl.parentNode.querySelector('.pavhead');if(!pe){pe=el('div','pavhead');titleEl.parentNode.insertBefore(pe,titleEl)}pe.innerHTML='';pe.appendChild(avatarEl(d.avatar_url,d.display_name||fallbackName,64))}
     if(d.role_title||d.company){var sp0=el('p','prsub');if(d.role_title)sp0.appendChild(document.createTextNode(d.role_title+(d.company?' at ':'')));if(d.company){var ws=safeSite(d.website);if(ws){var ca=el('a','cowl',d.company);ca.title='Opens the company website';ca.href=ws;ca.target='_blank';ca.rel='noopener';sp0.appendChild(ca)}else sp0.appendChild(document.createTextNode(d.company))}body.appendChild(sp0)}
+    var ob=badges(d.open_to);if(ob)body.appendChild(ob);
     if(d.bio){var p=el('p','',d.bio);p.style.whiteSpace='pre-wrap';body.appendChild(p)}
     [['Professional type',d.member_types],['Products',d.products],['Skills',d.skills],['Also known for',tags(d.expertise)]].forEach(function(x){if(x[1]&&x[1].length){var w=el('p','');w.appendChild(el('strong','',x[0]+': '));w.appendChild(document.createTextNode(x[1].join(', ')));body.appendChild(w)}});
     var l=safeLinkedIn(d.linkedin);if(l){var p2=el('p',''),a=el('a','','LinkedIn profile');a.href=l;a.target='_blank';a.rel='noopener';p2.appendChild(a);body.appendChild(p2)}
@@ -148,5 +155,5 @@
     anchor.addEventListener('mouseenter',open);anchor.addEventListener('focus',open);
     anchor.addEventListener('mouseleave',function(){clearTimeout(showT);hideCard()});anchor.addEventListener('blur',function(){clearTimeout(showT);hideCard()});
     open()}
-  window.ASRAProfile={avatar:avatarEl,safeImg:safeImg,safeSite:safeSite,safeLinkedIn:safeLinkedIn,edit:edit,view:view,hover:hover,lists:LISTS,get:get,all:function(){return A.client.from('member_profiles_public').select('*').order('display_name')}};
+  window.ASRAProfile={badges:badges,avatar:avatarEl,safeImg:safeImg,safeSite:safeSite,safeLinkedIn:safeLinkedIn,edit:edit,view:view,hover:hover,lists:LISTS,get:get,all:function(){return A.client.from('member_profiles_public').select('*').order('display_name')}};
 })();

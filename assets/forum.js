@@ -339,8 +339,15 @@
   var ARTQ=(function(){try{return new URLSearchParams(location.search).get('article')||''}catch(e){return ''}})();
   function artFlow(){
     if(!ARTQ)return;var url=ARTQ;ARTQ='';
+    function insightsItem(){
+      var m=String(url).match(/^https:\/\/www\.asrassociation\.com(\/insights\/[a-z0-9-]+\/)$/);if(!m)return Promise.resolve(null);
+      return fetch('/insights/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){
+        var doc=new DOMParser().parseFromString(h,'text/html'),link=doc.querySelector('article a[href="'+m[1]+'"]');if(!link)return null;
+        var art=link.closest('article'),h2=art.querySelector('h2'),dt=art.querySelector('.date'),iso=null;
+        if(dt){var q=new Date(dt.textContent.trim()+' 12:00:00');if(!isNaN(q))iso=q.getFullYear()+'-'+('0'+(q.getMonth()+1)).slice(-2)+'-'+('0'+q.getDate()).slice(-2)}
+        return {u:url,h:(h2?h2.textContent:'').trim(),src:'ASRA Insights',d:iso}}).catch(function(){return null})}
     fetch('/assets/news.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-      var it=(d.items||[]).filter(function(i){return i.u===url})[0];
+      var f=(d.items||[]).filter(function(i){return i.u===url})[0];return f?f:insightsItem()}).then(function(it){
       var ex=msgs.filter(function(m){return m.article_url===url})[0];
       if(ex){flt='all';open[ex.id]=true;hl=ex.id;render();return}
       if(!it||!me||!store.add){if(!me)gate();return}

@@ -174,3 +174,14 @@ create or replace function public.news_threads() returns table(article_url text,
 $$;
 revoke all on function public.news_threads() from public;
 grant execute on function public.news_threads() to authenticated;
+
+-- Open to badges on member profiles: Open to consult, Open to network, Open to work. Run once in the Supabase SQL editor.
+alter table public.member_profiles add column if not exists open_to text[] not null default '{}';
+drop view if exists public.member_profiles_public;
+create view public.member_profiles_public as
+  select user_id, display_name, company, role_title, expertise, bio, linkedin, website, avatar_url,
+    case when share_email then contact_email end as email,
+    case when share_phone then phone end as phone, updated_at, member_types, products, skills, open_to
+  from public.member_profiles;
+revoke all on public.member_profiles_public from anon;
+grant select on public.member_profiles_public to authenticated;
