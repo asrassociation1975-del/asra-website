@@ -141,7 +141,18 @@
   };
 
   /* ---------- the pieces of the Claude page runtime that ASRA Command asks for ---------- */
-  window.ASRADeskMail = mail;
+  var inflight = 0, busyEl = null;
+  function busy(d){
+    inflight += d;
+    if (!busyEl){ var st = document.createElement("style"); st.textContent = "@keyframes dbspin{to{transform:rotate(360deg)}}#deskBusy{position:fixed;left:14px;bottom:64px;z-index:9100;background:#0b2a4a;color:#fff;border-radius:999px;padding:8px 16px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:600 13px Inter,system-ui,sans-serif;display:none;align-items:center;gap:10px}#deskBusy i{width:14px;height:14px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:inline-block;animation:dbspin .8s linear infinite}"; document.head.appendChild(st);
+      busyEl = document.createElement("div"); busyEl.id = "deskBusy"; busyEl.setAttribute("role","status"); busyEl.setAttribute("aria-live","polite"); busyEl.innerHTML = "<i></i><span>Working...</span>"; document.body.appendChild(busyEl); }
+    busyEl.style.display = inflight > 0 ? "flex" : "none";
+  }
+  window.ASRADeskMail = function(b){
+    var quiet = b && b.bulk; if (!quiet) busy(1);
+    var p = mail(b); var done = function(){ if (!quiet) busy(-1); };
+    p.then(done, done); return p;
+  };
   function sendVia(name, p){
     if (name === "outlook_send_mail"){
       return mail({ action:"send", to:p.to||[], cc:p.cc||[], bcc:p.bcc||[], subject:p.subject||"", html:p.body||"" }).then(function(){ return { payload:{} }; }, function(e){ var x = new Error(e.message); x.code = "tool_error"; throw x; });
