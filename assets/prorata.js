@@ -72,7 +72,7 @@
   function text(s,r){
     var L=['Pro rata calculation'],eff=parse(s.eff),exp=parse(s.exp),can=parse(s.cancel);
     if(r.termOk&&eff&&exp)L.push('Term: '+long(eff)+' to '+long(exp)+' ('+dayw(r.term)+')');
-    if(r.cancel&&can){var c=r.cancel;L.push('Premium: '+money(num(s.prem)));L.push('Cancellation date: '+long(can));L.push('Days in force: '+c.used+', days remaining: '+c.remaining);
+    if(r.cancel&&can){var c=r.cancel;L.push('Full term premium: '+money(num(s.prem)));L.push('Cancellation date: '+long(can));L.push('Days in force: '+c.used+', days remaining: '+c.remaining);
       L.push('Earned premium: '+money(c.earned));L.push('Unearned premium: '+money(c.unearned));
       if(c.short)L.push((c.car?'Carrier earned factor ('+c.rate+'%) adjustment: ':'Short rate charge ('+c.rate+'%): ')+money(c.penalty));
       if(c.minAdj>0)L.push('Minimum earned adjustment ('+c.minPct+'%): '+money(c.minAdj));
@@ -179,7 +179,7 @@
     var ac=soundOn?ctx():null;if(ac)sounds(ac,total);
     function done(){rot=from+total;disk.style.transform='rotate('+rot+'deg)';rot2=from2+total2;g2.style.transform='rotate('+rot2+'deg)';readText();stage.classList.remove('spinning');stage.classList.add('won');
       spinning=false;spun=true;$('pwValue').textContent=(f*100).toFixed(2)+'%';
-      $('pwBanner').className='pwbanner win';var wb=$('pwBanner');wb.textContent='';var mn=document.createElement('span');mn.className='pwmain';mn.textContent='Return premium: '+money(c.refund)+' ('+(f*100).toFixed(2)+'% of the term premium)';wb.appendChild(mn);
+      $('pwBanner').className='pwbanner win';var wb=$('pwBanner');wb.textContent='';var fp=document.createElement('span');fp.className='pwfull';fp.textContent='Full term premium: '+money(num(S.prem));wb.appendChild(fp);var mn=document.createElement('span');mn.className='pwmain';mn.textContent='Return premium: '+money(c.refund)+' ('+(f*100).toFixed(2)+'% of the term premium)';wb.appendChild(mn);
       $('prSpin').disabled=false;$('prSpin2').disabled=false;confetti();calc();
       var res=$('prTop');res.classList.remove('pop');void res.offsetWidth;res.classList.add('pop');
       setTimeout(function(){stage.classList.remove('won')},2600)}
