@@ -97,7 +97,15 @@
     var r2=el('label','fcheck');r2.appendChild(sp);r2.appendChild(document.createTextNode(' Let other members see my phone number'));f.appendChild(r2);
     f.appendChild(field('pf_ph','Phone to show',ph));
     var row=el('div','rrow'),save=el('button','btn','Save profile'),cancel=el('button','btn line','Cancel'),out=el('div','out');save.type='submit';cancel.type='button';
-    row.appendChild(cancel);row.appendChild(save);f.appendChild(row);f.appendChild(out);b.appendChild(f);cancel.onclick=m.close;
+    var prev=el('button','btn line','Preview profile');prev.type='button';
+    prev.onclick=function(){
+      var shown=photo.prev||(photo.remove?'':photo.url),site=web.value.trim();
+      var d={display_name:name.value.trim()||'Member',company:co.value.trim()||null,role_title:role.value.trim()||null,website:site||null,expertise:tags(exp.value).join(', ')||null,open_to:picked(f,'open_to'),member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:li.value.trim()||null,avatar_url:shown||null,email:se.checked?(em.value.trim()||null):null,phone:sp.checked?(ph.value.trim()||null):null};
+      var pm=modal('Preview of your profile'),pb=pm.box,body=el('div');
+      pb.appendChild(el('p','hint','This is how other signed in members see your profile. Nothing is saved until you press Save profile.'));pb.appendChild(body);
+      fill(body,d,d.display_name,pb.querySelector('h2'));
+      var pr=el('div','rrow'),pc=el('button','btn','Back to editing');pc.type='button';pc.onclick=pm.close;pr.appendChild(pc);pb.appendChild(pr)};
+    row.appendChild(cancel);row.appendChild(prev);row.appendChild(save);f.appendChild(row);f.appendChild(out);b.appendChild(f);cancel.onclick=m.close;
     name.value=md.full_name||'';co.value=md.company||'';em.value=u.email||'';paintPhoto();
     gw.appendChild(groupOpen([]));gw.appendChild(group('Professional type','types',[]));gw.appendChild(group('Products I work with','products',[]));gw.appendChild(group('My skills','skills',[]));
     A.client.from('member_profiles').select('*').eq('user_id',u.id).maybeSingle().then(function(r){var d=r&&r.data;if(!d)return;
