@@ -304,9 +304,9 @@ tfoot td{font-weight:700; border-bottom:none; border-top:2px solid var(--border)
   padding:3px 9px; border-radius:999px; font-weight:600;
 }
 .badge.good{background:var(--good-bg); color:var(--good)}
-.ctdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:7px;vertical-align:middle;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.18)}.ctdot.on{background:#1f9d4d}.ctdot.pend{background:#f2b705}
+.ctdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:7px;vertical-align:middle;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.18)}.ctdot.on{background:#1f9d4d}.ctdot.exp{background:#d64545}.ctdot.pend{background:#f2b705}
 .inv-board td{background:#e8e1f7}
-.inv-evrow{cursor:pointer}.inv-evrow:hover td{background:#f3f7fb}.inv-evd>td{background:#f8fafc;padding:12px !important}.badge.pending{background:#fdf1d6;color:#8a5a00}
+.inv-evrow{cursor:pointer}.inv-evrow:hover td{background:#f3f7fb}.inv-evd>td{background:#f8fafc;padding:12px !important}.badge.pending{background:#fdf1d6;color:#8a5a00}.badge.expired{background:#fde8e8;color:#9b1c1c}
 #invBody table.data{border-collapse:separate;border-spacing:0 6px}
 #invBody table.data tbody td{border-top:1px solid #8aa0b8;border-bottom:1px solid #8aa0b8;padding-top:9px;padding-bottom:9px}
 #invBody table.data tbody td:first-child{border-left:1px solid #8aa0b8;border-radius:8px 0 0 8px}
@@ -4211,9 +4211,11 @@ function invAcct(p){ if (!INV.st) return ""; var l = p.lows||[p.low]; for (var i
 function invState(p){
   if (p.skip) return { k:"skip", t:"Do not email" };
   if (invAcct(p)) return { k:"acct", t:"Has an account" };
-  var inv = S.invites && S.invites[p.low];
-  if (inv && inv.sentAt) return { k:"inv", t:"Pending, invited "+new Date(inv.sentAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) };
-  if (INV.st && (p.lows||[p.low]).some(function(a){ return INV.st.pending.has(a); })) return { k:"inv", t:"Pending, invited" };
+  var inv = S.invites && S.invites[p.low], fmt = function(d){ return new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); };
+  var pendNow = INV.st && (p.lows||[p.low]).some(function(a){ return INV.st.pending.has(a); });
+  var at = inv && inv.sentAt; (p.lows||[p.low]).forEach(function(a){ var d = (INV.dates||{})[a]; if (d && pendNow && (!at || new Date(d) > new Date(at))) at = d; });
+  if (at){ var ex = Date.now() - new Date(at).getTime() > 24*3600*1000; return { k:"inv", x:ex, t:(ex ? "Link expired, invited " : "Pending, invited ")+fmt(at) }; }
+  if (pendNow) return { k:"inv", t:"Pending, invited" };
   return { k:"new", t:"Not invited" };
 }
 function invVisible(rows){
@@ -4263,12 +4265,12 @@ function ctStatus(r){
   for (var i=0;i<em.length;i++) if (INV.st.accounts.has(em[i])) return { k:"active", em:em, t:"Active profile (signed in)" };
   var at = "";
   em.forEach(function(a){ var v = S.invites && S.invites[a] && S.invites[a].sentAt; var d = (INV.dates||{})[a]; if (INV.st.pending.has(a) || v){ var c = v || d || "x"; if (c!=="x" && (!at || at==="x" || new Date(c)>new Date(at))) at = c; else if (!at) at = "x"; } });
-  if (at) return { k:"pending", em:em, t:"Invite pending"+(at!=="x" ? ", sent "+new Date(at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "") };
+  if (at){ var xp = at!=="x" && Date.now() - new Date(at).getTime() > 24*3600*1000; return { k:"pending", x:xp, em:em, t:(xp ? "Invite link expired" : "Invite pending")+(at!=="x" ? ", sent "+new Date(at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "") }; }
   return { k:"none", em:em };
 }
 function ctDot(r){
   var st = ctStatus(r); if (st.k==="active") return ' <span class="ctdot on" title="'+esc(st.t)+'" role="img" aria-label="'+esc(st.t)+'"></span>';
-  if (st.k==="pending") return ' <span class="ctdot pend" title="'+esc(st.t)+'" role="img" aria-label="'+esc(st.t)+'"></span>';
+  if (st.k==="pending") return ' <span class="ctdot '+(st.x?"exp":"pend")+'" title="'+esc(st.t)+'" role="img" aria-label="'+esc(st.t)+'"></span>';
   return "";
 }
 function ctInviteBtn(r){
@@ -4396,7 +4398,7 @@ function renderInvites(){
     body.innerHTML = sw + '<div class="card"><p class="sub" style="margin:0 0 8px">Everyone who has been sent an invite but has not signed in yet. Resend gives them a fresh link, and the older email stops being the one to use. The list is in A to Z order.</p>'+invKey()+
       (INV.stErr ? '<p style="color:var(--danger)">'+esc(INV.stErr)+'</p>' : !INV.st ? '<p class="hint">Checking who has been invited...</p>' :
       '<div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Invited</th><th></th></tr></thead><tbody>'+
-      (pl.length ? pl.map(function(x){ return '<tr'+(x.board?' class="inv-board"':'')+'><td>'+(x.name?esc(x.name):'<i>Not in your contacts list</i>')+'</td><td>'+esc(x.company)+'</td><td>'+esc(x.email)+(x.dup?'<div style="color:#8a5a00;font-size:.8rem;margin-top:2px">'+esc(x.name)+' already signed in as '+esc(x.dup)+'</div>':'')+'</td><td>'+(x.at?esc(new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})):"Date not recorded")+'</td><td style="white-space:nowrap"><button type="button" class="btn secondary small" data-ed="'+esc(x.email)+'">Edit</button> <button type="button" class="btn secondary small" data-rs="'+esc(x.email)+'" data-rn="'+esc(x.name)+'" data-rb="'+(x.board?"1":"")+'">Resend invite</button>'+(x.dup&&!x.board&&window.ASRA_DESK&&window.ASRA_DESK.role==="admin"?' <button type="button" class="btn secondary small" data-rm="'+esc(x.email)+'">Remove invite</button>':'')+'</td></tr>'; }).join("") : '<tr><td colspan="5" class="empty">No invites are waiting. Everyone invited has signed in.</td></tr>')+
+      (pl.length ? pl.map(function(x){ return '<tr'+(x.board?' class="inv-board"':'')+'><td>'+(x.name?esc(x.name):'<i>Not in your contacts list</i>')+'</td><td>'+esc(x.company)+'</td><td>'+esc(x.email)+(x.dup?'<div style="color:#8a5a00;font-size:.8rem;margin-top:2px">'+esc(x.name)+' already signed in as '+esc(x.dup)+'</div>':'')+'</td><td>'+(x.at?esc(new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})):"Date not recorded")+(x.at && Date.now()-new Date(x.at).getTime()>24*3600*1000 ? '<div><span class="badge expired">Link expired</span></div>' : '')+'</td><td style="white-space:nowrap"><button type="button" class="btn secondary small" data-ed="'+esc(x.email)+'">Edit</button> <button type="button" class="btn secondary small" data-rs="'+esc(x.email)+'" data-rn="'+esc(x.name)+'" data-rb="'+(x.board?"1":"")+'">Resend invite</button>'+(x.dup&&!x.board&&window.ASRA_DESK&&window.ASRA_DESK.role==="admin"?' <button type="button" class="btn secondary small" data-rm="'+esc(x.email)+'">Remove invite</button>':'')+'</td></tr>'; }).join("") : '<tr><td colspan="5" class="empty">No invites are waiting. Everyone invited has signed in.</td></tr>')+
       '</tbody></table></div><p class="hint" style="margin:6px 0 0">'+pl.length+' pending.</p>')+'</div>';
     $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); }; $("#invVPend").onclick = function(){ INV.view="pend"; INV.stErr=""; renderInvites(); };
     $("#invNew").onclick = invNew;
@@ -4461,8 +4463,8 @@ function invDraw(rows, keepTop){
     '<button class="btn secondary small" id="invTest">Send a test to me</button><button class="btn" id="invSend">Send invites</button>';
   list.innerHTML = invKey()+'<div class="table-wrap" style="max-height:60vh;overflow:auto"><table class="data"><thead><tr><th></th><th>Name</th><th>Company</th><th>Email</th><th>Last event attended</th><th>Status</th></tr></thead><tbody>'+
     (vis.length ? vis.map(function(p){ var s = invState(p), can = s.k==="new" || s.k==="inv";
-      return '<tr'+((p.lows||[p.low]).some(function(a){ return (INV.board||{})[a]; })?' class="inv-board"':'')+'><td><input type="checkbox" data-k="'+esc(p.key)+'" '+(INV.sel.has(p.key)?"checked ":"")+(can?"":"disabled ")+'aria-label="Select '+esc(p.name)+'"></td><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td><td>'+(p.last?esc(A.events.get(p.last.slug).name):(p.att.length?"Date needed":"None"))+'</td><td><span class="badge'+(s.k==="acct"?" good":"")+'">'+esc(s.t)+'</span></td></tr>'; }).join("") : '<tr><td colspan="6" class="empty">No one matches these filters.</td></tr>')+
-    '</tbody></table></div><p class="hint" style="margin:6px 0 0">'+vis.length+' people shown, '+elig.length+' can be invited.</p>';
+      return '<tr'+((p.lows||[p.low]).some(function(a){ return (INV.board||{})[a]; })?' class="inv-board"':'')+'><td><input type="checkbox" data-k="'+esc(p.key)+'" '+(INV.sel.has(p.key)?"checked ":"")+(can?"":"disabled ")+'aria-label="Select '+esc(p.name)+'"></td><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td><td>'+(p.last?esc(A.events.get(p.last.slug).name):(p.att.length?"Date needed":"None"))+'</td><td><span class="badge'+(s.k==="acct"?" good":(s.x?" expired":""))+'">'+esc(s.t)+'</span></td></tr>'; }).join("") : '<tr><td colspan="6" class="empty">No one matches these filters.</td></tr>')+
+    '</tbody></table></div><p class="hint" style="margin:6px 0 0">'+invSentLine()+' '+vis.length+' people shown, '+elig.length+' can be invited.</p>';
   var _nw = list.querySelector('.table-wrap'); if (_nw && keepTop) _nw.scrollTop = keepTop;
   function upd(){ var n = INV.sel.size; $("#invCount").textContent = n+" selected (up to "+INV_MAX+" at a time)"; $("#invSend").disabled = !n || !!INV.stErr || !st; $("#invSend").textContent = n ? "Send invites to "+n : "Send invites"; }
   $$("[data-k]", list).forEach(function(cb){ cb.onchange = function(){ var k = cb.getAttribute("data-k"); if (cb.checked){ if (INV.sel.size>=INV_MAX){ cb.checked = false; toast("Up to "+INV_MAX+" at a time. Send this batch first.", true); return; } INV.sel.add(k); } else INV.sel.delete(k); upd(); }; });
@@ -4516,17 +4518,17 @@ function invTest2(me){
 }
 function invEvPanel(slug, rows){
   var ppl = rows.filter(function(p){ return (p.evs||[]).indexOf(slug)>=0; });
-  var nNew = ppl.filter(function(p){ return invState(p).k==="new"; }).length, nPend = ppl.filter(function(p){ return invState(p).k==="inv"; }).length, nAcct = ppl.filter(function(p){ return invState(p).k==="acct"; }).length;
+  var nNew = ppl.filter(function(p){ return invState(p).k==="new"; }).length, nPend = ppl.filter(function(p){ var q = invState(p); return q.k==="inv" && !q.x; }).length, nExp = ppl.filter(function(p){ var q = invState(p); return q.k==="inv" && q.x; }).length, nAcct = ppl.filter(function(p){ return invState(p).k==="acct"; }).length;
   var nSel = ppl.filter(function(p){ return INV.sel.has(p.key); }).length, nTot = INV.sel.size;
-  var h = '<div class="inv-evp"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px"><span style="font-weight:600">'+ppl.length+' with an email address: '+nAcct+' activated, '+nPend+' pending, '+nNew+' not invited.</span><span style="flex:1"></span>'+
-    '<button type="button" class="btn secondary small" data-evsel="next" data-ev="'+esc(slug)+'">Select the next '+INV_MAX+' not invited</button>'+
+  var h = '<div class="inv-evp"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px"><span style="font-weight:600">'+ppl.length+' with an email address: '+nAcct+' activated, '+nPend+' pending, '+(nExp ? nExp+' link expired, ' : '')+nNew+' not invited.</span><span style="flex:1"></span>'+
+    '<span class="hint" style="width:100%">'+invSentLine()+'</span><button type="button" class="btn secondary small" data-evsel="next" data-ev="'+esc(slug)+'">Select the next '+INV_MAX+' not invited</button>'+
     '<button type="button" class="btn secondary small" data-evsel="all" data-ev="'+esc(slug)+'">Select everyone not invited</button>'+
     '<button type="button" class="btn secondary small" data-evsel="none" data-ev="'+esc(slug)+'">Clear selection</button>'+
     '<button type="button" class="btn" data-evsel="send" data-ev="'+esc(slug)+'"'+(nTot&&!INV.stErr&&INV.st?'':' disabled')+'>'+(nTot?'Send invites to '+nTot:'Send invites')+'</button></div>'+
     '<p class="hint" style="margin:0 0 8px">'+nTot+' selected in all. Up to '+INV_MAX+' can go out at a time. Pending means an invite was sent and the person has not signed in yet.</p>'+
     '<div class="table-wrap" style="max-height:50vh;overflow:auto"><table class="data"><thead><tr><th></th><th>Name</th><th>Company</th><th>Email</th><th>Status</th></tr></thead><tbody>'+
     (ppl.length ? ppl.map(function(p){ var st = invState(p), can = st.k==="new"||st.k==="inv";
-      return '<tr><td><input type="checkbox" data-evk="'+esc(p.key)+'" '+(INV.sel.has(p.key)?"checked ":"")+(can?"":"disabled ")+'aria-label="Select '+esc(p.name)+'"></td><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td><td><span class="badge'+(st.k==="acct"?" good":(st.k==="inv"?" pending":""))+'">'+esc(st.t)+'</span></td></tr>'; }).join("") : '<tr><td colspan="5" class="empty">No attendees with an email address.</td></tr>')+
+      return '<tr><td><input type="checkbox" data-evk="'+esc(p.key)+'" '+(INV.sel.has(p.key)?"checked ":"")+(can?"":"disabled ")+'aria-label="Select '+esc(p.name)+'"></td><td>'+esc(p.name)+'</td><td>'+esc(p.company)+'</td><td>'+esc(p.email)+'</td><td><span class="badge'+(st.k==="acct"?" good":(st.k==="inv"?(st.x?" expired":" pending"):""))+'">'+esc(st.t)+'</span></td></tr>'; }).join("") : '<tr><td colspan="5" class="empty">No attendees with an email address.</td></tr>')+
     '</tbody></table></div></div>';
   return h;
 }
@@ -4551,6 +4553,11 @@ function invEvBind(body, rows){
     }
     wire();
   });
+}
+function invSentLine(){
+  var all = new Set(); Object.keys(S.invites||{}).forEach(function(k){ if (S.invites[k] && S.invites[k].sentAt) all.add(lower(k)); });
+  if (INV.st){ INV.st.pending.forEach(function(a){ all.add(a); }); }
+  return "Invites sent so far: "+all.size+" people"+(INV.st ? " ("+INV.st.sent24+" in the last 24 hours)." : ".");
 }
 function invConfirm(rows){
   var picks = rows.filter(function(p){ return INV.sel.has(p.key); });
