@@ -304,6 +304,7 @@ tfoot td{font-weight:700; border-bottom:none; border-top:2px solid var(--border)
   padding:3px 9px; border-radius:999px; font-weight:600;
 }
 .badge.good{background:var(--good-bg); color:var(--good)}
+.ctdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:7px;vertical-align:middle;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.18)}.ctdot.on{background:#1f9d4d}.ctdot.pend{background:#f2b705}
 .inv-board td{background:#e8e1f7}
 .inv-evrow{cursor:pointer}.inv-evrow:hover td{background:#f3f7fb}.inv-evd>td{background:#f8fafc;padding:12px !important}.badge.pending{background:#fdf1d6;color:#8a5a00}
 #invBody table.data{border-collapse:separate;border-spacing:0 6px}
@@ -1369,7 +1370,7 @@ var MORE_LABELS = ["Assistant","Billing","Cell","Desk","Direct","Fax","Home","Mo
 var S = { db:null, contacts:[], settings:{}, triage:[], sends:[], ready:{}, canWrite:true };
 var TERR_FIELDS = [["department","Department or division"],["region","Region or territory"],["states","States covered"],["cities","Cities covered"],["products","Products or lines"]];
 var DEPARTMENTS = ["Accounting","Claims","Compliance","Marketing","Operations","Sales & Distribution","Underwriting"];
-var UI = { tab:"registrations", view:"main", q:"", cat:"", dept:"", never:false, sort:"name", src:"", insOpen:new Set(), triSel:new Set(), insNewType:"Carrier" };
+var UI = { tab:"registrations", view:"main", pst:"", q:"", cat:"", dept:"", never:false, sort:"name", src:"", insOpen:new Set(), triSel:new Set(), insNewType:"Carrier" };
 
 function $(s, r){ return (r||document).querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
@@ -2135,6 +2136,7 @@ function filterRows(list){
     if (UI.cat && r.category!==UI.cat) return false;
     if (UI.dept && r.department!==UI.dept) return false;
     if (UI.never && !r.never) return false;
+    if (UI.pst && INV.st){ var k = ctStatus(r).k; if (UI.pst==="none" ? k!=="none" : k!==UI.pst) return false; }
     if (UI.src==="Contact" && !findSrc(r,"Contact")) return false;
     if (UI.src==="Registrant" && !findSrc(r,"Registrant")) return false;
     if (!words.length) return true;
@@ -2144,7 +2146,7 @@ function filterRows(list){
 function srcBadges(r){ return r.srcs.map(function(s){ return '<button type="button" class="src-badge" data-open="'+esc(r.key)+'" data-type="'+s.type+'">'+(s.type==="Registrant"?"Registrant":"Contact")+"</button>"; }).join(""); }
 function rowTr(r, archiveView){
   var sub = [r.title, r.department, r.region].filter(Boolean).join(", ");
-  return '<tr class="clickable" data-open="'+esc(r.key)+'"><td><strong>'+esc(r.name||r.company||"(no name)")+"</strong>"+(sub?'<div class="sub">'+esc(sub)+"</div>":"")+(archiveView ? '<div class="sub">'+esc(statusText(r))+"</div>" : "")+(r.doNotEmail?'<div class="sub">Do not email</div>':"")+(r.never?'<div class="sub"><span class="never">Never attended</span></div>':"")+"</td><td>"+esc(r.company)+"</td><td>"+catChip(r.category)+"</td><td class=\"num-col\">"+(function(){ var n = rowEventCount(r); return n==null ? "" : n; })()+"</td><td class=\"em\">"+(r.email ? esc(r.email) : "")+"</td><td>"+esc(fmtPhone(r.phone))+"</td><td>"+srcBadges(r)+'</td><td><button type="button" class="btn secondary small" data-arch="'+esc(r.key)+'">Change status</button></td></tr>';
+  return '<tr class="clickable" data-open="'+esc(r.key)+'"><td><strong>'+esc(r.name||r.company||"(no name)")+"</strong>"+ctDot(r)+(sub?'<div class="sub">'+esc(sub)+"</div>":"")+(archiveView ? '<div class="sub">'+esc(statusText(r))+"</div>" : "")+(r.doNotEmail?'<div class="sub">Do not email</div>':"")+(r.never?'<div class="sub"><span class="never">Never attended</span></div>':"")+"</td><td>"+esc(r.company)+"</td><td>"+catChip(r.category)+"</td><td class=\"num-col\">"+(function(){ var n = rowEventCount(r); return n==null ? "" : n; })()+"</td><td class=\"em\">"+(r.email ? esc(r.email) : "")+"</td><td>"+esc(fmtPhone(r.phone))+"</td><td>"+srcBadges(r)+'</td><td style="white-space:nowrap">'+ctInviteBtn(r)+'<button type="button" class="btn secondary small" data-arch="'+esc(r.key)+'">Change status</button></td></tr>';
 }
 function ctViewButtons(c){
   var b = function(id, label, n){ return '<button type="button" data-v="'+id+'" aria-pressed="'+(UI.view===id)+'">'+label+'<span class="ct">'+n+"</span></button>"; };
@@ -2155,7 +2157,7 @@ function filterBar(rows, extra){
   return '<div class="filters"><div class="field grow"><label for="ctQ">Search</label><input id="ctQ" value="'+esc(UI.q)+'" placeholder="Name, company, email, phone, tag, address" autocomplete="off"></div>'+
     '<div class="field"><label for="ctCat">Category</label><select id="ctCat"><option value="">All categories</option>'+cats.map(function(c){ return '<option'+(UI.cat===c?" selected":"")+">"+esc(c)+"</option>"; }).join("")+"</select></div>"+
     (function(){ var ds = {}; rows.forEach(function(r){ if (r.department) ds[r.department] = 1; }); var names = Object.keys(ds).sort(byText); return names.length ? '<div class="field"><label for="ctDept">Department</label><select id="ctDept"><option value="">All departments</option>'+names.map(function(d){ return '<option'+(UI.dept===d?" selected":"")+">"+esc(d)+"</option>"; }).join("")+"</select></div>" : ""; })()+
-    (extra==="src" ? '<div class="field"><label for="ctSrc">Everyone</label><select id="ctSrc"><option value="">Everyone</option><option value="Contact"'+(UI.src==="Contact"?" selected":"")+'>Contacts</option><option value="Registrant"'+(UI.src==="Registrant"?" selected":"")+">Registrants</option></select></div>" : "")+
+    (extra==="src" ? '<div class="field"><label for="ctPst">Profile status</label><select id="ctPst"><option value="">All</option>'+[["active","Active profile"],["pending","Invite pending"],["none","Not invited"]].map(function(o){ return '<option value="'+o[0]+'"'+(UI.pst===o[0]?" selected":"")+">"+o[1]+"</option>"; }).join("")+'</select></div><div class="field"><label for="ctSrc">Everyone</label><select id="ctSrc"><option value="">Everyone</option><option value="Contact"'+(UI.src==="Contact"?" selected":"")+'>Contacts</option><option value="Registrant"'+(UI.src==="Registrant"?" selected":"")+">Registrants</option></select></div>" : "")+
     '<div class="field"><label for="ctSort">Sort by</label><select id="ctSort">'+[["name","Name"],["company","Company"],["category","Category"],["events","Most events"],["newest","Newest first"]].map(function(o){ return '<option value="'+o[0]+'"'+(UI.sort===o[0]?" selected":"")+">"+o[1]+"</option>"; }).join("")+"</select></div></div>";
 }
 function keyBar(rows){
@@ -2167,6 +2169,7 @@ function keyBar(rows){
 function renderContacts(){
   var body = $("#ctBody"); if (!body) return;
   if (!S.db){ body.innerHTML = '<div class="empty">Connecting to your saved data...</div>'; return; }
+  if (!INV.st && !INV.stLoading && !INV.stErr && UI.view!=="triage") invLoadStatus();
   var rows = allRows(); buildCatMap(rows.map(function(r){ return r.category; }));
   var live = rows.filter(function(r){ return !r.archived; }), arch = rows.filter(function(r){ return r.archived; });
   var ins = live.filter(function(r){ return r.category && INS_RE.test(r.category); });
@@ -2212,12 +2215,14 @@ function wireCtBody(body, rows){
   if (q) q.oninput = function(){ UI.q = q.value; clearTimeout(t); t = setTimeout(renderContacts, 180); };
   var c = $("#ctCat", body); if (c) c.onchange = function(){ UI.cat = c.value; renderContacts(); };
   var dp = $("#ctDept", body); if (dp) dp.onchange = function(){ UI.dept = dp.value; renderContacts(); };
+  var ps = $("#ctPst", body); if (ps) ps.onchange = function(){ UI.pst = ps.value; renderContacts(); };
   var s = $("#ctSrc", body); if (s) s.onchange = function(){ UI.src = s.value; renderContacts(); };
   var so = $("#ctSort", body); if (so) so.onchange = function(){ UI.sort = so.value; renderContacts(); };
   var byKey = {}; rows.forEach(function(r){ byKey[r.key] = r; });
   body.onclick = function(e){
     var nv = e.target.closest("[data-never]"); if (nv){ UI.never = !UI.never; renderContacts(); return; }
     var cb = e.target.closest("[data-cat]"); if (cb){ UI.cat = UI.cat===cb.dataset.cat ? "" : cb.dataset.cat; renderContacts(); return; }
+    var iv = e.target.closest("[data-inv]"); if (iv){ e.stopPropagation(); ctInvite(byKey[iv.dataset.inv]); return; }
     var ar = e.target.closest("[data-arch]"); if (ar){ e.stopPropagation(); if (!guardWrite()) return; var r1 = byKey[ar.dataset.arch]; if (r1) openStatusWin(r1); return; }
     var ac = e.target.closest("[data-addco]"); if (ac){ openContact(null, { company:ac.dataset.addco, category:ac.dataset.type||"" }); return; }
     if (e.target.id==="insAll"){ $$(".grp", body).forEach(function(d){ UI.insOpen.add(d.dataset.g); d.open = true; }); return; }
@@ -4242,7 +4247,44 @@ function invLoadStatus(){
   invSyncRoster(); }, function(e){ INV.stErr = (e && e.message) || "Could not check who already has an account."; }).then(function(){
     var cl = window.ASRA_DESK_CLIENT; if (!cl) return;
     return cl.rpc("invite_dates").then(function(r){ var m = {}; (r.data||[]).forEach(function(x){ if (x && x.email) m[lower(x.email)] = x.invited_at; }); INV.dates = m; }, function(){});
-  }).then(function(){ INV.stLoading = false; if (UI.tab==="invites" && !INV.busy) renderInvites(); });
+  }).then(function(){ INV.stLoading = false; if (UI.tab==="invites" && !INV.busy) renderInvites(); if (UI.tab==="contacts" && UI.view!=="triage") renderContacts(); });
+}
+/* Contacts page: profile status dot and invite button */
+function ctEmails(r){
+  var all = []; if (r.email) all.push(lower(norm(r.email)));
+  r.srcs.forEach(function(s){ emailsOf(s.rec).forEach(function(a){ a = lower(a); if (all.indexOf(a)<0) all.push(a); }); });
+  return all.filter(function(a){ return EMAIL_RE.test(a); });
+}
+function ctStatus(r){
+  var em = ctEmails(r);
+  if (!INV.st) return { k:"load", em:em };
+  for (var i=0;i<em.length;i++) if (INV.st.accounts.has(em[i])) return { k:"active", em:em, t:"Active profile (signed in)" };
+  var at = "";
+  em.forEach(function(a){ var v = S.invites && S.invites[a] && S.invites[a].sentAt; var d = (INV.dates||{})[a]; if (INV.st.pending.has(a) || v){ var c = v || d || "x"; if (c!=="x" && (!at || at==="x" || new Date(c)>new Date(at))) at = c; else if (!at) at = "x"; } });
+  if (at) return { k:"pending", em:em, t:"Invite pending"+(at!=="x" ? ", sent "+new Date(at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "") };
+  return { k:"none", em:em };
+}
+function ctDot(r){
+  var st = ctStatus(r); if (st.k==="active") return ' <span class="ctdot on" title="'+esc(st.t)+'" role="img" aria-label="'+esc(st.t)+'"></span>';
+  if (st.k==="pending") return ' <span class="ctdot pend" title="'+esc(st.t)+'" role="img" aria-label="'+esc(st.t)+'"></span>';
+  return "";
+}
+function ctInviteBtn(r){
+  var st = ctStatus(r); if (st.k==="load" || st.k==="active") return "";
+  if (r.archived || r.doNotEmail) return "";
+  if (!st.em.length) return '<button type="button" class="btn secondary small" disabled title="Add an email address first">Invite</button> ';
+  return '<button type="button" class="btn secondary small" data-inv="'+esc(r.key)+'">'+(st.k==="pending" ? "Resend invite" : "Invite")+"</button> ";
+}
+function ctInvite(r){
+  if (!r || !guardWrite()) return;
+  var st = ctStatus(r), em = st.em[0], nm = r.name || "";
+  var bm = (INV.board||{})[em], bd = !!bm;
+  confirmWin("Send "+(st.k==="pending" ? "a fresh invite" : "an invite")+" to "+(nm ? nm+" at " : "")+em+"?", "Yes, send it", function(){
+    window.ASRADeskMail(bd ? { action:"resend", email:em } : { action:"memberinvite", email:em, name:nm }).then(function(){
+      if (bd && S.db){ try { S.db.collection("memberInvites").doc(em).set({ email:em, name:nm, sentAt:new Date().toISOString(), by:(window.ASRA_DESK&&window.ASRA_DESK.email)||"", board:true }).catch(function(){}); } catch(_){} }
+      toast("Invite sent to "+em+"."); INV.st = null; INV.stErr = ""; renderContacts(); return invLoadStatus();
+    }, function(e){ toast("Could not send the invite: "+((e&&e.message)||e), true); });
+  });
 }
 function invEditPend(x){
   if (!x) return;
