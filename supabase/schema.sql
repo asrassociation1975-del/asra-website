@@ -143,3 +143,34 @@ alter table public.forum_likes drop constraint if exists forum_likes_reaction_le
 alter table public.forum_likes add constraint forum_likes_reaction_len check (char_length(reaction) between 1 and 16);
 drop policy if exists "members can change reaction" on public.forum_likes;
 create policy "members can change reaction" on public.forum_likes for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- News discussions: a forum thread can be about a news article. Threads about articles are members only. Run once in the Supabase SQL editor.
+alter table public.forum_messages add column if not exists article_url text;
+alter table public.forum_messages add column if not exists article_title text;
+alter table public.forum_messages add column if not exists article_src text;
+alter table public.forum_messages add column if not exists article_date date;
+alter table public.forum_messages add column if not exists news boolean not null default false;
+create unique index if not exists forum_messages_article_url on public.forum_messages(article_url) where article_url is not null;
+create or replace function public.forum_news_guard() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' then
+    new.news := old.news; new.article_url := old.article_url; new.article_title := old.article_title; new.article_src := old.article_src; new.article_date := old.article_date;
+    return new;
+  end if;
+  if new.article_url is not null and new.article_url !~ '^https?://' then new.article_url := null; end if;
+  if new.article_url is null then new.article_title := null; new.article_src := null; new.article_date := null; end if;
+  new.news := (new.article_url is not null) or coalesce((select m.news from public.forum_messages m where m.id = new.parent_id), false);
+  return new;
+end $$;
+drop trigger if exists forum_news_guard on public.forum_messages;
+create trigger forum_news_guard before insert or update on public.forum_messages for each row execute function public.forum_news_guard();
+drop policy if exists "anyone can read messages" on public.forum_messages;
+drop policy if exists "read messages" on public.forum_messages;
+create policy "read messages" on public.forum_messages for select using (not news or auth.uid() is not null);
+create or replace function public.news_threads() returns table(article_url text, id uuid, replies bigint) language sql security definer set search_path = public stable as $$
+  with recursive t as (select m.id as root, m.id as cur from public.forum_messages m where m.article_url is not null
+    union all select t.root, c.id from t join public.forum_messages c on c.parent_id = t.cur)
+  select r.article_url, r.id, (select count(*) from t where t.root = r.id and t.cur <> r.id) from public.forum_messages r where r.article_url is not null;
+$$;
+revoke all on function public.news_threads() from public;
+grant execute on function public.news_threads() to authenticated;

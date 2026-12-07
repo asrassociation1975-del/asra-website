@@ -6,12 +6,13 @@
   if(/mode=signup/.test(location.search))show('up');
   var note=$('authNotice');
   if(!A.configured){note.hidden=false;note.textContent='Member sign in is not turned on yet. It will be switched on when the site launches. Nothing you type here is sent anywhere.'}
+  function nextUrl(){try{var n=new URLSearchParams(location.search).get('next');if(n&&/^\/forum\/(\?[^\s]*)?$/.test(n))return n}catch(e){}return '/forum/'}
   function out(id,msg,bad){var o=$(id);o.className='out show';o.textContent=msg;o.style.borderColor=bad?'#9b2c2c':''}
   function guard(e,id){e.preventDefault();if(!A.configured){out(id,'Member sign in is not turned on yet.',true);return false}return true}
   $('pane-in').addEventListener('submit',function(e){
     if(!guard(e,'out-in'))return;
     A.client.auth.signInWithPassword({email:$('in_email').value.trim(),password:$('in_pw').value}).then(function(r){
-      if(r.error)out('out-in','That email and password do not match. Check them and try again.',true);else location.href='/forum/';
+      if(r.error)out('out-in','That email and password do not match. Check them and try again.',true);else location.href=nextUrl();
     });
   });
   $('pane-up').addEventListener('submit',function(e){

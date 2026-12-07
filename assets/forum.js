@@ -86,6 +86,7 @@
           var lk={};(r[1].data||[]).forEach(function(x){(lk[x.message_id]||(lk[x.message_id]=[])).push({u:x.user_id,r:x.reaction||'\ud83d\udc4d'})});
           return {msgs:r[0].data||[],likes:lk}})},
       add:function(m){var row={parent_id:m.parent_id,body:m.body,author_id:me.id,author_name:m.author_name};
+        if(m.article_url){row.article_url=m.article_url;row.article_title=m.article_title||null;row.article_src=m.article_src||null;row.article_date=m.article_date||null}
         function go(r0){return A.client.from('forum_messages').insert(r0).then(function(r){if(r.error)throw r.error})}
         if(m.author_company){var withCo=Object.assign({author_company:m.author_company},row);return go(withCo).catch(function(){return go(row)})}
         return go(row)},
@@ -173,6 +174,7 @@
     '.fpop{position:absolute;left:0;top:calc(100% + 4px);z-index:40;background:#fff;border:1px solid var(--line,#d6dde5);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:6px 8px;width:max-content;max-width:min(94vw,372px)}'+
     '.fpop .frow{display:flex;flex-wrap:wrap;gap:2px}.fpop button.fe{border:0;background:transparent;font-size:1.5rem;line-height:1;padding:4px;border-radius:10px;cursor:pointer;min-width:40px;min-height:40px}.fpop button.fe:hover,.fpop button.fe:focus-visible{background:#e8f4fb}.fpop button.fe.on{background:#cfe8f7}'+
     '.fpop .fmore{font:700 .85rem var(--body,inherit);color:#0878b8;background:transparent;border:0;cursor:pointer;padding:6px 8px}.fgrid{max-height:230px;overflow:auto;margin-top:4px;border-top:1px solid var(--line,#d6dde5);padding-top:4px}.fgrid h4{margin:8px 0 2px;font:700 .72rem var(--body,inherit);color:var(--muted,#555);text-transform:uppercase;letter-spacing:.05em}.fwho{flex-basis:100%;font-size:.85rem;color:var(--muted,#555)}';
+    css+='.fart{border:1px solid #d3e0ec;border-left:5px solid #0878b8;background:#f4f9fd;border-radius:10px;padding:10px 14px;margin:0 0 10px}.fartag{display:inline-block;font:700 .72rem var(--body,inherit);letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#0878b8;border-radius:999px;padding:2px 10px;margin-bottom:6px}.farth{display:block;font-weight:700;font-size:1.05rem;color:#0b2f57;text-decoration:none;line-height:1.3}.farth:hover{text-decoration:underline}.fartm{font-size:.85rem;color:var(--muted,#555);margin:3px 0 6px}.fartb{font-size:.88rem;font-weight:600;color:#0878b8;margin-right:12px}.ffilt{display:flex;gap:8px;margin:0 0 12px}.ffbtn{border:1.5px solid #0b2f57;background:#fff;color:#0b2f57;border-radius:999px;padding:6px 14px;font:600 .88rem var(--body,inherit);cursor:pointer}.ffbtn.on{background:#0b2f57;color:#fff}.fartnew{border:2px solid #0878b8;border-radius:12px;padding:14px 16px;margin:0 0 18px;background:#fff}.fartnew h2{margin:0 0 8px;font-size:1.2rem}.fhl{outline:3px solid #0878b8;outline-offset:4px;border-radius:12px}';
     var st=document.createElement('style');st.textContent=css;document.head.appendChild(st)})();
   function closePops(){var p=document.querySelectorAll('.fpop');for(var i=0;i<p.length;i++){var b=p[i].parentNode&&p[i].parentNode.querySelector('.fact[aria-expanded]');if(b)b.setAttribute('aria-expanded','false');p[i].remove()}}
   document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('.fpop,.fact[aria-haspopup]'))closePops()});
@@ -206,7 +208,7 @@
         shown=r;panel=el('div','fwho',r+'  '+by[r].map(whoName).join(', '));bar.appendChild(panel)});wrap.appendChild(c)});
     return wrap}
   /* ---------- feed ---------- */
-  var open={},replying=null,editing=null,drafts={},eds={};
+  var open={},replying=null,editing=null,drafts={},eds={},flt='all',hl=null;
   var avmap={},nmmap={};
   function avatar(n,small,id){var a=el('span','fav'+(small?' sm':''),initials(n));a.style.background='hsl('+hue(n)+',45%,38%)';a.setAttribute('aria-hidden','true');
     var u=id&&avmap[id];if(u&&/^https:\/\/[^\s"'<>]+$/i.test(u)){a.textContent='';var i=el('img');i.src=u;i.alt='';i.loading='lazy';i.onerror=function(){i.remove();a.textContent=initials(n)};a.appendChild(i)}return a}
@@ -280,6 +282,13 @@
       onSubmit:function(html,done){store.upd(m.id,html).then(function(){editing=null;refresh()}).catch(function(){done(false);var n=el('p','fnote2','We could not save your change. Please try again.');box.appendChild(n)})}});
     ed.set(m.body);setTimeout(function(){ed.focus()},0);box.appendChild(ed.el);return box}
 
+  var MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function fdate(iso){if(!iso)return '';var p=String(iso).slice(0,10).split('-');return p.length===3?MO[+p[1]-1]+' '+(+p[2])+', '+p[0]:''}
+  function artCard(a,tag){var c=el('div','fart');c.appendChild(el('span','fartag',tag||'News discussion'));
+    var h=el('a','farth',a.article_title||'Insurance news article');if(/^https?:\/\//.test(a.article_url||'')){h.href=a.article_url;h.target='_blank';h.rel='noopener'}c.appendChild(h);
+    var mt=[a.article_src,fdate(a.article_date)].filter(Boolean).join(' \u00b7 ');if(mt)c.appendChild(el('div','fartm',mt));
+    var b=el('a','fartb','Open the original article');if(/^https?:\/\//.test(a.article_url||'')){b.href=a.article_url;b.target='_blank';b.rel='noopener';c.appendChild(b)}
+    c.appendChild(document.createTextNode(' '));var n=el('a','fartb','See all insurance news');n.href='/news/';n.target='_blank';n.rel='noopener';c.appendChild(n);return c}
   function node(m,depth){
     var li=el('div',depth?'freply':'fpost');
     if(depth){li.appendChild(avatar(m.author_name,true,m.author_id))}
@@ -288,7 +297,7 @@
     var who=el('div','fwho');var nm=el('div','fnm');nm.appendChild(nameEl(m));if(!depth&&m.author_company)nm.appendChild(coEl(m.author_company));who.appendChild(nm);if(!depth)who.appendChild(el('span','ftime',ago(m.created_at)));head.appendChild(who);
     var bubble=el('div',depth?'fbubble':'fcard');
     if(depth){bubble.appendChild(nameEl(m));if(m.author_company)bubble.appendChild(coEl(m.author_company));bubble.appendChild(editing===m.id?editBox(m):show(m.body))}
-    else{main.appendChild(head);main.appendChild(editing===m.id?editBox(m):show(m.body))}
+    else{main.appendChild(head);if(m.article_url)main.appendChild(artCard(m));main.appendChild(editing===m.id?editBox(m):show(m.body))}
     if(depth)main.appendChild(bubble);
     main.appendChild(actions(m,depth));
     var ch=kids(m.id),n=count(m.id);
@@ -303,8 +312,12 @@
   function render(){
     feed.innerHTML='';
     var tops=msgs.filter(function(m){return !m.parent_id}).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
-    if(!tops.length)feed.appendChild(el('p','fempty','No posts yet. Be the first to start a conversation.'));
-    tops.forEach(function(m){feed.appendChild(node(m,0))});
+    if(tops.some(function(m){return m.article_url})){var fb=el('div','ffilt');[['all','All posts'],['news','News discussions']].forEach(function(x){
+      var b=el('button','ffbtn'+(flt===x[0]?' on':''),x[1]);b.type='button';b.setAttribute('aria-pressed',flt===x[0]?'true':'false');b.addEventListener('click',function(){snap();flt=x[0];render()});fb.appendChild(b)});feed.appendChild(fb)}
+    if(flt==='news')tops=tops.filter(function(m){return m.article_url});
+    if(!tops.length)feed.appendChild(el('p','fempty',flt==='news'?'No news discussions yet. Open Insurance News and choose Discuss with members on a story.':'No posts yet. Be the first to start a conversation.'));
+    tops.forEach(function(m){var nd=node(m,0);nd.id='post-'+m.id;if(hl===m.id)nd.classList.add('fhl');feed.appendChild(nd)});
+    if(hl){var t=$('post-'+hl);if(t){t.scrollIntoView({behavior:'smooth',block:'center'});hl=null}}
     var seedOnly=!(store.add);
     if(seedOnly)feed.appendChild(el('p','fnote2','Sign in to like and reply once the member forum is open.'));
   }
@@ -323,9 +336,28 @@
       onSubmit:function(html,done){store.add({parent_id:null,body:html,author_name:nameOf(me),author_company:companyOf(me)}).then(function(){mainEd.set('');refresh();done(true)}).catch(function(e){done(false);alert&&0})}});
     row.appendChild(mainEd.el);comp.appendChild(row)}
 
+  var ARTQ=(function(){try{return new URLSearchParams(location.search).get('article')||''}catch(e){return ''}})();
+  function artFlow(){
+    if(!ARTQ)return;var url=ARTQ;ARTQ='';
+    fetch('/assets/news.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      var it=(d.items||[]).filter(function(i){return i.u===url})[0];
+      var ex=msgs.filter(function(m){return m.article_url===url})[0];
+      if(ex){flt='all';open[ex.id]=true;hl=ex.id;render();return}
+      if(!it||!me||!store.add){if(!me)gate();return}
+      var box=el('div','fartnew');box.appendChild(el('h2','','Start a discussion about this story'));
+      box.appendChild(artCard({article_url:it.u,article_title:it.h,article_src:it.src,article_date:it.d},'Article'));
+      var row=el('div','fcomp');row.appendChild(avatar(nameOf(me),false,me.id));
+      var ed=editor({placeholder:'Add your thoughts for fellow members.',submit:'Start discussion',
+        onSubmit:function(html,done){store.add({parent_id:null,body:html,author_name:nameOf(me),author_company:companyOf(me),article_url:it.u,article_title:it.h,article_src:it.src,article_date:it.d})
+          .then(function(){box.remove();history.replaceState(null,'','/forum/');return store.load()}).catch(function(){return store.load()})
+          .then(function(r){msgs=r.msgs;likes=r.likes;var t=msgs.filter(function(m){return m.article_url===url})[0];flt='all';if(t){hl=t.id;open[t.id]=true}render();done(!!t)})}});
+      ed.set('<p>What do you think about this story?</p>');row.appendChild(ed.el);box.appendChild(row);
+      comp.parentNode.insertBefore(box,comp);box.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){ed.focus()},300)
+    }).catch(function(){})}
+
   function start(u){me=u;var w=$('who');
     if(w){w.hidden=!u;if(u)w.textContent=(DEMO?'Preview mode, posts stay in this browser only. Signed in as ':'Signed in as ')+nameOf(u)}
-    paintComposer();store.load().then(function(r){msgs=r.msgs;likes=r.likes;render()})}
+    paintComposer();store.load().then(function(r){msgs=r.msgs;likes=r.likes;render();artFlow()})}
 
   if(DEMO){start(DEMOUSER)}
   else if(A){A.onChange(function(u){start(u)});if(!A.configured)start(null)}

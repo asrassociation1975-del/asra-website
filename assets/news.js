@@ -15,8 +15,25 @@
       var w=el("section","nwsec");w.setAttribute("data-k",ORDER.indexOf(sec));w.id=id;w.appendChild(el("h2","",sec));
       rows.forEach(function(i){
         var c=el("article","nwitem"),h=el("h3"),a=el("a","",i.h);a.href=i.u;a.target="_blank";a.rel="noopener";h.appendChild(a);c.appendChild(h);
-        var mt=el("p","nwmeta");mt.appendChild(el("span","nwsrc",i.src));mt.appendChild(el("span","",fd(i.d)));c.appendChild(mt);c.appendChild(el("p","nwt",i.t));w.appendChild(c)});
+        var mt=el("p","nwmeta");mt.appendChild(el("span","nwsrc",i.src));mt.appendChild(el("span","",fd(i.d)));c.appendChild(mt);c.appendChild(el("p","nwt",i.t));
+        var ac=el("p","nwact"),db=el("a","nwdisc","Discuss with members");db.href="/signin/?next="+encodeURIComponent("/forum/?article="+encodeURIComponent(i.u));db.target="_blank";db.rel="noopener";
+        db.setAttribute("data-u",i.u);ac.appendChild(db);ac.appendChild(el("span","nwmem","Members only. Sign in to join."));c.appendChild(ac);w.appendChild(c)});
       box.appendChild(w)});
     box.insertBefore(jb,box.firstChild);
+    var A=window.ASRAAuth;
+    if(A&&A.configured&&A.onChange)A.onChange(function(u){
+      var links=box.querySelectorAll("a.nwdisc");
+      function plain(){Array.prototype.forEach.call(links,function(a){var x=a.getAttribute("data-u");a.href="/forum/?article="+encodeURIComponent(x);
+        a.textContent="Discuss with members";a.parentNode.querySelector(".nwmem").textContent="Starts a conversation in the Member Forum."})}
+      if(!u)return;
+      plain();
+      A.client.rpc("news_threads").then(function(r){
+        var map={};((r&&r.data)||[]).forEach(function(t){map[t.article_url]=t});
+        Array.prototype.forEach.call(links,function(a){var t=map[a.getAttribute("data-u")];if(!t)return;
+          var n=+t.replies||0;a.textContent="Join the discussion";
+          a.parentNode.querySelector(".nwmem").textContent=n?(n+(n===1?" member comment":" member comments")):"Be the next to comment.";
+          a.href="/forum/?article="+encodeURIComponent(a.getAttribute("data-u"))})
+      },function(){})
+    });
   }).catch(function(){box.textContent="The news list could not load right now. Please try again shortly."});
 })();
