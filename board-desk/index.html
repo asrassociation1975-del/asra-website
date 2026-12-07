@@ -4284,6 +4284,8 @@ function invPend(rows){
     if (sd && (!x.at || new Date(sd) > new Date(x.at))) x.at = sd;
     if (r){ x.name = r.name || x.name; x.company = r.company || ""; } else x.company = "";
     if (bm){ x.board = true; x.name = x.name || bm.name || ""; }
+    var nk = String(x.name||"").trim().toLowerCase();
+    if (nk) rows.forEach(function(p){ if (String(p.name||"").trim().toLowerCase()===nk) (p.lows||[p.low]).forEach(function(a){ if (a && a!==e && INV.st.accounts.has(a)) x.dup = a; }); });
     out.push(x);
   });
   return out.sort(function(a,b){ return byText(a.name||a.email, b.name||b.email); });
@@ -4326,11 +4328,18 @@ function renderInvites(){
     body.innerHTML = sw + '<div class="card"><p class="sub" style="margin:0 0 8px">Everyone who has been sent an invite but has not signed in yet. Resend gives them a fresh link, and the older email stops being the one to use. The list is in A to Z order.</p>'+invKey()+
       (INV.stErr ? '<p style="color:var(--danger)">'+esc(INV.stErr)+'</p>' : !INV.st ? '<p class="hint">Checking who has been invited...</p>' :
       '<div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Invited</th><th></th></tr></thead><tbody>'+
-      (pl.length ? pl.map(function(x){ return '<tr'+(x.board?' class="inv-board"':'')+'><td>'+(x.name?esc(x.name):'<i>Not in your contacts list</i>')+'</td><td>'+esc(x.company)+'</td><td>'+esc(x.email)+'</td><td>'+(x.at?esc(new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})):"Date not recorded")+'</td><td style="white-space:nowrap"><button type="button" class="btn secondary small" data-ed="'+esc(x.email)+'">Edit</button> <button type="button" class="btn secondary small" data-rs="'+esc(x.email)+'" data-rn="'+esc(x.name)+'" data-rb="'+(x.board?"1":"")+'">Resend invite</button></td></tr>'; }).join("") : '<tr><td colspan="5" class="empty">No invites are waiting. Everyone invited has signed in.</td></tr>')+
+      (pl.length ? pl.map(function(x){ return '<tr'+(x.board?' class="inv-board"':'')+'><td>'+(x.name?esc(x.name):'<i>Not in your contacts list</i>')+'</td><td>'+esc(x.company)+'</td><td>'+esc(x.email)+(x.dup?'<div style="color:#8a5a00;font-size:.8rem;margin-top:2px">'+esc(x.name)+' already signed in as '+esc(x.dup)+'</div>':'')+'</td><td>'+(x.at?esc(new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})):"Date not recorded")+'</td><td style="white-space:nowrap"><button type="button" class="btn secondary small" data-ed="'+esc(x.email)+'">Edit</button> <button type="button" class="btn secondary small" data-rs="'+esc(x.email)+'" data-rn="'+esc(x.name)+'" data-rb="'+(x.board?"1":"")+'">Resend invite</button>'+(x.dup&&!x.board&&window.ASRA_DESK&&window.ASRA_DESK.role==="admin"?' <button type="button" class="btn secondary small" data-rm="'+esc(x.email)+'">Remove invite</button>':'')+'</td></tr>'; }).join("") : '<tr><td colspan="5" class="empty">No invites are waiting. Everyone invited has signed in.</td></tr>')+
       '</tbody></table></div><p class="hint" style="margin:6px 0 0">'+pl.length+' pending.</p>')+'</div>';
     $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); }; $("#invVPend").onclick = function(){ INV.view="pend"; INV.stErr=""; renderInvites(); };
     $("#invNew").onclick = invNew;
     $$("[data-ed]", body).forEach(function(b){ b.onclick = function(){ var e = lower(b.getAttribute("data-ed")); invEditPend(pl.filter(function(x){ return lower(x.email)===e; })[0]); }; });
+    $$("[data-rm]", body).forEach(function(b){ b.onclick = function(){
+      var em = lower(b.getAttribute("data-rm")), cl = window.ASRA_DESK_CLIENT;
+      confirmWin("This deletes the unused invite and login for "+em+". Their other account stays as it is. Continue?", "Yes, remove it", function(){
+        b.disabled = true; b.textContent = "Removing...";
+        cl.rpc("invite_remove", { p_email:em }).then(function(r){ if (r && r.error) throw new Error(r.error.message); toast("Invite for "+em+" removed."); INV.st = null; INV.stErr = ""; return invLoadStatus(); }, function(e){ b.disabled = false; b.textContent = "Remove invite"; toast("Could not remove it: "+((e&&e.message)||e), true); });
+      });
+    }; });
     $$("[data-rs]", body).forEach(function(b){ b.onclick = function(){
       var em = b.getAttribute("data-rs"), nm = b.getAttribute("data-rn"), bd = b.getAttribute("data-rb")==="1"; b.disabled = true; b.textContent = "Sending...";
       window.ASRADeskMail(bd ? { action:"resend", email:em } : { action:"memberinvite", email:em, name:nm }).then(function(){ if (bd && S.db){ try { S.db.collection("memberInvites").doc(lower(em)).set({ email:lower(em), name:nm, sentAt:new Date().toISOString(), by:(window.ASRA_DESK&&window.ASRA_DESK.email)||"", board:true }).catch(function(){}); } catch(_){} } toast("Invite sent again to "+em+"."); INV.st = null; INV.stErr = ""; return invLoadStatus(); }, function(e){ b.disabled = false; b.textContent = "Resend invite"; toast("Could not send: "+((e&&e.message)||e), true); });
