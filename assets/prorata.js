@@ -110,18 +110,38 @@
   function angleFor(f){return 20+320*f}
   var pwOk=!!$('pwSvg');
   if(pwOk){
-    var fx=$('pwFixed'),mk=$('pwMarks'),inn=$('pwInner'),MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],i;
-    for(i=0;i<360;i++)tk(fx,i%30===0?260:274,279,i,'#a89d7c',i%30===0?1.25:.45);
-    MON.forEach(function(m,j){rt(fx,266,j*30+15,m,10,'bold')});
+    var mk=$('pwMarks'),inn=$('pwInner'),MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],i;
     [234,217,196,181,165].forEach(function(r){sv('circle',{cx:300,cy:300,r:r,fill:'none',stroke:'#aa9557','stroke-width':.7},mk)});
     for(i=0;i<=1000;i++)tk(mk,i%100===0?219:i%50===0?227:238,244,angleFor(i/1000),'#796b3c',i%100===0?1.5:i%50===0?1:.35);
     for(i=0;i<=100;i++){var a=angleFor(i/100);if(i%5===0)rt(mk,208,a,i+'%',i%10===0?13:9,i%10===0?'bold':'normal');tk(mk,181,196,a,'#927d43',i%10===0?1.1:.4);if(i%10===0)rt(mk,173,a,(100-i)+'%',10,'normal')}
     for(i=0;i<60;i++)tk(inn,135,145,i*6,'#b8a974',i%5===0?1:.5);
     rt(mk,223,0,'RETURN',11,'bold');rt(mk,186,0,'EARNED',9,'bold')}
+  var drawKey='',rot2=0,MONS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  function drawDate(r){
+    var g=$('pwDate');if(!g)return;
+    var eff=parse(S.eff),term=r&&r.termOk?r.term:0;
+    if(!eff||!term){eff=parse(new Date().getFullYear()+'-01-01');term=365}
+    var key=eff.t+'|'+term;if(key===drawKey)return;drawKey=key;
+    g.style.transition='none';g.style.transform='rotate(0deg)';rot2=0;
+    while(g.firstChild)g.removeChild(g.firstChild);
+    var rpd=360/term,t0=new Date(eff.t),y=t0.getUTCFullYear(),m=t0.getUTCMonth(),b=[{d:0,m:m,y:y,first:false}],d,i;
+    for(;;){m++;if(m>11){m=0;y++}d=Math.round((Date.UTC(y,m,1)-eff.t)/DAY);if(d>=term)break;b.push({d:d,m:m,y:y,first:true})}
+    b.push({d:term,end:true});
+    if(term<=800)for(d=0;d<term;d++)tk(g,274,279,d*rpd,'#a89d7c',.45);
+    b.forEach(function(x){if(x.end||!x.first)return;tk(g,260,279,x.d*rpd,'#7a6d44',x.m===0?1.6:1.1)});
+    tk(g,254,280,0,'#284c42',2);
+    if(term<=120){for(d=0;d<term;d+=7){var p=new Date(eff.t+d*DAY);rt(g,266,d*rpd,(p.getUTCMonth()+1)+'/'+p.getUTCDate(),8,'bold')}}
+    else if(term<=800){for(i=0;i<b.length-1;i++){if((b[i+1].d-b[i].d)*rpd>=11)rt(g,266,(b[i].d+b[i+1].d)/2*rpd,MONS[b[i].m],10,'bold')}
+      b.forEach(function(x){if(x.first&&x.m===0)rt(g,285,x.d*rpd,String(x.y),7.5,'bold','#6b5d33')})}
+    else{b.forEach(function(x){if(x.first&&x.m===0)rt(g,266,x.d*rpd,String(x.y),10,'bold')})}}
+  function readText(){var c=parse(S.cancel);if(!c)return;var dt=new Date(c.t);
+    $('pwRead').textContent=MONS[dt.getUTCMonth()]+' '+dt.getUTCDate();
+    $('pwCanLbl').textContent='CANCEL DATE';$('pwCan').textContent=dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}
+  function clearRead(){$('pwRead').textContent='READ';$('pwCanLbl').textContent='';$('pwCan').textContent=''}
   function wheel(r){
-    if(!pwOk)return;var c=r&&r.cancel,mode=S.method==='pro'?'PRO RATA RETURN':'SHORT RATE RETURN';
+    if(!pwOk)return;drawDate(r);var c=r&&r.cancel,mode=S.method==='pro'?'PRO RATA RETURN':'SHORT RATE RETURN';
     $('pwMode').textContent=mode;
-    if(!spinning&&(!spun||!c))$('pwValue').textContent='—';
+    if(!spinning&&(!spun||!c)){$('pwValue').textContent='—';clearRead()}
     var ok=!!c&&!spinning;$('prSpin').disabled=!ok;$('prSpin2').disabled=!ok;
     if(!spinning&&!spun)$('pwBanner').textContent=c?'Ready. Spin the wheel to calculate.':'Fill in the details below, then spin the wheel.';
     $('pwBanner').className='pwbanner'+(c&&!spun&&!spinning?' ready':'')}
@@ -154,10 +174,10 @@
     try{stage.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}catch(e){}
     spinning=true;spun=false;wheel(r);$('prTop').innerHTML='';$('prRes').innerHTML='<div class="prready">The wheel is spinning...</div>';
     var f=Math.max(0,Math.min(1,c.factor)),mode=S.method==='pro'?'PRO RATA RETURN':'SHORT RATE RETURN',
-      target=((360-angleFor(f))%360+360)%360,cur=((rot%360)+360)%360,delta=(target-cur+360)%360,total=360*4+delta,from=rot,disk=$('pwDisk');
-    disk.style.transition='none';stage.classList.add('spinning');$('pwBanner').className='pwbanner go';$('pwBanner').textContent='Spinning the wheel...';
+      target=((360-angleFor(f))%360+360)%360,cur=((rot%360)+360)%360,delta=(target-cur+360)%360,total=360*4+delta,from=rot,disk=$('pwDisk'),g2=$('pwDate'),a2=Math.max(0,Math.min(r.term,c.used))*360/r.term,cur2=((rot2%360)+360)%360,total2=-(360*3+((cur2+a2)%360)),from2=rot2;
+    disk.style.transition='none';g2.style.transition='none';clearRead();stage.classList.add('spinning');$('pwBanner').className='pwbanner go';$('pwBanner').textContent='Spinning the wheel...';
     var ac=soundOn?ctx():null;if(ac)sounds(ac,total);
-    function done(){rot=from+total;disk.style.transform='rotate('+rot+'deg)';stage.classList.remove('spinning');stage.classList.add('won');
+    function done(){rot=from+total;disk.style.transform='rotate('+rot+'deg)';rot2=from2+total2;g2.style.transform='rotate('+rot2+'deg)';readText();stage.classList.remove('spinning');stage.classList.add('won');
       spinning=false;spun=true;$('pwValue').textContent=(f*100).toFixed(2)+'%';
       $('pwBanner').className='pwbanner win';var wb=$('pwBanner');wb.textContent='';var mn=document.createElement('span');mn.className='pwmain';mn.textContent='Return premium: '+money(c.refund)+' ('+(f*100).toFixed(2)+'% of the term premium)';wb.appendChild(mn);
       $('prSpin').disabled=false;$('prSpin2').disabled=false;confetti();calc();
@@ -165,7 +185,7 @@
       setTimeout(function(){stage.classList.remove('won')},2600)}
     if(reduce){done();return}
     var t0=null;
-    function frame(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/SPINMS),e=ease(p);disk.style.transform='rotate('+(from+total*e)+'deg)';
+    function frame(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/SPINMS),e=ease(p);disk.style.transform='rotate('+(from+total*e)+'deg)';g2.style.transform='rotate('+(from2+total2*e)+'deg)';
       if(p<1){if(Math.floor(ts/70)!==Math.floor((ts-16)/70)){var g=Math.random();$('pwValue').textContent=(p<0.9?(g*100).toFixed(2):(f*100+(g-.5)*(1-p)*60).toFixed(2))+'%'}requestAnimationFrame(frame)}else done()}
     requestAnimationFrame(frame)}
   $('prSpin').addEventListener('click',spin);$('prSpin2').addEventListener('click',spin);

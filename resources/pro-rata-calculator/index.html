@@ -37,11 +37,11 @@
 <main id="main">
 <div class="page-head prband"><div class="wrap prbandin"><img class="prbandimg" src="/assets/images/Pro%20Rata%20Calculator%20Wheel.webp?v=3" width="900" height="900" alt="The Ronoco 1-3-5 round paper calculator wheel for pro rata and short rate on 1, 3 and 5 year policies" fetchpriority="high"><div class="prbandtx"><h1>Pro Rata Calculator</h1><p>Return premium on a cancellation, and the charge for coverage added mid term.</p></div></div></div>
 <div class="wrap band prwrap">
-<section class="prstage" id="prStage" aria-label="Spin the wheel"><figure class="prwheel"><svg viewBox="0 0 600 600" role="img" aria-label="Circular pro rata wheel. The wheel spins to the return percentage for the cancellation you enter below." id="pwSvg">
+<section class="prstage" id="prStage" aria-label="Spin the wheel"><figure class="prwheel"><svg viewBox="0 0 600 600" role="img" aria-label="Circular pro rata wheel. The outer ring turns to the cancellation date and the inner ring turns to the return percentage for the cancellation you enter below." id="pwSvg">
 <defs><radialGradient id="rim"><stop offset="0" stop-color="#f9f3d4"/><stop offset=".8" stop-color="#e3d399"/><stop offset="1" stop-color="#c8af68"/></radialGradient><radialGradient id="face"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#eee8d4"/></radialGradient><filter id="shadow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#776438" flood-opacity=".24"/></filter></defs>
 <circle cx="300" cy="300" r="290" fill="#f9f6e9" stroke="#b8aa83" stroke-width="2" filter="url(#shadow)"/>
 <circle cx="300" cy="300" r="280" fill="none" stroke="#b4a575"/>
-<g id="pwFixed"></g>
+<g class="pwdisk" id="pwDate"></g>
 <g class="pwdisk" id="pwDisk">
 <circle cx="300" cy="300" r="252" fill="url(#rim)" stroke="#9f894a" stroke-width="1.4"/>
 <circle cx="300" cy="300" r="244" fill="none" stroke="#a18c51"/>
@@ -53,12 +53,13 @@
 <circle cx="300" cy="300" r="128" fill="url(#face)" stroke="#ad9a64" stroke-width="1.4"/>
 <text x="300" y="240" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#263c31" font-weight="bold">PRO RATA</text>
 <text x="300" y="261" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#263c31" font-weight="bold">WHEEL</text>
+<text id="pwCanLbl" x="300" y="193" text-anchor="middle" font-size="9" letter-spacing="1.4" font-weight="bold" fill="#6b685a"></text><text id="pwCan" x="300" y="212" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#284c42"></text>
 <circle cx="300" cy="300" r="11" fill="#8c8263" stroke="#f8f2de" stroke-width="3"/><circle cx="300" cy="300" r="4" fill="#d8cfb7"/>
 <text id="pwMode" x="300" y="332" text-anchor="middle" font-size="12" letter-spacing="1.7" font-weight="bold" fill="#695c35">PRO RATA RETURN</text>
 <text id="pwValue" x="300" y="373" text-anchor="middle" font-family="Georgia,serif" font-size="36" font-weight="bold" fill="#284c42">&#8212;</text>
 <text x="300" y="395" text-anchor="middle" font-size="11" fill="#6b685a">OF FULL TERM PREMIUM</text>
 <path d="M 279 13 L 321 13 L 321 51 L 300 74 L 279 51 Z" fill="#284c42" stroke="#faf6e9" stroke-width="2" filter="url(#shadow)"/>
-<text x="300" y="42" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">READ</text>
+<text id="pwRead" x="300" y="42" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">READ</text>
 <line x1="300" y1="74" x2="300" y2="143" stroke="#284c42" stroke-width="2.5"/>
 <circle cx="300" cy="143" r="3.5" fill="#284c42"/>
 </svg></figure><div class="pwbanner" id="pwBanner" aria-live="polite">Fill in the details below, then spin the wheel.</div><div id="prTop" class="prtop" role="status" aria-live="polite"></div><div class="spinrow"><button type="button" class="spinbtn" id="prSpin" disabled>Spin the wheel to calculate</button><button type="button" class="soundbtn" id="prSound" aria-pressed="true">Sound on</button></div><div class="confetti" id="prConf" aria-hidden="true"></div></section>
@@ -105,6 +106,6 @@
 <script src="/assets/app.js?v=20261206w" defer></script><script src="/assets/tour.js?v=20261206w" defer></script>
 <script src="/assets/auth.js?v=20261206y" defer></script>
 <script src="/assets/members.js?v=20261206y" defer></script>
-<script src="/assets/prorata.js?v=20261206e" defer></script>
+<script src="/assets/prorata.js?v=20261207a" defer></script>
 </body>
 </html>
