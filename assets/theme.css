@@ -745,3 +745,6 @@ header.top .brandcol .brand img{margin:0 2px}
 header.top .brandcol .acct{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0;width:100%}
 header.top .brandcol .acct a{text-align:center;font-size:.85rem;padding:5px 12px}
 @media(max-width:860px){header.top .brandcol .acct{display:flex;margin:0}nav.main.open ~ .acct{display:none}header.top .brandcol .acct a{font-size:.74rem;padding:4px 8px}}
+
+/* The sign in page shows only one pane at a time: the hidden attribute must win over form.f display */
+form.f[hidden],.tabs[hidden],.authbox [hidden]{display:none!important}

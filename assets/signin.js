@@ -24,6 +24,7 @@
     });
   });
   var hash0=location.hash;
+  if(/error_code=otp_expired|error=access_denied/.test(location.hash)){show('rs');out('out-rs','That link has expired or was already used. Enter your email below and we will send you a new one.',true)}
   if(/type=(invite|recovery)/.test(location.hash)&&A.configured){
     $('pane-in').hidden=true;$('pane-up').hidden=true;$('pane-rs').hidden=true;$('pane-pw').hidden=false;
     document.querySelector('.tabs').hidden=true;
