@@ -136,3 +136,10 @@ create table if not exists public.join_requests (
   created_at timestamptz not null default now(), decided_at timestamptz
 );
 alter table public.join_requests enable row level security;
+
+-- Forum reactions: one reaction per person per post, stored as the emoji. Run once in the Supabase SQL editor.
+alter table public.forum_likes add column if not exists reaction text not null default '👍';
+alter table public.forum_likes drop constraint if exists forum_likes_reaction_len;
+alter table public.forum_likes add constraint forum_likes_reaction_len check (char_length(reaction) between 1 and 16);
+drop policy if exists "members can change reaction" on public.forum_likes;
+create policy "members can change reaction" on public.forum_likes for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());

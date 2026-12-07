@@ -4228,7 +4228,7 @@ function invSyncRoster(){
   var have = new Set(); sendPeople().forEach(function(p){ (p.allAddrs||p.addrs).forEach(function(a){ have.add(lower(a)); }); });
   S.contacts.forEach(function(c){ emailsOf(c).forEach(function(a){ have.add(lower(a)); }); });
   prof.forEach(function(pr){
-    var em = lower(pr.email); if (!em || have.has(em) || INV_SYNCED[em]) return; INV_SYNCED[em] = 1;
+    var em = lower(pr.email); if (!em || norm(pr.name)==='Member' || have.has(em) || INV_SYNCED[em]) return; INV_SYNCED[em] = 1;
     var now = new Date().toISOString();
     S.db.collection("contacts").doc(newId("kt")).set({ name:properCase(pr.name||""), company:pr.company||"", title:pr.title||"", category:"Member", tags:[], email:pr.email, emailLabel:"", phone:"", phoneLabel:"", website:"", address:"", moreEmails:[], morePhones:[], docs:[], noteLog:[{ ts:now, type:"Note", text:"Added automatically when this person set up a member profile on the ASRA website." }], doNotEmail:false, importedFrom:"Member profile", createdAt:now, updatedAt:now }).then(function(){ toast("Added "+(pr.name||pr.email)+" to Contacts as a Member."); }, function(){ delete INV_SYNCED[em]; });
   });
