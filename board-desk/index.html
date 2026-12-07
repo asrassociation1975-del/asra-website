@@ -2158,7 +2158,7 @@ function filterBar(rows, extra){
     '<div class="field"><label for="ctCat">Category</label><select id="ctCat"><option value="">All categories</option>'+cats.map(function(c){ return '<option'+(UI.cat===c?" selected":"")+">"+esc(c)+"</option>"; }).join("")+"</select></div>"+
     (function(){ var ds = {}; rows.forEach(function(r){ if (r.department) ds[r.department] = 1; }); var names = Object.keys(ds).sort(byText); return names.length ? '<div class="field"><label for="ctDept">Department</label><select id="ctDept"><option value="">All departments</option>'+names.map(function(d){ return '<option'+(UI.dept===d?" selected":"")+">"+esc(d)+"</option>"; }).join("")+"</select></div>" : ""; })()+
     (extra==="src" ? '<div class="field"><label for="ctPst">Profile status</label><select id="ctPst"><option value="">All</option>'+[["active","Active profile"],["pending","Invite pending"],["none","Not invited"]].map(function(o){ return '<option value="'+o[0]+'"'+(UI.pst===o[0]?" selected":"")+">"+o[1]+"</option>"; }).join("")+'</select></div><div class="field"><label for="ctSrc">Everyone</label><select id="ctSrc"><option value="">Everyone</option><option value="Contact"'+(UI.src==="Contact"?" selected":"")+'>Contacts</option><option value="Registrant"'+(UI.src==="Registrant"?" selected":"")+">Registrants</option></select></div>" : "")+
-    '<div class="field"><label for="ctSort">Sort by</label><select id="ctSort">'+[["name","Name"],["company","Company"],["category","Category"],["events","Most events"],["newest","Newest first"]].map(function(o){ return '<option value="'+o[0]+'"'+(UI.sort===o[0]?" selected":"")+">"+o[1]+"</option>"; }).join("")+"</select></div></div>";
+    '<div class="field"><label for="ctSort">Sort by</label><select id="ctSort">'+[["name","Name"],["company","Company"],["category","Category"],["events","Most events"],["newest","Newest first"]].map(function(o){ return '<option value="'+o[0]+'"'+(UI.sort===o[0]?" selected":"")+">"+o[1]+"</option>"; }).join("")+'</select></div><div class="field" style="align-self:end"><button type="button" class="btn secondary" id="ctClear"'+((UI.q||UI.cat||UI.dept||UI.never||UI.src||UI.pst)?"":" disabled")+'>Clear filters</button></div></div>';
 }
 function keyBar(rows){
   var n = {}; rows.forEach(function(r){ if (r.category) n[r.category] = (n[r.category]||0)+1; });
@@ -2215,6 +2215,7 @@ function wireCtBody(body, rows){
   if (q) q.oninput = function(){ UI.q = q.value; clearTimeout(t); t = setTimeout(renderContacts, 180); };
   var c = $("#ctCat", body); if (c) c.onchange = function(){ UI.cat = c.value; renderContacts(); };
   var dp = $("#ctDept", body); if (dp) dp.onchange = function(){ UI.dept = dp.value; renderContacts(); };
+  var cf = $("#ctClear", body); if (cf) cf.onclick = function(){ UI.q = ""; UI.cat = ""; UI.dept = ""; UI.never = false; UI.src = ""; UI.pst = ""; renderContacts(); var qq = $("#ctQ"); if (qq) qq.focus(); };
   var ps = $("#ctPst", body); if (ps) ps.onchange = function(){ UI.pst = ps.value; renderContacts(); };
   var s = $("#ctSrc", body); if (s) s.onchange = function(){ UI.src = s.value; renderContacts(); };
   var so = $("#ctSort", body); if (so) so.onchange = function(){ UI.sort = so.value; renderContacts(); };
