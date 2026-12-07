@@ -549,7 +549,10 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     if(phone.matches){openDrawer(false)}
     else{root.classList.add('side-collapsed');store('hidden')}
   });
-  nav.addEventListener('click',function(e){if(phone.matches&&e.target.closest('a'))openDrawer(false)});
+  nav.addEventListener('click',function(e){
+    var a=e.target.closest('a');if(!a)return;
+    if(a.getAttribute('aria-current')==='page'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});return}
+    if(phone.matches&&a.target!=='_blank')openDrawer(false)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('open'))openDrawer(false)});
   find.addEventListener('input',function(){
     var q=find.value.toLowerCase().trim(),any=false;
