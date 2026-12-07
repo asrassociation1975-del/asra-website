@@ -4241,6 +4241,20 @@ function invLoadStatus(){
     window.__invProf = d.profiles||[]; INV.st = { accounts:new Set((d.accounts||[]).map(lower)), pending:new Set((d.pending||[]).map(lower)), banned:d.banned||{}, lastIn:d.lastIn||{}, profiles:d.profiles||[], sent24:d.sentLast24h||0 };
   invSyncRoster(); }, function(e){ INV.stErr = (e && e.message) || "Could not check who already has an account."; }).then(function(){ INV.stLoading = false; if (UI.tab==="invites" && !INV.busy) renderInvites(); });
 }
+function invPend(rows){
+  if (!INV.st) return [];
+  var m = {};
+  Object.keys(S.invites||{}).forEach(function(e){ if (!INV.st.accounts.has(e)) m[e] = { email:e, name:(S.invites[e]&&S.invites[e].name)||"", at:(S.invites[e]&&S.invites[e].sentAt)||"" }; });
+  INV.st.pending.forEach(function(e){ if (!m[e]) m[e] = { email:e, name:"", at:"" }; });
+  var out = [];
+  Object.keys(m).forEach(function(e){
+    var x = m[e], r = rows.filter(function(p){ return (p.lows||[p.low]).indexOf(e)>=0; })[0], bm = (INV.board||{})[e];
+    if (r){ x.name = r.name || x.name; x.company = r.company || ""; } else x.company = "";
+    if (bm){ x.board = true; x.name = x.name || bm.name || ""; }
+    out.push(x);
+  });
+  return out.sort(function(a,b){ return byText(a.name||a.email, b.name||b.email); });
+}
 function renderInvites(){
   var body = $("#invBody"); if (!body) return;
   if (INV.busy) return;
@@ -4273,7 +4287,22 @@ function renderInvites(){
     '<p class="sub" id="invNote" style="margin:10px 0 0"></p></div>';
   var _w=document.querySelector('#invList .table-wrap'), _it=_w?_w.scrollTop:0, _py=window.scrollY, _sc=[]; for (var _e=body.parentElement; _e; _e=_e.parentElement){ if (_e.scrollTop) _sc.push([_e,_e.scrollTop]); }
   var _hv = new Set(); rows.forEach(function(p){ (p.lows||[p.low]).forEach(function(a){ _hv.add(a); }); }); var _hv0 = _hv, _nAct = rows.filter(function(p){ return invState(p).k==="acct"; }).length + (INV.st ? Array.from(INV.st.accounts).filter(function(e){ return !_hv.has(e); }).length : 0), _nNot = rows.filter(function(p){ var k=invState(p).k; return k==="new"||k==="inv"; }).length;
-  var sw = '<div class="card" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn'+(INV.view==="act"?"":" secondary")+'" id="invVAct">Activated ('+(INV.st?_nAct:"...")+')</button><button type="button" class="btn'+(INV.view==="act"?" secondary":"")+'" id="invVNot">Not activated ('+(INV.st?_nNot:"...")+')</button><span style="flex:1"></span><button type="button" class="btn" id="invNew">Invite member</button></div>';
+  var sw = '<div class="card" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn'+(INV.view==="act"?"":" secondary")+'" id="invVAct">Activated ('+(INV.st?_nAct:"...")+')</button><button type="button" class="btn'+(INV.view==="not"?"":" secondary")+'" id="invVNot">Not activated ('+(INV.st?_nNot:"...")+')</button><span style="flex:1"></span><button type="button" class="btn'+(INV.view==="pend"?"":" secondary")+'" id="invVPend">Invites pending ('+(INV.st?invPend(rows).length:"...")+')</button><button type="button" class="btn" id="invNew">Invite member</button></div>';
+  if (INV.view==="pend"){
+    var pl = invPend(rows);
+    body.innerHTML = sw + '<div class="card"><p class="sub" style="margin:0 0 8px">Everyone who has been sent an invite but has not signed in yet. Resend gives them a fresh link, and the older email stops being the one to use. The list is in A to Z order.</p>'+invKey()+
+      (INV.stErr ? '<p style="color:var(--danger)">'+esc(INV.stErr)+'</p>' : !INV.st ? '<p class="hint">Checking who has been invited...</p>' :
+      '<div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Invited</th><th></th></tr></thead><tbody>'+
+      (pl.length ? pl.map(function(x){ return '<tr'+(x.board?' class="inv-board"':'')+'><td>'+(x.name?esc(x.name):'<i>Not in your contacts list</i>')+'</td><td>'+esc(x.company)+'</td><td>'+esc(x.email)+'</td><td>'+(x.at?esc(new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})):"Date not recorded")+'</td><td><button type="button" class="btn secondary small" data-rs="'+esc(x.email)+'" data-rn="'+esc(x.name)+'" data-rb="'+(x.board?"1":"")+'">Resend invite</button></td></tr>'; }).join("") : '<tr><td colspan="5" class="empty">No invites are waiting. Everyone invited has signed in.</td></tr>')+
+      '</tbody></table></div><p class="hint" style="margin:6px 0 0">'+pl.length+' pending.</p>')+'</div>';
+    $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); }; $("#invVPend").onclick = function(){ INV.view="pend"; INV.stErr=""; renderInvites(); };
+    $("#invNew").onclick = invNew;
+    $$("[data-rs]", body).forEach(function(b){ b.onclick = function(){
+      var em = b.getAttribute("data-rs"), nm = b.getAttribute("data-rn"), bd = b.getAttribute("data-rb")==="1"; b.disabled = true; b.textContent = "Sending...";
+      window.ASRADeskMail(bd ? { action:"resend", email:em } : { action:"memberinvite", email:em, name:nm }).then(function(){ toast("Invite sent again to "+em+"."); INV.st = null; INV.stErr = ""; return invLoadStatus(); }, function(e){ b.disabled = false; b.textContent = "Resend invite"; toast("Could not send: "+((e&&e.message)||e), true); });
+    }; });
+    return;
+  }
   if (INV.view==="act"){
     var ar = rows.filter(function(p){ return invState(p).k==="acct"; });
     var _have = _hv, _extra = INV.st ? Array.from(INV.st.accounts).filter(function(e){ return !_have.has(e); }).sort() : [];
@@ -4288,12 +4317,12 @@ function renderInvites(){
     var _all = ar.map(function(p){ return _row(p.name, p.company, invAcct(p)||p.email); }).concat(_extra.map(function(e){ return _row("", "", e); }));
     body.innerHTML = sw + '<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><p class="sub" style="margin:0 0 8px;flex:1 1 360px">People who have signed in to the member site at least once. Suspend blocks sign in for a set time and then lifts on its own. Terminate blocks sign in until you reinstate the person. Anyone already signed in stays signed in for up to an hour.</p><button type="button" class="btn" id="invManage">Suspend or terminate access</button></div>'+invKey()+'<div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Last login</th><th>Access</th></tr></thead><tbody>'+(_all.length?_all.join(""):'<tr><td colspan="5" class="empty">'+(INV.st?"No one has activated yet.":(INV.stErr?"Could not check who has activated ("+esc(INV.stErr)+")":"Checking..."))+'</td></tr>')+'</tbody></table></div><p class="hint" style="margin:6px 0 0">'+_all.length+' activated.</p></div>';
     $("#invManage").onclick = function(){ invManage(ar.map(function(p){ return { n:p.name, e:invAcct(p)||p.email }; }).concat(_extra.map(function(e){ return { n:(_bd[e]&&_bd[e].name)||"", e:e }; }))); };
-    $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); };
+    $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); }; $("#invVPend").onclick = function(){ INV.view="pend"; INV.stErr=""; renderInvites(); };
     $("#invNew").onclick = invNew;
     return;
   }
   body.innerHTML = sw + evHtml + warn + ctr + '<div class="card" id="invListCard"><div id="invAct" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"></div><div id="invList"></div><div id="invProg" style="margin-top:10px"></div></div>';
-  $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); };
+  $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); }; $("#invVPend").onclick = function(){ INV.view="pend"; INV.stErr=""; renderInvites(); };
   $("#invNew").onclick = invNew;
   $("#invFilter").value = INV.filter; $("#invHA").checked = INV.hideAcct; $("#invHI").checked = INV.hideInv;
   $("#invFilter").onchange = function(){ INV.filter = this.value; invDraw(rows); };
