@@ -4,7 +4,7 @@
   var A=window.ASRAAuth={configured:!!(cfg.url&&cfg.anonKey),client:null,user:null,ready:null,listeners:[]};
   A.onChange=function(f){A.listeners.push(f);if(A.ready)A.ready.then(function(){f(A.user)})};
   function emit(){A.listeners.forEach(function(f){try{f(A.user)}catch(e){}})}
-  function loadProfile(cb){if(window.ASRAProfile)return cb();var x=document.createElement('script');x.src='/assets/profile.js?v=20261207a';x.onload=cb;document.head.appendChild(x)}
+  function loadProfile(cb){if(window.ASRAProfile)return cb();var x=document.createElement('script');x.src='/assets/profile.js?v=20261207b';x.onload=cb;document.head.appendChild(x)}
   A.loadProfile=loadProfile;
   /* Member sign in lives directly under the logo: wrap the logo and the account box in one column. */
   function place(){
@@ -31,7 +31,7 @@
     var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
     s.onload=function(){
       A.client=window.supabase.createClient(cfg.url,cfg.anonKey);
-      A.client.auth.getSession().then(function(r){A.user=r.data.session?r.data.session.user:null;paint();emit();res();A.welcomeCheck()});
+      A.client.auth.getSession().then(function(r){A.user=r.data.session?r.data.session.user:null;paint();emit();res();A.welcomeCheck();if(A.user&&!window.__asraNudge){window.__asraNudge=1;var nx=document.createElement('script');nx.src='/assets/profile-nudge.js?v=20261207a';document.head.appendChild(nx)}});
       A.client.auth.onAuthStateChange(function(_e,sess){A.user=sess?sess.user:null;paint();emit()});
     };
     s.onerror=function(){A.configured=false;res()};

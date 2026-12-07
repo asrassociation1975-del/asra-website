@@ -55,7 +55,7 @@
   function picked(root,key){return Array.prototype.map.call(root.querySelectorAll('input[data-k="'+key+'"]:checked'),function(c){return c.value})}
   var OPENTIP={'Open to consult':'Open to consulting or advisory work','Open to network':'Open to networking with other members','Open to work':'Open to new work opportunities'};
   var OPENCLS={'Open to consult':'bc','Open to network':'bn','Open to work':'bw'};
-  (function(){var st=document.createElement('style');st.textContent='.pbadges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pbadge{display:inline-block;padding:3px 11px;border-radius:999px;font:700 .78rem/1.3 var(--body,inherit);border:1.5px solid;white-space:nowrap}.pbadge.bw{background:#e3f5e8;color:#14612d;border-color:#2e9b4f}.pbadge.bc{background:#e1effa;color:#0b4f82;border-color:#0878b8}.pbadge.bn{background:#fff0dc;color:#8a4a00;border-color:#e08a1e}.dircard .pbadges{margin:8px 0 0}.pnote{font-size:.85rem;color:var(--muted,#555);margin:4px 0 0}';document.head.appendChild(st)})();
+  (function(){var st=document.createElement('style');st.textContent='.pbadges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pbadge{display:inline-block;padding:3px 11px;border-radius:999px;font:700 .78rem/1.3 var(--body,inherit);border:1.5px solid;white-space:nowrap}.pbadge.bw{background:#e3f5e8;color:#14612d;border-color:#2e9b4f}.pbadge.bc{background:#e1effa;color:#0b4f82;border-color:#0878b8}.pbadge.bn{background:#fff0dc;color:#8a4a00;border-color:#e08a1e}.dircard .pbadges{margin:8px 0 0}.pnote{font-size:.85rem;color:var(--muted,#555);margin:4px 0 0}.pmeter{margin:6px 0 12px}.pmtxt{margin:0 0 4px;font-size:.88rem;font-weight:700;color:#0b2f57}.pmbar{height:8px;border-radius:6px;background:#dbe6f1;overflow:hidden}.pmbar span{display:block;height:100%;background:#2e9b4f;transition:width .25s}';document.head.appendChild(st)})();
   function badges(arr){var w=el('div','pbadges');w.setAttribute('aria-label','Open to');(arr||[]).slice().sort().forEach(function(n){if(!OPENTIP[n])return;var b=el('span','pbadge '+OPENCLS[n],n);b.title=OPENTIP[n];w.appendChild(b)});return w.children.length?w:null}
   function groupOpen(sel){var d=group('Open to','open_to',sel);d.insertBefore(el('p','pnote','Only signed in members can see this. You can change it any time.'),d.children[1]);return d}
   function edit(opt){
@@ -76,6 +76,15 @@
       var c=cropper(fl,function(blob,err){c.remove();f.style.display='';if(err){say(err,true);return}
         if(blob){photo.blob=blob;photo.remove=false;if(photo.prev)URL.revokeObjectURL(photo.prev);photo.prev=URL.createObjectURL(blob);paintPhoto()}});
       f.style.display='none';b.appendChild(c)});
+    var meter=el('div','pmeter'),mbar=el('div','pmbar'),mfill=el('span'),mtxt=el('p','pmtxt');mbar.appendChild(mfill);meter.appendChild(mtxt);meter.appendChild(mbar);f.appendChild(meter);
+    function meterUpdate(){
+      var shown=photo.prev||(photo.remove?'':photo.url);
+      var items=[['your name',name.value.trim()],['company',co.value.trim()],['role',role.value.trim()],['a photo',shown],['a short description',bio.value.trim()],['LinkedIn',li.value.trim()],['a type, product or skill',f.querySelector('input[data-k=types]:checked,input[data-k=products]:checked,input[data-k=skills]:checked')]];
+      var done=items.filter(function(i){return i[1]}).length,miss=items.filter(function(i){return !i[1]}).map(function(i){return i[0]});
+      var pc=Math.round(done*100/items.length);mfill.style.width=pc+'%';
+      mtxt.textContent='Profile '+pc+' percent complete'+(miss.length?'. Still to add: '+miss.join(', ')+'.':'. Nicely done.')}
+    f.addEventListener('input',meterUpdate);f.addEventListener('change',meterUpdate);
+    setTimeout(meterUpdate,0);setTimeout(meterUpdate,1500);
     f.appendChild(ph0);
     f.appendChild(field('pf_name','Your name *',name));f.appendChild(field('pf_co','Company',co));f.appendChild(field('pf_web','Company website',web,'Optional. Your company name will link to it. For example www.yourcompany.com'));f.appendChild(field('pf_role','Current role',role));
     var gw=el('div','pgroups');f.appendChild(gw);

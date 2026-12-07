@@ -31,7 +31,10 @@
       if(d.phone)add(document.createTextNode(d.phone));
       if(li)add(link('LinkedIn',li));
       if(any)b.appendChild(ct);
-      b.appendChild(el('div','dmore','Open this profile for products and skills'));
+      var thin=!(d.company||d.role_title||d.bio||d.expertise||(d.member_types||[]).length||(d.products||[]).length||(d.skills||[]).length);
+      var mine=window.ASRAAuth&&window.ASRAAuth.user&&window.ASRAAuth.user.id===d.user_id;
+      if(thin&&mine){var ml=el('a','dmore','Add your company and role');ml.href='#';ml.style.fontWeight='700';ml.style.color='#0b6aa8';ml.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();P.edit()});b.appendChild(ml)}
+      else b.appendChild(el('div','dmore',thin?'Profile not completed yet':'Open this profile for products and skills'));
       function open(){P.view(d.user_id,d.display_name)}
       b.addEventListener('click',open);b.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===b){e.preventDefault();open()}});
       res.appendChild(b)});
