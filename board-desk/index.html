@@ -1356,7 +1356,8 @@ var A = window.ASRA;
 var MS_SERVER = "Microsoft 365";
 var SELF_DEFAULT = ["jamie@landsmaninsurance.com","jelandsman@gmail.com","landsman313@gmail.com"];
 var ASRA_DEFAULT = "ASRAssociation@outlook.com";
-var EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+var EMAIL_RE = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
+function cleanEmail(v){ return String(v==null?"":v).trim().replace(/^mailto:/i,"").replace(/^[<\s"']+|[>\s"'.,;]+$/g,"").replace(/\s+/g,""); }
 /* Stricter check used before handing addresses to Outlook, which rejects anything unusual. */
 var SEND_EMAIL_RE = /^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 function cleanAddr(a){ return String(a||"").replace(/^\s*mailto:/i,"").replace(/[\s,;<>()"\u00a0\u200b]+/g,"").replace(/\.+$/,""); }
@@ -1437,7 +1438,7 @@ function confirmWin(msg, yesLabel, onYes){
 }
 
 /* ---------- data ---------- */
-function emailsOf(rec){ var out = []; if (rec.email) out.push(norm(rec.email)); (rec.moreEmails||[]).forEach(function(x){ if (x && x.value) out.push(norm(x.value)); }); return out.filter(Boolean); }
+function emailsOf(rec){ var out = []; if (rec.email) out.push(cleanEmail(rec.email)); (rec.moreEmails||[]).forEach(function(x){ if (x && x.value) out.push(cleanEmail(x.value)); }); return out.filter(Boolean); }
 function phonesOf(rec){ var out = []; if (rec.phone) out.push(norm(rec.phone)); (rec.morePhones||[]).forEach(function(x){ if (x && x.value) out.push(norm(x.value)); }); return out.filter(Boolean); }
 function nameKey(n){ return String(n||"").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim(); }
 function personName(p){ return (norm(p.first)+" "+norm(p.last)).trim(); }
@@ -4255,7 +4256,7 @@ function invLoadStatus(){
 }
 /* Contacts page: profile status dot and invite button */
 function ctEmails(r){
-  var all = []; if (r.email) all.push(lower(norm(r.email)));
+  var all = []; if (r.email) all.push(lower(cleanEmail(r.email)));
   r.srcs.forEach(function(s){ emailsOf(s.rec).forEach(function(a){ a = lower(a); if (all.indexOf(a)<0) all.push(a); }); });
   return all.filter(function(a){ return EMAIL_RE.test(a); });
 }
