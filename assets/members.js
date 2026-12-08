@@ -10,7 +10,7 @@
   A.onChange(function(u){set(!!u)});
 
   /* Member pages stay visible to everyone. When a visitor who is not signed in clicks one, show a sign in notice instead. */
-  var LOCKED=['/bylaws/','/forum/','/jobs/','/presentations/','/resources/data-resources-hub/','/resources/insurance-industry-associations/','/resources/insurance-regulators/','/resources/member-directory/','/resources/pro-rata-calculator/','/resources/serff-state-filings/'];
+  var LOCKED=['/bylaws/','/forum/','/jobs/','/presentations/','/resources/data-resources-hub/','/resources/insurance-industry-associations/','/resources/insurance-regulators/','/resources/member-directory/','/resources/pro-rata-calculator/','/resources/serff-state-filings/','/resources/insurance-department-contacts/'];
   var mask=null,lastFocus=null;
   function build(){
     mask=document.createElement('div');mask.className='lockmask';mask.hidden=true;
