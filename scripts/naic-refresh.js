@@ -17,22 +17,23 @@ window.__naic = { done: false, n: 0, error: '', result: '' };
     var oi = L.indexOf('Office Information'), limit = oi < 0 ? L.length : oi, ACTRE = /^(Visit Website|Explore Careers|Directory)(\s+(Visit Website|Explore Careers|Directory))*$/, firstAct = -1, lastAct = -1, i, j, k;
     for (i = si + 1; i < limit; i++) { if (ACTRE.test(L[i])) { if (firstAct < 0) firstAct = i; lastAct = i; } }
     var head = L.slice(si + 1, firstAct < 0 ? Math.min(si + 4, limit) : firstAct), zone = '', zoneRole = '';
-    head = head.filter(function (x) { var zm = x.length < 50 && x.match(/^(.*?)\s*\bZone\b[\s,:\-]*(.*)$/i); if (zm) { zone = zm[1].trim(); zoneRole = zm[2].trim(); return false; } return true; });
+    head = head.filter(function (x) { var zm = x.length < 50 && x.match(/^(.*?)\s*\bZone\b[\s,:\-]*(.*)$/i); if (zm) { var zt = zm[1].trim(), zc = zt.lastIndexOf(','); if (zc > -1) { zoneRole = zt.slice(0, zc).trim(); zone = zt.slice(zc + 1).trim(); } else { zone = zt; zoneRole = zm[2].trim(); } return false; } return true; });
     var bio = L.slice(lastAct < 0 ? si + 1 + head.length : lastAct + 1, limit).join('\n\n'), th = -1;
     for (j = oi + 1; j < L.length - 1; j++) { if (L[j] === 'Department' && L[j + 1] === 'Category') { th = j; break; } }
     var O = oi < 0 ? [] : L.slice(oi + 1, th < 0 ? Math.min(oi + 40, L.length) : th), addrs = [], phones = [], blk = [], label = '';
+    var ORG = /(department|division|office|commission|bureau|insurance|banking|agency|authority|board|administration|finance|regulation)/i;
+    function pushBlock() { if (!blk.length) return; var nm = (!/^\d/.test(blk[0]) && ORG.test(blk[0]) && !/^(P\.?\s?O\.?|post office)/i.test(blk[0])) ? blk[0] : ''; addrs.push({ label: label, name: nm, text: (nm ? blk.slice(1) : blk).join(', ') }); blk = []; label = ''; }
     for (k = 0; k < O.length; k++) {
       var s = O[k], pm = s.match(/^(.*(?:Phone|Fax)[^:]*):$/i);
       if (pm) { phones.push({ label: pm[1].replace(/\s*Number$/i, '').trim(), value: O[k + 1] || '' }); k++; continue; }
-      if (/^(Street|Main|Mailing|Physical|Overnight|Shipping|Courier|Other)( Address| Mail)?$/i.test(s) && blk.length === 0) { label = s; continue; }
-      if (/^United States$/i.test(s)) { addrs.push({ label: label, name: blk[0] || '', lines: blk.slice(1) }); blk = []; label = ''; continue; }
+      if (blk.length === 0 && s.length < 40 && !/\d/.test(s) && /\b(address|street|main|mailing|physical|overnight|shipping|courier)\b/i.test(s) && !ORG.test(s)) { label = s; continue; }
+      if (/^United States$/i.test(s)) { pushBlock(); continue; }
       blk.push(s);
     }
-    if (blk.length) addrs.push({ label: label, name: blk[0] || '', lines: blk.slice(1) });
+    pushBlock();
     function ph(re) { for (var p = 0; p < phones.length; p++) if (re.test(phones[p].label)) return phones[p].value; return ''; }
-    var street = addrs.filter(function (a) { return /street|physical|overnight/i.test(a.label); })[0] || addrs[0] || { name: '', lines: [] };
-    var mail = addrs.filter(function (a) { return /main|mailing/i.test(a.label); })[0] || (addrs[1] || { name: '', lines: [] });
-    return { state: state, department: street.name || '', commissioner: head[0] || '', title: head[1] || '', zone: zone, zoneRole: zoneRole, website: linkBy(main, /^Visit Website$/i), careersUrl: linkBy(main, /^Explore Careers$/i), streetAddress: street.lines.join(', '), mailingName: mail === street ? '' : mail.name, mailingAddress: mail === street ? '' : mail.lines.join(', '), phone: ph(/phone/i), fax: ph(/fax/i), bio: bio };
+    var dept = ''; for (var d = 0; d < addrs.length; d++) { if (addrs[d].name) { dept = addrs[d].name; break; } }
+    return { state: state, department: dept, commissioner: head[0] || '', title: head[1] || '', zone: zone, zoneRole: zoneRole, website: linkBy(main, /^Visit Website$/i), careersUrl: linkBy(main, /^Explore Careers$/i), addresses: addrs, phone: ph(/phone/i), fax: ph(/fax/i), bio: bio };
   }
   try {
     var ids = [].slice.call(document.querySelectorAll('#edit-field-contact-state-department-target-id option')).filter(function (o) { return o.value && o.value !== 'All'; }).map(function (o) { return [o.value, o.textContent.trim()]; });
@@ -43,7 +44,7 @@ window.__naic = { done: false, n: 0, error: '', result: '' };
     async function one(pair) {
       var id = pair[0], name = pair[1], url = LIST + '?field_contact_state_department_target_id=' + id, r = await fetch(url), doc = new DOMParser().parseFromString(await r.text(), 'text/html'), rec = extract(doc);
       if (!rec || rec.state !== name) throw new Error('Could not read ' + name);
-      out.push({ code: CODES[name] || '', state: name, kind: name === 'District of Columbia' ? 'District' : TERR.indexOf(name) > -1 ? 'Territory' : 'State', department: rec.department, commissioner: rec.commissioner, title: rec.title, zone: rec.zone, zoneRole: rec.zoneRole, website: clean(rec.website), phone: rec.phone, fax: rec.fax, streetAddress: rec.streetAddress, mailingName: rec.mailingName, mailingAddress: rec.mailingAddress, complaintUrl: clean(complaint[name]), careersUrl: clean(rec.careersUrl), bio: rec.bio, sourceUrl: 'https://content.naic.org' + url });
+      out.push({ code: CODES[name] || '', state: name, kind: name === 'District of Columbia' ? 'District' : TERR.indexOf(name) > -1 ? 'Territory' : 'State', department: rec.department, commissioner: rec.commissioner, title: rec.title, zone: rec.zone, zoneRole: rec.zoneRole, website: clean(rec.website), phone: rec.phone, fax: rec.fax, addresses: rec.addresses, complaintUrl: clean(complaint[name]), careersUrl: clean(rec.careersUrl), bio: rec.bio, sourceUrl: 'https://content.naic.org' + url });
       window.__naic.n++;
     }
     for (var a = 0; a < ids.length; a += 4) await Promise.all(ids.slice(a, a + 4).map(one));

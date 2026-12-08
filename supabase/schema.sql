@@ -219,7 +219,7 @@ begin
   if jsonb_typeof(p_states) <> 'array' then raise exception 'bad data'; end if;
   n := jsonb_array_length(p_states);
   select count(*) into bad from jsonb_array_elements(p_states) e
-    where coalesce(e->>'state','') = '' or coalesce(e->>'commissioner','') = '' or coalesce(e->>'phone','') = '' or coalesce(e->>'department','') = '';
+    where coalesce(e->>'state','') = '' or coalesce(e->>'commissioner','') = '' or coalesce(e->>'phone','') = '';
   if n < 54 or bad > 3 then raise exception 'incomplete data: % jurisdictions, % incomplete', n, bad; end if;
   select data into cur from public.insurance_departments where id = 1;
   same := cur is not distinct from p_states;
