@@ -16,6 +16,7 @@
 
   function csvCell(v) { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function download() {
+    if (view === 'contacts') { downloadContacts(); return; }
     var pick = shown.filter(function (r) { return sel[r.code]; }), list = pick.length ? pick : shown;
     var head = ['State', 'Code', 'Type', 'Department', 'Commissioner', 'Title', 'Zone', 'Zone role', 'Phone', 'Fax', 'Website', 'Street address', 'Mailing address', 'Additional addresses', 'Consumer complaint link', 'Careers link', 'NAIC page', 'Commissioner biography'];
     var out = [head.map(csvCell).join(',')];
@@ -48,7 +49,102 @@
     d.appendChild(bt); return d;
   }
 
+  /* ---- All contacts view: every staff contact from every department, grouped into standard topics ---- */
+  var view = 'depts', crows = [], cshown = [], csel = {}, csortKey = 'state', csortDir = 1, climit = 200;
+  var CCOLS = [['state', 'State'], ['topic', 'Topic'], ['category', 'Category as the state words it'], ['name', 'Name'], ['title', 'Title'], ['phone', 'Phone'], ['email', 'Email']];
+  var TOPIC_RULES = [
+    ['Agent and producer licensing', /\b(agent|agents|producer|producers|broker|brokers|adjuster|adjusters|appraiser|navigator|continuing education|appointments?)\b/i],
+    ['Consumer complaints and inquiries', /complaint|consumer|inquir|ombuds|hotline|public assistance|public information/i],
+    ['Premium and other taxes', /\btax|taxes\b/i],
+    ['Market conduct and compliance', /market (conduct|analysis|regulation)|conduct|antifraud compliance/i],
+    ['Company licensing and admission', /company|companies|insurer|admission|certificate of authority|licens|holding/i],
+    ['Captives, surplus lines and alternative risk', /captive|surplus|excess|non.?admitted|risk retention|risk purchasing|alternative risk|reciprocal/i],
+    ['Fraud and enforcement', /fraud|investigat|enforcement|criminal|special investigations/i],
+    ['Legal and hearings', /counsel|legal|attorney|hearing|litigation/i],
+    ['Technology, data and SERFF', /serff|technolog|insurtech|innovation|statistic|\bdata\b|cyber|information system|\bit\b|e-?filing/i],
+    ['Policy forms and rate filings', /\bform|rate|filing|product review/i],
+    ['Life, health and annuities', /life|annuit|health|accident|medical|medicare|long.term care|dental|pharmac|benefit|senior|\bship\b|\bhmo\b|managed care/i],
+    ['Property and casualty', /property|casualty|p&c|commercial|personal lines|auto|homeowner|workers|flood|crop|title|liability|marine/i],
+    ['Financial analysis and examinations', /financ|solvency|annual statement|examin|accounting|actuar|reinsur|deposit|statutory|receiver|rehabilitat|liquidat|audit|investment|risk.based|guaranty/i],
+    ['Legislative and public affairs', /legislat|public affairs|press|media|communications|government|policy|external affairs/i],
+    ['Regulations and rulemaking', /regulation|rule|bulletin|administrative/i]
+  ];
+  function topicOf(cat, title) {
+    cat = String(cat || '').trim();
+    if (!cat) return /commissioner|director|superintendent|deputy|chief|secretary|executive/i.test(title || '') ? 'Commissioner and leadership' : 'General contact';
+    for (var i = 0; i < TOPIC_RULES.length; i++) if (TOPIC_RULES[i][1].test(cat)) return TOPIC_RULES[i][0];
+    return 'Other';
+  }
+  function buildContacts() {
+    crows = [];
+    rows.forEach(function (r) {
+      (r.staff || []).forEach(function (c, i) {
+        var o = { id: r.code + '-' + i, state: r.state, code: r.code, kind: r.kind, zone: r.zone || '', department: dept(r), sourceUrl: r.sourceUrl, category: c.category || '', name: c.name || '', title: c.title || '', phone: c.phone || '', email: c.email || '' };
+        o.topic = topicOf(o.category, o.title);
+        o._b = [o.state, o.code, o.department, o.topic, o.category, o.name, o.title, o.phone, o.email].join(' ').toLowerCase();
+        crows.push(o);
+      });
+    });
+  }
+  function cval(r, k) { var v = String(r[k] || '').toLowerCase(); return k === 'phone' ? v.replace(/\D/g, '') : v; }
+  function downloadContacts() {
+    var pick = cshown.filter(function (r) { return csel[r.id]; }), list = pick.length ? pick : cshown;
+    var out = [['State', 'Code', 'Department', 'Topic', 'Category as the state words it', 'Name', 'Title', 'Phone', 'Email', 'NAIC page'].map(csvCell).join(',')];
+    list.forEach(function (r) { out.push([r.state, r.code, r.department, r.topic, r.category, r.name, r.title, r.phone, r.email, r.sourceUrl].map(csvCell).join(',')); });
+    var b = new Blob(['﻿' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = 'ASRA US Insurance Department Staff Contacts ' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function cstatus() {
+    var picked = cshown.filter(function (r) { return csel[r.id]; }).length;
+    $('dcCount').textContent = cshown.length + ' of ' + crows.length + ' contacts shown' + (picked ? ', ' + picked + ' selected' : '');
+    $('dcDl').textContent = 'Download CSV (' + (picked || cshown.length) + (picked ? ' selected' : ' shown') + ')'; $('dcDl').disabled = !cshown.length;
+    $('dcSel').textContent = picked === cshown.length && picked ? 'Clear selection' : 'Select all shown';
+  }
+  function renderContacts() {
+    var q = $('dcQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean), z = $('dcZone').value, k = $('dcKind').value, t = $('dcTopic').value;
+    cshown = crows.filter(function (r) { return q.every(function (w) { return r._b.indexOf(w) > -1; }) && (!z || r.zone === z) && (!k || r.kind === k) && (!t || r.topic === t); });
+    cshown.sort(function (a, b) { var x = cval(a, csortKey), y = cval(b, csortKey), c = x < y ? -1 : x > y ? 1 : 0; if (c) return c * csortDir; return a.state < b.state ? -1 : a.state > b.state ? 1 : (a.topic < b.topic ? -1 : a.topic > b.topic ? 1 : (a.name < b.name ? -1 : 1)); });
+    cstatus(); host.innerHTML = '';
+    if (!cshown.length) { host.appendChild(el('p', 'hint', 'No contacts match. Try fewer words or clear a filter.')); return; }
+    var tbl = el('table', 'dc-table dc-ctable'), cap = el('caption', '', 'Insurance department staff contacts'); cap.className = 'dc-sr'; tbl.appendChild(cap);
+    var thead = el('thead'), hr = el('tr'), th0 = el('th'); th0.className = 'dc-chk'; var all = document.createElement('input'); all.type = 'checkbox'; all.setAttribute('aria-label', 'Select all shown'); all.checked = cshown.length > 0 && cshown.every(function (r) { return csel[r.id]; });
+    all.onchange = function () { cshown.forEach(function (r) { if (all.checked) csel[r.id] = 1; else delete csel[r.id]; }); renderContacts(); }; th0.appendChild(all); hr.appendChild(th0);
+    CCOLS.forEach(function (c) {
+      var th = el('th'); th.setAttribute('scope', 'col'); th.setAttribute('aria-sort', csortKey === c[0] ? (csortDir > 0 ? 'ascending' : 'descending') : 'none');
+      var b = el('button', 'dc-sort' + (csortKey === c[0] ? ' on' : ''), c[1] + (csortKey === c[0] ? (csortDir > 0 ? ' ▲' : ' ▼') : '')); b.type = 'button';
+      b.onclick = function () { if (csortKey === c[0]) csortDir = -csortDir; else { csortKey = c[0]; csortDir = 1; } $('dcSort').value = csortKey; climit = 200; renderContacts(); }; th.appendChild(b); hr.appendChild(th);
+    });
+    thead.appendChild(hr); tbl.appendChild(thead);
+    var tb = el('tbody'), part = cshown.slice(0, climit);
+    part.forEach(function (r) {
+      var tr = el('tr'); function td(label, cls) { var c = el('td', cls || ''); c.setAttribute('data-label', label); tr.appendChild(c); return c; }
+      var c0 = td('Select', 'dc-chk'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!csel[r.id]; cb.setAttribute('aria-label', 'Select ' + (r.name || r.category) + ', ' + r.state);
+      cb.onchange = function () { if (cb.checked) csel[r.id] = 1; else delete csel[r.id]; cstatus(); }; c0.appendChild(cb);
+      var c1 = td('State'); c1.appendChild(el('strong', '', r.state)); c1.appendChild(el('span', 'dc-sub', r.code));
+      td('Topic').appendChild(document.createTextNode(r.topic));
+      var c3 = td('Category'); c3.appendChild(r.category ? document.createTextNode(r.category) : el('span', 'dc-none', 'Not listed'));
+      var c4 = td('Name'); c4.appendChild(r.name ? el('strong', '', r.name) : el('span', 'dc-none', 'Not listed'));
+      var c5 = td('Title'); c5.appendChild(r.title ? document.createTextNode(r.title) : el('span', 'dc-none', 'Not listed'));
+      td('Phone').appendChild(phoneEl(r.phone));
+      var c7 = td('Email'); if (r.email) { var m = el('a', '', r.email); m.href = 'mailto:' + r.email; c7.appendChild(m); } else c7.appendChild(el('span', 'dc-none', 'Not listed'));
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb); host.appendChild(tbl);
+    if (cshown.length > climit) { var more = el('button', 'btn line dc-showmore', 'Show 200 more (' + (cshown.length - climit) + ' not yet shown)'); more.type = 'button'; more.onclick = function () { climit += 200; renderContacts(); }; host.appendChild(more); }
+  }
+  function setView(v) {
+    view = v; climit = 200;
+    $('dcTabD').setAttribute('aria-pressed', v === 'depts' ? 'true' : 'false'); $('dcTabC').setAttribute('aria-pressed', v === 'contacts' ? 'true' : 'false');
+    $('dcTabD').classList.toggle('on', v === 'depts'); $('dcTabC').classList.toggle('on', v === 'contacts');
+    $('dcTopic').hidden = v !== 'contacts'; $('dcOpenAll').hidden = v !== 'depts';
+    $('dcQ').placeholder = v === 'contacts' ? 'Search by name, title, state, category, email or phone...' : 'Search by state, department, commissioner, city or phone...';
+    var ss = $('dcSort'); ss.innerHTML = ''; (v === 'contacts' ? CCOLS : COLS).forEach(function (c) { var x = el('option', '', c[1]); x.value = c[0]; ss.appendChild(x); }); ss.value = v === 'contacts' ? csortKey : sortKey;
+    render();
+  }
+
   function render() {
+    if (view === 'contacts') { renderContacts(); return; }
     var q = $('dcQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean), z = $('dcZone').value, k = $('dcKind').value;
     shown = rows.filter(function (r) { var b = r._b; return q.every(function (w) { return b.indexOf(w) > -1; }) && (!z || r.zone === z) && (!k || r.kind === k); });
     shown.sort(function (a, b) { var x = val(a, sortKey), y = val(b, sortKey); if (sortKey === 'phone') { x = x.replace(/\D/g, ''); y = y.replace(/\D/g, ''); } var c = x < y ? -1 : x > y ? 1 : 0; return (c || (a.state < b.state ? -1 : 1)) * (c ? sortDir : 1); });
@@ -98,7 +194,12 @@
     var ks = $('dcKind'); ks.innerHTML = ''; o = el('option', '', 'All jurisdictions'); o.value = ''; ks.appendChild(o);
     var KL = { 'State': 'States', 'District': 'District of Columbia', 'Territory': 'Territories' };
     Object.keys(kinds).sort(function (a, b) { return (KL[a] || a) < (KL[b] || b) ? -1 : 1; }).forEach(function (k) { var x = el('option', '', KL[k] || k); x.value = k; ks.appendChild(x); });
+    buildContacts();
+    var tc = {}; crows.forEach(function (r) { tc[r.topic] = (tc[r.topic] || 0) + 1; });
+    var ts = $('dcTopic'); ts.innerHTML = ''; o = el('option', '', 'All topics'); o.value = ''; ts.appendChild(o);
+    Object.keys(tc).sort().forEach(function (t) { var x = el('option', '', t + ' (' + tc[t] + ')'); x.value = t; ts.appendChild(x); });
     var ss = $('dcSort'); ss.innerHTML = ''; COLS.forEach(function (c) { var x = el('option', '', c[1]); x.value = c[0]; ss.appendChild(x); }); ss.value = sortKey;
+    $('dcTabC').textContent = 'All staff contacts (' + crows.length + ')';
   }
 
   function start() {
@@ -112,11 +213,12 @@
       render();
     });
   }
-  $('dcQ').addEventListener('input', render); $('dcZone').addEventListener('change', render); $('dcKind').addEventListener('change', render);
-  $('dcSort').addEventListener('change', function () { sortKey = this.value; sortDir = 1; render(); });
-  $('dcClear').addEventListener('click', function () { $('dcQ').value = ''; $('dcZone').value = ''; $('dcKind').value = ''; sel = {}; render(); });
+  $('dcQ').addEventListener('input', function () { climit = 200; render(); }); $('dcZone').addEventListener('change', render); $('dcKind').addEventListener('change', render);
+  $('dcSort').addEventListener('change', function () { if (view === 'contacts') { csortKey = this.value; csortDir = 1; climit = 200; } else { sortKey = this.value; sortDir = 1; } render(); });
+  $('dcTopic').addEventListener('change', function () { climit = 200; render(); }); $('dcTabD').addEventListener('click', function () { setView('depts'); }); $('dcTabC').addEventListener('click', function () { setView('contacts'); });
+  $('dcClear').addEventListener('click', function () { $('dcQ').value = ''; $('dcZone').value = ''; $('dcKind').value = ''; $('dcTopic').value = ''; sel = {}; csel = {}; climit = 200; render(); });
   $('dcDl').addEventListener('click', download); $('dcPrint').addEventListener('click', function () { window.print(); });
-  $('dcSel').addEventListener('click', function () { var all = shown.length && shown.every(function (r) { return sel[r.code]; }); shown.forEach(function (r) { if (all) delete sel[r.code]; else sel[r.code] = 1; }); render(); });
+  $('dcSel').addEventListener('click', function () { if (view === 'contacts') { var ca = cshown.length && cshown.every(function (r) { return csel[r.id]; }); cshown.forEach(function (r) { if (ca) delete csel[r.id]; else csel[r.id] = 1; }); renderContacts(); return; } var all = shown.length && shown.every(function (r) { return sel[r.code]; }); shown.forEach(function (r) { if (all) delete sel[r.code]; else sel[r.code] = 1; }); render(); });
   $('dcOpenAll').addEventListener('click', function () { var all = shown.length && shown.every(function (r) { return open[r.code]; }); shown.forEach(function (r) { if (all) delete open[r.code]; else open[r.code] = 1; }); $('dcOpenAll').textContent = all ? 'Show all details' : 'Hide all details'; render(); });
   if (A) A.onChange(function () { start(); }); else start();
 })();

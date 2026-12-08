@@ -1,6 +1,8 @@
 .dc-wrap{max-width:1200px;padding-left:20px;padding-right:20px}
 .dc-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px}.dc-bar input[type=search]{flex:1;min-width:240px}
 .dc-bar select{min-width:170px;max-width:100%;padding:9px 10px;border:1px solid #9aa9b5;border-radius:6px;background:#fff;font:inherit}
+.dc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.dc-tab{background:#fff;color:#0b2f57;border:1px solid #0b2f57}.dc-tab.on{background:#0b2f57;color:#fff}
+.dc-showmore{margin:14px 0 0}
 .dc-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .dc-count{margin:6px 0 10px;font-weight:600;color:#0b2f57}
 .dc-asof{font-size:.88rem;color:var(--muted);margin:0 0 12px}
