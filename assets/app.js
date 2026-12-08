@@ -566,7 +566,7 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
   });
 
   /* Collapsible page list groups: click a group heading (or the arrow beside a linked heading) to fold or unfold it.
-     Every group starts folded; only the group holding the current page starts open. Groups with no pages under them get no arrow. */
+     About ASRA and For Members start open; every other group starts folded unless it holds the current page. Groups with no pages under them get no arrow. */
   var OPEN={};try{OPEN=JSON.parse(localStorage.getItem('asraSideOpen')||'{}')||{}}catch(e){OPEN={}}
   function keep(){try{localStorage.setItem('asraSideOpen',JSON.stringify(OPEN))}catch(e){}}
   [].forEach.call(nav.querySelectorAll('.sidegrp'),function(g){
@@ -577,8 +577,8 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
       ctl.setAttribute('aria-label','Show or hide pages in '+h.textContent.replace(/\s+/g,' ').trim());h.appendChild(ctl);
     }else{ctl.setAttribute('role','button');ctl.setAttribute('tabindex','0');ctl.classList.add('sidetog')}
     var name=h.textContent.replace(/\s+/g,' ').trim().toLowerCase();
-    function set(shut,user){g.classList.toggle('shut',shut);ctl.setAttribute('aria-expanded',shut?'false':'true');if(user){if(shut)delete OPEN[name];else OPEN[name]=1;keep()}}
-    set(!(OPEN[name]||g.querySelector('[aria-current="page"]')));
+    function set(shut,user){g.classList.toggle('shut',shut);ctl.setAttribute('aria-expanded',shut?'false':'true');if(user){OPEN[name]=shut?0:1;keep()}}
+    var dflt=(name==='about asra'||name==='for members'),pref=OPEN[name];set(pref===undefined?!(dflt||g.querySelector('[aria-current="page"]')):!(pref||g.querySelector('[aria-current="page"]')));
     ctl.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();set(!g.classList.contains('shut'),true)});
     if(!linked)ctl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!g.classList.contains('shut'),true)}});
   });
