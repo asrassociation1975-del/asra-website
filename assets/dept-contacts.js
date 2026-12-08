@@ -20,13 +20,14 @@
     var pick = shown.filter(function (r) { return sel[r.code]; }), list = pick.length ? pick : shown;
     var head = ['State', 'Code', 'Type', 'Department', 'Commissioner', 'Title', 'Zone', 'Zone role', 'Phone', 'Fax', 'Website', 'Street address', 'Mailing address', 'Additional addresses', 'Consumer complaint link', 'Careers link', 'NAIC page', 'Commissioner biography'];
     var out = [head.map(csvCell).join(',')];
-    list.forEach(function (r) { out.push([r.state, r.code, r.kind, dept(r), r.commissioner, r.title, r.zone, r.zoneRole, r.phone, r.fax, r.website, mail(r, 0), mail(r, 1), extra(r), r.complaintUrl, r.careersUrl, r.sourceUrl, r.bio].map(csvCell).join(',')); });
+    list.forEach(function (r) { out.push([r.state, r.code, r.kind, dept(r), r.commissioner, r.title, r.zone, r.zoneRole, r.phone, r.fax, r.website, mail(r, 0), mail(r, 1), extra(r), r.complaintUrl || "", r.careersUrl, r.sourceUrl, r.bio].map(csvCell).join(',')); });
     var blobOut = new Blob(['﻿' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blobOut); a.download = 'ASRA US Insurance Department Contacts ' + new Date().toISOString().slice(0, 10) + '.csv';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
   function link(url, text, cls) { var u = safeUrl(url); if (!u) return el('span', 'dc-none', 'Not listed'); var a = el('a', cls || '', text); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; }
+  function complaintEl(r) { if (safeUrl(r.complaintUrl)) return link(r.complaintUrl, 'File a complaint'); var w = safeUrl(r.website); if (!w) return el('span', 'dc-none', 'No specific complaint page found'); var s = el('span', ''); s.appendChild(link(w, 'General department page')); s.appendChild(el('span', 'dc-sub', 'No specific complaint page found')); return s; }
   function phoneEl(p) { if (!p) return el('span', 'dc-none', 'Not listed'); var a = el('a', '', p); a.href = 'tel:' + p.replace(/[^\d+]/g, ''); return a; }
 
   function detail(r) {
@@ -39,7 +40,7 @@
     var ul = el('ul', 'dc-ul');
     function li(label, node) { var l = el('li'); l.appendChild(el('strong', '', label + ' ')); l.appendChild(node); ul.appendChild(l); }
     li('Phone', phoneEl(r.phone)); li('Fax', r.fax ? el('span', '', r.fax) : el('span', 'dc-none', 'Not listed'));
-    li('Website', link(r.website, 'Department website')); li('Consumer complaints', link(r.complaintUrl, 'File a complaint'));
+    li('Website', link(r.website, 'Department website')); li('Consumer complaints', complaintEl(r));
     li('Careers', link(r.careersUrl, 'Open positions')); li('NAIC page', link(r.sourceUrl, 'See on the NAIC site'));
     c2.appendChild(ul); g.appendChild(c1); g.appendChild(c2); d.appendChild(g);
     var bt = el('div'); bt.appendChild(el('h4', '', 'About the commissioner'));
@@ -180,7 +181,7 @@
       var c4 = td('Zone'); c4.appendChild(r.zone ? document.createTextNode(r.zone) : el('span', 'dc-none', 'Not listed')); if (r.zoneRole) c4.appendChild(el('span', 'dc-sub', 'Zone ' + r.zoneRole.toLowerCase()));
       var c5 = td('Phone'); c5.appendChild(phoneEl(r.phone));
       var c6 = td('Website'); c6.appendChild(link(r.website, 'Website'));
-      var c7 = td('Consumer complaints'); c7.appendChild(link(r.complaintUrl, 'File a complaint'));
+      var c7 = td('Consumer complaints'); c7.appendChild(complaintEl(r));
       var c8 = td('Details'), bt = el('button', 'btn line dc-more', open[r.code] ? 'Hide' : 'Show'); bt.type = 'button'; bt.setAttribute('aria-expanded', open[r.code] ? 'true' : 'false'); bt.setAttribute('aria-controls', id);
       bt.onclick = function () { if (open[r.code]) delete open[r.code]; else open[r.code] = 1; render(); setTimeout(function () { var b = document.querySelector('[aria-controls="' + id + '"]'); if (b) b.focus(); }, 0); }; c8.appendChild(bt);
       tb.appendChild(tr);
@@ -211,7 +212,7 @@
     host.innerHTML = ''; host.appendChild(el('p', 'hint', 'Loading the contacts...'));
     A.client.from('insurance_departments').select('data,updated,checked').eq('id', 1).maybeSingle().then(function (r) {
       if (r.error || !r.data) { started = false; host.innerHTML = ''; host.appendChild(el('p', 'hint', 'The contacts could not be loaded. ' + ((r.error && r.error.message) || 'Try again in a moment.'))); return; }
-      rows = r.data.data || []; setup();
+      rows = r.data.data || []; if (window.ASRA_COMPLAINT_FIX) window.ASRA_COMPLAINT_FIX(rows); setup();
       $('dcAsof').textContent = 'Source: National Association of Insurance Commissioners (NAIC). Contacts last changed ' + fmt(r.data.updated) + ' and checked for changes ' + fmt(String(r.data.checked).slice(0, 10)) + '. They refresh automatically each month.';
       render();
     });

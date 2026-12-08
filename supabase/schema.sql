@@ -230,3 +230,7 @@ begin
 end $$;
 revoke all on function public.refresh_insurance_departments(text, jsonb) from public;
 grant execute on function public.refresh_insurance_departments(text, jsonb) to anon, authenticated;
+
+-- complaint_links(): public, read only list of each department's complaint page for the File an Insurance Complaint map.
+-- Verified corrections live in assets/complaint-overrides.js and are applied in the browser so the monthly NAIC refresh cannot undo them.
+-- (The function body is stored in the Supabase project; see the SQL editor history for the current definition.)

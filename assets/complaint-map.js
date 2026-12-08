@@ -26,7 +26,9 @@
       var a = el('a', 'btn cm-go', 'Go to the ' + r.state + ' complaint page'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a);
       p.appendChild(el('p', 'cm-note', 'Opens the page your state lists for filing an insurance complaint, in a new tab.'));
     } else {
-      p.appendChild(el('p', 'cm-warn', 'The NAIC does not list an online complaint page for ' + r.state + '. Use the phone number or website below, or the NAIC listing, to ask how to file a complaint.'));
+      var gw = safeUrl(r.website);
+      p.appendChild(el('p', 'cm-warn', 'We did not find a page specifically for filing an insurance complaint for ' + r.state + '. ' + (gw ? 'The button below goes to the general insurance department page.' : 'Use the phone number or the NAIC listing below to ask how to file a complaint.')));
+      if (gw) { var ga = el('a', 'btn cm-go', 'Go to the ' + r.state + ' insurance department page'); ga.href = gw; ga.target = '_blank'; ga.rel = 'noopener'; p.appendChild(ga); }
     }
     var ul = el('ul', 'cm-list');
     function li(label, node) { var l = el('li'); l.appendChild(el('strong', '', label + ' ')); l.appendChild(node); ul.appendChild(l); }
@@ -43,7 +45,7 @@
     svg.setAttribute('class', 'cm-svg');
     M.states.forEach(function (s) {
       var p = document.createElementNS(NS, 'path'); p.setAttribute('d', s.d); p.setAttribute('class', 'cm-st'); p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.setAttribute('aria-pressed', 'false');
-      var r = rows[s.name]; p.setAttribute('aria-label', s.name + (r && !safeUrl(r.complaintUrl) ? ', no online complaint page listed' : ''));
+      var r = rows[s.name]; p.setAttribute('aria-label', s.name + (r && !safeUrl(r.complaintUrl) ? ', no specific complaint page found' : ''));
       if (r && !safeUrl(r.complaintUrl)) p.classList.add('nolink');
       p.addEventListener('click', function () { show(s.name); });
       p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(s.name); } });
@@ -59,6 +61,7 @@
   }
 
   function setup(list) {
+    if (window.ASRA_COMPLAINT_FIX) window.ASRA_COMPLAINT_FIX(list);
     list.forEach(function (r) { rows[r.state] = r; byCode[r.code] = r.state; order.push(r.state); });
     order.sort();
     var sel = $('cmSel'); sel.innerHTML = ''; var o = el('option', '', 'Choose your state or territory'); o.value = ''; sel.appendChild(o);
@@ -83,8 +86,8 @@
       A.client.rpc('complaint_links').then(function (r) {
         var d = r && r.data; if (r.error || !d || !d.states) { fail('The map could not load right now.'); return; }
         setup(d.states);
-        var as = $('cmAsof'); if (as && d.updated) { var x = new Date(d.updated + 'T12:00:00Z'); as.textContent = 'Complaint links come from the National Association of Insurance Commissioners (NAIC) and were last checked ' + x.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).replace(/^/, '') + '.'; }
-        if (as && d.checked) { var y = new Date(String(d.checked)); if (!isNaN(y)) as.textContent = 'Complaint links come from the National Association of Insurance Commissioners (NAIC), checked for changes ' + y.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '.'; }
+        var as = $('cmAsof'); if (as && d.updated) { var x = new Date(d.updated + 'T12:00:00Z'); as.textContent = 'Complaint links come from the National Association of Insurance Commissioners (NAIC), with corrections we checked by hand. Last checked ' + x.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).replace(/^/, '') + '.'; }
+        if (as && d.checked) { var y = new Date(String(d.checked)); if (!isNaN(y)) as.textContent = 'Complaint links come from the National Association of Insurance Commissioners (NAIC), with corrections we checked by hand. Checked for changes ' + y.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '.'; }
       });
     });
   }
