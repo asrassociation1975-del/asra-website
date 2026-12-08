@@ -40,13 +40,13 @@
     };
   }
   function showSetPassword(){
-    gate('<form id="dgForm"><p>Choose a password to finish setting up your board account. Use at least 8 characters.</p><label for="dgN">Your name</label><input id="dgN" autocomplete="name"><label for="dgP1">New password</label><input id="dgP1" type="password" autocomplete="new-password" minlength="8" required><label for="dgP2">Type it again</label><input id="dgP2" type="password" autocomplete="new-password" minlength="8" required><button class="dg-btn" type="submit">Save and continue</button><div class="dg-msg" id="dgMsg" hidden></div></form>');
+    gate('<form id="dgForm"><p>Choose a password to finish setting up your board account. Use at least 8 characters.</p><label for="dgN">Your first and last name</label><input id="dgN" autocomplete="name"><label for="dgP1">New password</label><input id="dgP1" type="password" autocomplete="new-password" minlength="8" required><label for="dgP2">Type it again</label><input id="dgP2" type="password" autocomplete="new-password" minlength="8" required><button class="dg-btn" type="submit">Save and continue</button><div class="dg-msg" id="dgMsg" hidden></div></form>');
     $("#dgForm").onsubmit = function(e){
       e.preventDefault();
       var a = $("#dgP1").value, b = $("#dgP2").value;
       if (a.length < 8){ msg("Use at least 8 characters.", true); return; }
       if (a !== b){ msg("The two passwords do not match.", true); return; }
-      var upd = { password:a }; var n = $("#dgN").value.trim(); if (n) upd.data = { full_name:n };
+      var upd = { password:a }; var n = $("#dgN").value.trim(); if (n && !/\S+\s+\S+/.test(n)){ msg("Please enter your first and last name.", true); return; } if (n) upd.data = { full_name:n };
       client.auth.updateUser(upd).then(function(r){
         if (r.error){ msg(r.error.message, true); return; }
         history.replaceState(null, "", location.pathname); afterSignIn();

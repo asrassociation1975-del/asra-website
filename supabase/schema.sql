@@ -185,3 +185,14 @@ create view public.member_profiles_public as
   from public.member_profiles;
 revoke all on public.member_profiles_public from anon;
 grant select on public.member_profiles_public to authenticated;
+
+-- Members can leave the Member Directory. Run once in the Supabase SQL editor.
+alter table public.member_profiles add column if not exists show_in_directory boolean not null default true;
+drop view if exists public.member_profiles_public;
+create view public.member_profiles_public as
+  select user_id, display_name, company, role_title, expertise, bio, linkedin, website, avatar_url,
+    case when share_email then contact_email end as email,
+    case when share_phone then phone end as phone, updated_at, member_types, products, skills, open_to, show_in_directory
+  from public.member_profiles;
+revoke all on public.member_profiles_public from anon;
+grant select on public.member_profiles_public to authenticated;

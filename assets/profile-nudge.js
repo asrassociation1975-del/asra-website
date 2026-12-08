@@ -10,8 +10,9 @@
   document.head.appendChild(st);
   function run(u){
     if(!u)return;
-    A.client.from('member_profiles').select('company,role_title,avatar_url').eq('user_id',u.id).maybeSingle().then(function(r){
+    A.client.from('member_profiles').select('display_name,company,role_title,avatar_url').eq('user_id',u.id).maybeSingle().then(function(r){
       var d=(r&&r.data)||{},miss=[];
+      if(!/\S+\s+\S+/.test((d.display_name||'').trim()))miss.push('last name');
       if(!(d.company||'').trim())miss.push('company');
       if(!(d.role_title||'').trim())miss.push('role');
       if(!d.avatar_url)miss.push('photo');

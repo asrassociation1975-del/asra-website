@@ -71,7 +71,9 @@
     b.appendChild(el('p','hint','Other signed in members can open this when they click your name in the forum. Your email and phone stay private unless you choose to share them below.'));
     if(opt&&opt.welcome){var wp=el('p','hint','Welcome to ASRA. Take a minute to tell other members about yourself. You can skip this and finish it later with the Update member profile button at the top of any page.');wp.style.fontWeight='700';b.insertBefore(wp,b.children[1]||null)}
     var f=el('form','f');f.noValidate=true;
-    var name=inp('text',80),co=inp('text',100),role=inp('text',100),exp=inp('text',200),bio=el('textarea'),li=inp('url',200),web=inp('text',200),em=inp('email',120),ph=inp('tel',40),se=inp('checkbox'),sp=inp('checkbox');
+    var fn=inp('text',40),ln=inp('text',40),sd=inp('checkbox');fn.autocomplete='given-name';ln.autocomplete='family-name';sd.checked=true;
+    var name={get value(){return (fn.value.trim()+' '+ln.value.trim()).trim()},set value(v){v=String(v||'').trim();var i=v.lastIndexOf(' ');if(i<0){fn.value=v;ln.value=''}else{fn.value=v.slice(0,i).trim();ln.value=v.slice(i+1).trim()}},focus:function(){(fn.value.trim()?ln:fn).focus()}};
+    var co=inp('text',100),role=inp('text',100),exp=inp('text',200),bio=el('textarea'),li=inp('url',200),web=inp('text',200),em=inp('email',120),ph=inp('tel',40),se=inp('checkbox'),sp=inp('checkbox');
     bio.maxLength=600;
     var photo={blob:null,remove:false,url:null,prev:null},ph0=el('div','photorow'),phBox=el('span','photoav'),phBtns=el('div','photobtns'),phAdd=el('button','btn line','Add a photo'),phDel=el('button','btn line','Remove photo'),phFile=inp('file');
     phFile.accept='image/*';phFile.hidden=true;phAdd.type='button';phDel.type='button';phDel.hidden=true;phBtns.appendChild(phAdd);phBtns.appendChild(phDel);phBtns.appendChild(phFile);ph0.appendChild(phBox);ph0.appendChild(phBtns);
@@ -86,18 +88,21 @@
     var meter=el('div','pmeter'),mbar=el('div','pmbar'),mfill=el('span'),mtxt=el('p','pmtxt');mbar.appendChild(mfill);meter.appendChild(mtxt);meter.appendChild(mbar);f.appendChild(meter);
     function meterUpdate(){
       var shown=photo.prev||(photo.remove?'':photo.url);
-      var items=[['your name',name.value.trim()],['company',co.value.trim()],['role',role.value.trim()],['a photo',shown],['a short description',bio.value.trim()],['LinkedIn',li.value.trim()],['a type, product or skill',f.querySelector('input[data-k=types]:checked,input[data-k=products]:checked,input[data-k=skills]:checked')]];
+      var items=[['your first and last name',(fn.value.trim()&&ln.value.trim())?'ok':''],['company',co.value.trim()],['role',role.value.trim()],['a photo',shown],['a short description',bio.value.trim()],['LinkedIn',li.value.trim()],['a type, product or skill',f.querySelector('input[data-k=types]:checked,input[data-k=products]:checked,input[data-k=skills]:checked')]];
       var done=items.filter(function(i){return i[1]}).length,miss=items.filter(function(i){return !i[1]}).map(function(i){return i[0]});
       var pc=Math.round(done*100/items.length);mfill.style.width=pc+'%';
       mtxt.textContent='Profile '+pc+' percent complete'+(miss.length?'. Still to add: '+miss.join(', ')+'.':'. Nicely done.')}
     f.addEventListener('input',meterUpdate);f.addEventListener('change',meterUpdate);
     setTimeout(meterUpdate,0);setTimeout(meterUpdate,1500);
     f.appendChild(ph0);
-    f.appendChild(field('pf_name','Your name *',name));f.appendChild(field('pf_co','Company',co));f.appendChild(field('pf_web','Company website',web,'Optional. Your company name will link to it. For example www.yourcompany.com'));f.appendChild(field('pf_role','Current role',role));
+    f.appendChild(field('pf_fn','First name *',fn));f.appendChild(field('pf_ln','Last name *',ln,'Your first and last name always show to other members.'));f.appendChild(field('pf_co','Company',co));f.appendChild(field('pf_web','Company website',web,'Optional. Your company name will link to it. For example www.yourcompany.com'));f.appendChild(field('pf_role','Current role',role));
     var gw=el('div','pgroups');f.appendChild(gw);
     f.appendChild(field('pf_exp','Anything else you are known for',exp,'Optional. Separate with commas.'));
     f.appendChild(field('pf_bio','Short description',bio,'Up to 600 characters.'));
     f.appendChild(field('pf_li','LinkedIn profile link',li,'For example https://www.linkedin.com/in/yourname'));
+    var h0=el('h3','','Member Directory');h0.style.margin='14px 0 4px';f.appendChild(h0);
+    var r0=el('label','fcheck');r0.appendChild(sd);r0.appendChild(document.createTextNode(' List me in the Member Directory'));f.appendChild(r0);
+    f.appendChild(el('p','hint','If you are listed, other members always see your first and last name. Everything else on your profile is optional. Clear the box to leave the directory entirely.'));
     var h=el('h3','','Contact details (optional)');h.style.margin='14px 0 4px';f.appendChild(h);
     var r1=el('label','fcheck');r1.appendChild(se);r1.appendChild(document.createTextNode(' Let other members see my email address'));f.appendChild(r1);
     f.appendChild(field('pf_em','Email to show',em));
@@ -118,10 +123,11 @@
     A.client.from('member_profiles').select('*').eq('user_id',u.id).maybeSingle().then(function(r){var d=r&&r.data;if(!d)return;
       name.value=d.display_name||name.value;co.value=d.company||'';role.value=d.role_title||'';exp.value=d.expertise||'';bio.value=d.bio||'';li.value=d.linkedin||'';photo.url=d.avatar_url||null;paintPhoto();web.value=d.website||'';
       gw.innerHTML='';gw.appendChild(groupOpen(d.open_to||[]));gw.appendChild(group('Professional type','types',d.member_types||[]));gw.appendChild(group('Products I work with','products',d.products||[]));gw.appendChild(group('My skills','skills',d.skills||[]));
-      se.checked=!!d.share_email;sp.checked=!!d.share_phone;if(d.contact_email)em.value=d.contact_email;ph.value=d.phone||''});
+      sd.checked=d.show_in_directory!==false;se.checked=!!d.share_email;sp.checked=!!d.share_phone;if(d.contact_email)em.value=d.contact_email;ph.value=d.phone||''});
     function say(t,bad){out.className='out show';out.textContent=t;out.style.borderColor=bad?'#9b2c2c':''}
     f.addEventListener('submit',function(e){e.preventDefault();
-      if(!name.value.trim()){say('Please enter your name.',true);name.focus();return}
+      if(!fn.value.trim()){say('Please enter your first name.',true);fn.focus();return}
+      if(!ln.value.trim()){say('Please enter your last name.',true);ln.focus();return}
       var site=safeSite(web.value);if(site===null){say('Enter a website address such as www.yourcompany.com.',true);web.focus();return}
       var link=safeLinkedIn(li.value);if(link===null){say('The LinkedIn link should be a linkedin.com address.',true);li.focus();return}
       if(se.checked&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){say('Enter the email address you want to show.',true);em.focus();return}
@@ -133,7 +139,7 @@
       else if(photo.remove)newUrl=null;
       chain.then(function(){
       var row={user_id:u.id,display_name:name.value.trim(),company:co.value.trim()||null,role_title:role.value.trim()||null,expertise:tags(exp.value).join(', ')||null,open_to:picked(f,'open_to'),member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:link||null,website:site||null,avatar_url:newUrl||null,
-        share_email:se.checked,contact_email:em.value.trim()||null,share_phone:sp.checked,phone:ph.value.trim()||null,updated_at:new Date().toISOString()};
+        show_in_directory:sd.checked,share_email:se.checked,contact_email:em.value.trim()||null,share_phone:sp.checked,phone:ph.value.trim()||null,updated_at:new Date().toISOString()};
       return A.client.from('member_profiles').upsert(row,{onConflict:'user_id'}).then(function(r){
         save.disabled=false;if(r.error){say('We could not save your profile. '+r.error.message,true);return}
         if(oldPath&&(photo.blob||photo.remove)&&u.id===oldPath.split('/')[0])A.client.storage.from('avatars').remove([oldPath]);
@@ -179,5 +185,5 @@
     anchor.addEventListener('mouseenter',open);anchor.addEventListener('focus',open);
     anchor.addEventListener('mouseleave',function(){clearTimeout(showT);hideCard()});anchor.addEventListener('blur',function(){clearTimeout(showT);hideCard()});
     open()}
-  window.ASRAProfile={badges:badges,avatar:avatarEl,safeImg:safeImg,safeSite:safeSite,safeLinkedIn:safeLinkedIn,edit:edit,view:view,hover:hover,lists:LISTS,get:get,all:function(){return A.client.from('member_profiles_public').select('*').order('display_name')}};
+  window.ASRAProfile={badges:badges,avatar:avatarEl,safeImg:safeImg,safeSite:safeSite,safeLinkedIn:safeLinkedIn,edit:edit,view:view,hover:hover,lists:LISTS,get:get,all:function(){return A.client.from('member_profiles_public').select('*').neq('show_in_directory',false).order('display_name')}};
 })();

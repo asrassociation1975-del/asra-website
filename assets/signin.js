@@ -17,8 +17,8 @@
   });
   $('pane-up').addEventListener('submit',function(e){
     if(!guard(e,'out-up'))return;
-    var n=$('up_name').value.trim(),em=$('up_email').value.trim(),pw=$('up_pw').value;
-    if(!n||!em||pw.length<8){out('out-up','Please enter your name, your email and a password of at least 8 characters.',true);return}
+    var n=($('up_first').value.trim()+' '+$('up_last').value.trim()).trim(),em=$('up_email').value.trim(),pw=$('up_pw').value;
+    if(!$('up_first').value.trim()||!$('up_last').value.trim()||!em||pw.length<8){out('out-up','Please enter your first name, last name, email and a password of at least 8 characters.',true);return}
     A.client.auth.signUp({email:em,password:pw,options:{data:{full_name:n,company:$('up_company').value.trim()},emailRedirectTo:location.origin+'/forum/'}}).then(function(r){
       if(r.error)out('out-up',r.error.message,true);else out('out-up','Check your email to confirm your account, then sign in.');
     });
