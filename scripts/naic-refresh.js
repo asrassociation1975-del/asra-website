@@ -1,6 +1,6 @@
 /* Monthly refresh of the U.S. Insurance Department Contacts tool.
    Run in Chrome on https://content.naic.org/state-insurance-departments (the NAIC blocks GitHub's servers, so a real browser does the reading).
-   Replace __SECRET__ with the refresh secret before running. It starts a background job; read window.__naic for progress and the result. */
+   Put the refresh secret in place of the __SECRET__ text on the SECRET line before running. It starts a background job; read window.__naic for progress and the result. */
 window.__naic = { done: false, n: 0, error: '', result: '' };
 (async function () {
   var SB = 'https://scfroanctchcjxxwoctg.supabase.co', KEY = 'sb_publishable_aHwC7E5uyerjgZK54SZ5KA_JWjiz8YY', SECRET = '__SECRET__';
