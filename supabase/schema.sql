@@ -196,3 +196,37 @@ create view public.member_profiles_public as
   from public.member_profiles;
 revoke all on public.member_profiles_public from anon;
 grant select on public.member_profiles_public to authenticated;
+
+-- U.S. Insurance Department Contacts (data collected monthly from the NAIC). Run once in the Supabase SQL editor.
+-- Replace __REFRESH_SECRET__ with a long random string before running, and keep that string out of the repository.
+create table if not exists public.insurance_departments (
+  id int primary key default 1 check (id = 1),
+  data jsonb not null,
+  updated date not null default current_date,
+  checked timestamptz not null default now()
+);
+alter table public.insurance_departments enable row level security;
+drop policy if exists "members read insurance departments" on public.insurance_departments;
+create policy "members read insurance departments" on public.insurance_departments for select to authenticated using (true);
+revoke all on public.insurance_departments from anon;
+grant select on public.insurance_departments to authenticated;
+
+create or replace function public.refresh_insurance_departments(p_secret text, p_states jsonb)
+returns text language plpgsql security definer set search_path = public as $$
+declare n int; bad int; same boolean; cur jsonb;
+begin
+  if p_secret is distinct from '__REFRESH_SECRET__' then raise exception 'not allowed'; end if;
+  if jsonb_typeof(p_states) <> 'array' then raise exception 'bad data'; end if;
+  n := jsonb_array_length(p_states);
+  select count(*) into bad from jsonb_array_elements(p_states) e
+    where coalesce(e->>'state','') = '' or coalesce(e->>'commissioner','') = '' or coalesce(e->>'phone','') = '' or coalesce(e->>'department','') = '';
+  if n < 54 or bad > 3 then raise exception 'incomplete data: % jurisdictions, % incomplete', n, bad; end if;
+  select data into cur from public.insurance_departments where id = 1;
+  same := cur is not distinct from p_states;
+  insert into public.insurance_departments (id, data, updated, checked) values (1, p_states, current_date, now())
+  on conflict (id) do update set data = excluded.data, checked = now(),
+    updated = case when same then public.insurance_departments.updated else current_date end;
+  return case when same then 'No changes' else 'Updated' end;
+end $$;
+revoke all on function public.refresh_insurance_departments(text, jsonb) from public;
+grant execute on function public.refresh_insurance_departments(text, jsonb) to anon, authenticated;
