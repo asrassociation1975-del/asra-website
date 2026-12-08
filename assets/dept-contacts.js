@@ -107,7 +107,7 @@
   }
   function renderContacts() {
     var q = $('dcQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean), z = $('dcZone').value, k = $('dcKind').value, t = $('dcTopic').value;
-    cshown = crows.filter(function (r) { return q.every(function (w) { return r._b.indexOf(w) > -1; }) && (!z || r.zone === z) && (!k || r.kind === k) && (!t || r.topic === t); });
+    cshown = crows.filter(function (r) { return q.every(function (w) { return r._b.indexOf(w) > -1; }) && (!z || r.zone === z) && (!k || r.state === k) && (!t || r.topic === t); });
     cshown.sort(function (a, b) { var x = cval(a, csortKey), y = cval(b, csortKey), c = x < y ? -1 : x > y ? 1 : 0; if (c) return c * csortDir; return a.state < b.state ? -1 : a.state > b.state ? 1 : (a.topic < b.topic ? -1 : a.topic > b.topic ? 1 : (a.name < b.name ? -1 : 1)); });
     cstatus(); host.innerHTML = '';
     if (!cshown.length) { host.appendChild(el('p', 'hint', 'No contacts match. Try fewer words or clear a filter.')); return; }
@@ -150,7 +150,7 @@
   function render() {
     if (view === 'contacts') { renderContacts(); return; }
     var q = $('dcQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean), z = $('dcZone').value, k = $('dcKind').value;
-    shown = rows.filter(function (r) { var b = r._b; return q.every(function (w) { return b.indexOf(w) > -1; }) && (!z || r.zone === z) && (!k || r.kind === k); });
+    shown = rows.filter(function (r) { var b = r._b; return q.every(function (w) { return b.indexOf(w) > -1; }) && (!z || r.zone === z) && (!k || r.state === k); });
     shown.sort(function (a, b) { var x = val(a, sortKey), y = val(b, sortKey); if (sortKey === 'phone') { x = x.replace(/\D/g, ''); y = y.replace(/\D/g, ''); } var c = x < y ? -1 : x > y ? 1 : 0; return (c || (a.state < b.state ? -1 : 1)) * (c ? sortDir : 1); });
     var picked = shown.filter(function (r) { return sel[r.code]; }).length;
     $('dcCount').textContent = shown.length + ' of ' + rows.length + ' shown' + (picked ? ', ' + picked + ' selected' : '');
@@ -196,8 +196,11 @@
     var zs = $('dcZone'); zs.innerHTML = ''; var o = el('option', '', 'All zones'); o.value = ''; zs.appendChild(o);
     Object.keys(zones).sort().forEach(function (z) { var x = el('option', '', z + ' Zone'); x.value = z; zs.appendChild(x); });
     var ks = $('dcKind'); ks.innerHTML = ''; o = el('option', '', 'All jurisdictions'); o.value = ''; ks.appendChild(o);
-    var KL = { 'State': 'States', 'District': 'District of Columbia', 'Territory': 'Territories' };
-    Object.keys(kinds).sort(function (a, b) { return (KL[a] || a) < (KL[b] || b) ? -1 : 1; }).forEach(function (k) { var x = el('option', '', KL[k] || k); x.value = k; ks.appendChild(x); });
+    var KL = { 'State': 'States', 'District': 'District of Columbia', 'Territory': 'Territories' }, byKind = {};
+    rows.forEach(function (r) { (byKind[r.kind] = byKind[r.kind] || {})[r.state] = 1; });
+    Object.keys(byKind).sort(function (a, b) { return (KL[a] || a) < (KL[b] || b) ? -1 : 1; }).forEach(function (kd) {
+      var g = el('optgroup'); g.label = KL[kd] || kd;
+      Object.keys(byKind[kd]).sort().forEach(function (n) { var x = el('option', '', n); x.value = n; g.appendChild(x); }); ks.appendChild(g); });
     buildContacts();
     var tc = {}; crows.forEach(function (r) { tc[r.topic] = (tc[r.topic] || 0) + 1; });
     var ts = $('dcTopic'); ts.innerHTML = ''; o = el('option', '', 'All topics'); o.value = ''; ts.appendChild(o);
