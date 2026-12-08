@@ -1,4 +1,4 @@
-/* File an Insurance Complaint: click a state on the map to reach that state's Department of Insurance complaint page. */
+/* How to Manage an Insurance Complaint: click a state on the map to reach that state's Department of Insurance complaint page. */
 (function () {
   var A = window.ASRAAuth, M = window.ASRA_US_MAP, $ = function (i) { return document.getElementById(i); };
   var host = $('cmMap'); if (!host || !M) return;

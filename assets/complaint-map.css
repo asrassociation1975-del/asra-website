@@ -23,3 +23,8 @@
 @media (max-width:860px){.cm-grid{grid-template-columns:1fr}.cm-side{position:static;order:-1}}
 
 .cm-h{font-size:1.05rem;margin:18px 0 0;color:#0b2f57}.cm-lab{display:block;margin:0 0 6px}
+
+.cm-steps{margin:0 0 26px;padding:18px 22px;border:1px solid var(--line,#d9e2ec);border-left:4px solid #0b78bd;background:#fff}
+.cm-steps ol{margin:10px 0 12px;padding-left:22px}
+.cm-steps li{margin:0 0 10px;line-height:1.55}
+.cm-steps p{line-height:1.55}
