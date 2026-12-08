@@ -1,0 +1,25 @@
+name: Refresh insurance department contacts
+on:
+  schedule:
+    - cron: '23 9 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install reader
+        run: npm install --no-save --no-package-lock jsdom
+      - name: Collect NAIC pages
+        run: node scripts/scrape-naic.mjs
+      - name: Save changes
+        run: |
+          git config user.name "ASRA site refresh"
+          git config user.email "noreply@asrassociation.com"
+          git add data/insurance-departments.json
+          if git diff --cached --quiet; then echo "Nothing to save"; else git commit -m "Monthly refresh of insurance department contacts" && git push; fi
