@@ -64,6 +64,7 @@
     var sel = $('cmSel'); sel.innerHTML = ''; var o = el('option', '', 'Choose your state or territory'); o.value = ''; sel.appendChild(o);
     order.forEach(function (n) { var x = el('option', '', n); x.value = n; sel.appendChild(x); });
     sel.addEventListener('change', function () { if (sel.value) show(sel.value); });
+    var ld = $('cmLoading'); if (ld) ld.remove();
     build();
     var tb = $('cmTerr'); tb.innerHTML = '';
     order.filter(function (n) { return rows[n].kind === 'Territory' || rows[n].kind === 'District'; }).forEach(function (n) {
