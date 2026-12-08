@@ -55,7 +55,7 @@
     { title: 'Data Resources Hub', text: 'A finder for the public data sources the industry relies on, with notes on what each one offers.', t: ['#sideNav a[href="/resources/data-resources-hub/"]'], side: true },
     { title: 'Industry Job Postings', text: 'Open jobs across the special risk industry. The list is refreshed every week.', t: ['#sideNav a[href="/jobs/"]'], side: true },
     { title: 'Industry Associations and Resources', text: 'Other industry groups and professional organizations worth knowing.', t: ['#sideNav a[href="/resources/insurance-industry-associations/"]'], side: true },
-    { title: 'Insurance Regulator Contacts', text: 'Contact details for state insurance departments and other regulators.', t: ['#sideNav a[href="/resources/insurance-regulators/"]'], side: true },
+    { title: 'Global Insurance Regulator Contacts', text: 'Contact details for state insurance departments and other regulators.', t: ['#sideNav a[href="/resources/insurance-regulators/"]'], side: true },
     { title: 'Member Directory', text: 'Look up fellow members and their companies.', t: ['#sideNav a[href="/resources/member-directory/"]'], side: true },
     { title: 'Past Event Presentations', text: 'Slides and materials from earlier ASRA events, for members who could not attend or want a refresher.', t: ['#sideNav a[href="/presentations/"]'], side: true },
     { title: 'Pro Rata Calculator', text: 'Work out a pro rata cancellation refund in seconds. Enter the details and spin the wheel. It is for convenience only, so check results against your approved tools.', t: ['#sideNav a[href="/resources/pro-rata-calculator/"]'], side: true },
