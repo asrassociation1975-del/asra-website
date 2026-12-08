@@ -55,19 +55,22 @@
   var TOPIC_RULES = [
     ['Agent and producer licensing', /\b(agent|agents|producer|producers|broker|brokers|adjuster|adjusters|appraiser|navigator|continuing education|appointments?)\b/i],
     ['Consumer complaints and inquiries', /complaint|consumer|inquir|ombuds|hotline|public assistance|public information/i],
-    ['Premium and other taxes', /\btax|taxes\b/i],
-    ['Market conduct and compliance', /market (conduct|analysis|regulation)|conduct|antifraud compliance/i],
+    ['Taxes, fees and assessments', /\btax|taxes\b|\bfees?\b|assessment/i],
+    ['Market conduct and compliance', /market (conduct|analysis|regulation)|conduct|antifraud compliance|compliance/i],
     ['Company licensing and admission', /company|companies|insurer|admission|certificate of authority|licens|holding/i],
-    ['Captives, surplus lines and alternative risk', /captive|surplus|excess|non.?admitted|risk retention|risk purchasing|alternative risk|reciprocal/i],
-    ['Fraud and enforcement', /fraud|investigat|enforcement|criminal|special investigations/i],
+    ['Captives, surplus lines and risk management', /risk management|risk and resilience|risk fund|captive|surplus|excess|non.?admitted|risk retention|risk purchasing|alternative risk|reciprocal/i],
+    ['Fraud and enforcement', /inspector general|fraud|investigat|enforcement|criminal|special investigations/i],
     ['Legal and hearings', /counsel|legal|attorney|hearing|litigation/i],
-    ['Technology, data and SERFF', /serff|technolog|insurtech|innovation|statistic|\bdata\b|cyber|information system|\bit\b|e-?filing/i],
+    ['Technology, data and SERFF', /computer|information services|dp coordinator|serff|technolog|insurtech|innovation|statistic|\bdata\b|cyber|information system|\bit\b|e-?filing/i],
     ['Policy forms and rate filings', /\bform|rate|filing|product review/i],
     ['Life, health and annuities', /life|annuit|health|accident|medical|medicare|long.term care|dental|pharmac|benefit|senior|\bship\b|\bhmo\b|managed care/i],
     ['Property and casualty', /property|casualty|p&c|commercial|personal lines|auto|homeowner|workers|flood|crop|title|liability|marine/i],
-    ['Financial analysis and examinations', /financ|solvency|annual statement|examin|accounting|actuar|reinsur|deposit|statutory|receiver|rehabilitat|liquidat|audit|investment|risk.based|guaranty/i],
+    ['Financial analysis and examinations', /reserv|financ|solvency|annual statement|examin|accounting|actuar|reinsur|deposit|statutory|receiver|rehabilitat|liquidat|audit|investment|risk.based|guaranty/i],
     ['Legislative and public affairs', /legislat|public affairs|press|media|communications|government|policy|external affairs/i],
-    ['Regulations and rulemaking', /regulation|rule|bulletin|administrative/i]
+    ['Regulations and rulemaking', /regulatory|regulation|rule|bulletin/i],
+    ['NAIC liaison', /naic/i],
+    ['Commissioner and leadership', /commissioner|executive/i],
+    ['Administration and operations', /administrat|operations|budget|human resources|personnel|comptroller|controller|records|docketing|right.to.know|customer service|agency services|outreach|email by division|office of/i]
   ];
   function topicOf(cat, title) {
     cat = String(cat || '').trim();
