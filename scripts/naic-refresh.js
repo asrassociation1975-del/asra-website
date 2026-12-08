@@ -11,6 +11,17 @@ window.__naic = { done: false, n: 0, error: '', result: '' };
   function lines(node) { var out = [], cur = ''; function flush() { var t = cur.replace(/\s+/g, ' ').trim(); if (t) out.push(t); cur = ''; } (function walk(n) { if (n.nodeType === 3) { cur += n.nodeValue; return; } if (n.nodeType !== 1) return; var t = String(n.tagName).toUpperCase(); if (SKIP.test(t)) return; var b = BLOCK.test(t); if (b) flush(); for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]); if (b) flush(); })(node); flush(); return out; }
   function linkBy(main, re) { var as = main.querySelectorAll('a'); for (var i = 0; i < as.length; i++) { if (re.test(as[i].textContent.trim())) return as[i].getAttribute('href') || ''; } return ''; }
   function clean(u) { u = String(u || '').trim(); if (!u) return ''; if (/^https?:\/\//i.test(u)) return u; if (u.charAt(0) === '/') return 'https://content.naic.org' + u; return 'http://' + u; }
+  function staffOf(doc) {
+    var out = [], lis = doc.querySelectorAll('section > ul > li');
+    [].slice.call(lis).forEach(function (li) {
+      var box = li.firstElementChild; if (!box) return; var ps = [].slice.call(box.children).filter(function (c) { return c.tagName === 'P'; });
+      if (ps.length !== 5 || /^Department$/i.test(ps[0].textContent.trim())) return;
+      var parts = ps[2].innerHTML.split(/<br\s*\/?>/i).map(function (x) { var d = doc.createElement('div'); d.innerHTML = x; return d.textContent.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+      var rec = { category: ps[1].textContent.replace(/\s+/g, ' ').trim(), name: parts[0] || '', title: parts.slice(1).join(', '), phone: ps[3].textContent.replace(/\s+/g, ' ').trim(), email: ps[4].textContent.replace(/\s+/g, ' ').trim() };
+      if (rec.name || rec.phone || rec.email) out.push(rec);
+    });
+    return out;
+  }
   function extract(doc) {
     var main = doc.querySelector('article.node') || doc.body, h3 = main.querySelector('h3'); if (!h3) return null;
     var state = h3.textContent.replace(/\s+/g, ' ').trim(), L = lines(main), si = L.indexOf(state); if (si < 0) return null;
@@ -33,7 +44,7 @@ window.__naic = { done: false, n: 0, error: '', result: '' };
     pushBlock();
     function ph(re) { for (var p = 0; p < phones.length; p++) if (re.test(phones[p].label)) return phones[p].value; return ''; }
     var dept = ''; for (var d = 0; d < addrs.length; d++) { if (addrs[d].name) { dept = addrs[d].name; break; } }
-    return { state: state, department: dept, commissioner: head[0] || '', title: head[1] || '', zone: zone, zoneRole: zoneRole, website: linkBy(main, /^Visit Website$/i), careersUrl: linkBy(main, /^Explore Careers$/i), addresses: addrs, phone: ph(/phone/i), fax: ph(/fax/i), bio: bio };
+    return { state: state, department: dept, commissioner: head[0] || '', title: head[1] || '', zone: zone, zoneRole: zoneRole, website: linkBy(main, /^Visit Website$/i), careersUrl: linkBy(main, /^Explore Careers$/i), addresses: addrs, phone: ph(/phone/i), fax: ph(/fax/i), bio: bio, staff: staffOf(doc) };
   }
   try {
     var ids = [].slice.call(document.querySelectorAll('#edit-field-contact-state-department-target-id option')).filter(function (o) { return o.value && o.value !== 'All'; }).map(function (o) { return [o.value, o.textContent.trim()]; });
@@ -44,7 +55,7 @@ window.__naic = { done: false, n: 0, error: '', result: '' };
     async function one(pair) {
       var id = pair[0], name = pair[1], url = LIST + '?field_contact_state_department_target_id=' + id, r = await fetch(url), doc = new DOMParser().parseFromString(await r.text(), 'text/html'), rec = extract(doc);
       if (!rec || rec.state !== name) throw new Error('Could not read ' + name);
-      out.push({ code: CODES[name] || '', state: name, kind: name === 'District of Columbia' ? 'District' : TERR.indexOf(name) > -1 ? 'Territory' : 'State', department: rec.department, commissioner: rec.commissioner, title: rec.title, zone: rec.zone, zoneRole: rec.zoneRole, website: clean(rec.website), phone: rec.phone, fax: rec.fax, addresses: rec.addresses, complaintUrl: clean(complaint[name]), careersUrl: clean(rec.careersUrl), bio: rec.bio, sourceUrl: 'https://content.naic.org' + url });
+      out.push({ code: CODES[name] || '', state: name, kind: name === 'District of Columbia' ? 'District' : TERR.indexOf(name) > -1 ? 'Territory' : 'State', department: rec.department, commissioner: rec.commissioner, title: rec.title, zone: rec.zone, zoneRole: rec.zoneRole, website: clean(rec.website), phone: rec.phone, fax: rec.fax, addresses: rec.addresses, staff: rec.staff, complaintUrl: clean(complaint[name]), careersUrl: clean(rec.careersUrl), bio: rec.bio, sourceUrl: 'https://content.naic.org' + url });
       window.__naic.n++;
     }
     for (var a = 0; a < ids.length; a += 4) await Promise.all(ids.slice(a, a + 4).map(one));
