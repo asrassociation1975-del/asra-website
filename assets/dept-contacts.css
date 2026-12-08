@@ -11,6 +11,7 @@
 .dc-sort:hover,.dc-sort.on{text-decoration:underline}
 .dc-sort:focus-visible,.dc-more:focus-visible{outline:3px solid #0b78bd;outline-offset:2px}
 .dc-chk{width:34px;text-align:center!important}
+.dc-table td[data-label="Phone"]{white-space:nowrap}
 .dc-sub{display:block;color:var(--muted);font-size:.82rem}
 .dc-none{color:var(--muted);font-style:italic}
 .dc-table a{color:#0b6aa8;text-decoration:underline}
