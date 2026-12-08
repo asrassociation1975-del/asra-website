@@ -569,8 +569,8 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
      About ASRA and For Members start open; every other group starts folded unless it holds the current page. Groups with no pages under them get no arrow. */
   var OPEN={};try{OPEN=JSON.parse(localStorage.getItem('asraSideOpen')||'{}')||{}}catch(e){OPEN={}}
   function keep(){try{localStorage.setItem('asraSideOpen',JSON.stringify(OPEN))}catch(e){}}
-  [].forEach.call(nav.querySelectorAll('.sidegrp'),function(g){
-    var h=g.querySelector(':scope > h2');if(!h)return;if(!g.querySelector(':scope > a'))return;
+  function wire(g){
+    var h=g.querySelector(':scope > h2');if(!h)return;if(!g.querySelector(':scope > a,:scope > details'))return;
     var linked=h.classList.contains('sidelink'),ctl=h;
     if(linked){
       ctl=document.createElement('button');ctl.type='button';ctl.className='sidecaret';
@@ -581,7 +581,25 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     var dflt=(name==='about asra'||name==='for members'),pref=OPEN[name];set(pref===undefined?!(dflt||g.querySelector('[aria-current="page"]')):!(pref||g.querySelector('[aria-current="page"]')));
     ctl.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();set(!g.classList.contains('shut'),true)});
     if(!linked)ctl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!g.classList.contains('shut'),true)}});
-  });
+  }
+  var NEWSG=null;
+  [].forEach.call(nav.querySelectorAll('.sidegrp'),function(g){if(g.querySelector('h2.sidelink a[href="/news/"]')){NEWSG=g;return}wire(g)});
+  /* Current Insurance News: a folding group of folding categories, each holding its stories with their dates. Built from the same weekly list as the news page. */
+  if(NEWSG){
+    var ORD=['Mergers and acquisitions','Legislative and regulatory','New products','Claims settlements and lawsuits','Everything else'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+    fetch('/assets/news.json').then(function(r){return r.json()}).then(function(d){
+      var items=d.items||[];
+      ORD.forEach(function(sec){
+        var rows=items.filter(function(i){return i.s===sec}).sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:0});if(!rows.length)return;
+        var det=mk('details','sidesub'),sm=mk('summary'),la=mk('a','',sec+' ('+rows.length+')');la.href='/news/#nw-'+sec.toLowerCase().replace(/[^a-z]+/g,'-');la.target='_blank';la.rel='noopener';
+        sm.appendChild(la);var cr=mk('span','caret');cr.setAttribute('aria-hidden','true');sm.appendChild(cr);det.appendChild(sm);
+        var sl=mk('div','subl');
+        rows.forEach(function(i){var p=i.d.split('-'),x=mk('a','',i.h);x.href=i.u;x.target='_blank';x.rel='noopener';x.appendChild(mk('span','sd',MO[+p[1]-1]+' '+(+p[2])+', '+p[0]));sl.appendChild(x)});
+        det.appendChild(sl);NEWSG.appendChild(det)});
+      wire(NEWSG);
+    }).catch(function(){});
+  }
   find.addEventListener('input',function(){nav.classList.toggle('filtering',!!find.value.trim())});
   if(!window.ASRA_PREVIEW){
     var cur=nav.querySelector('a[href="'+location.pathname+'"]');
