@@ -20,6 +20,9 @@
         db.setAttribute("data-u",i.u);ac.appendChild(db);ac.appendChild(el("span","nwmem","Members only. Sign in to join."));c.appendChild(ac);w.appendChild(c)});
       box.appendChild(w)});
     box.insertBefore(jb,box.firstChild);
+    /* Sections are built after the page loads, so a link from the side panel (/news/#nw-...) lands before they exist. Jump once they are in place. */
+    function toHash(){var h=location.hash.replace('#','');if(!h)return;var t=document.getElementById(h);if(t)t.scrollIntoView({block:'start'})}
+    toHash();setTimeout(toHash,250);
     var A=window.ASRAAuth;
     if(A&&A.configured&&A.onChange)A.onChange(function(u){
       var links=box.querySelectorAll("a.nwdisc");
