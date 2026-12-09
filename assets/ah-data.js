@@ -234,8 +234,14 @@
     $('ahdLine').onchange=function(){st.l=this.value;st.shown=25;render()};
     $('ahdMetric').onchange=function(){st.metric=this.value;if(this.value!=='lr'){st.sort=this.value;st.dir=-1}render()};
     var co=$('ahdCo'),t;
-    co.oninput=function(){clearTimeout(t);t=setTimeout(function(){var v=co.value.trim();var all=Object.create(null);D.lines.forEach(function(x){x.r.forEach(function(r){all[r[1]]=1})});if(all[v]){setCo(v)}else{st.co='';st.q=v;st.shown=25;render()}},220)};
-    $('ahdReset').onclick=function(){st.m='All';st.l='All';st.co='';st.q='';st.metric='p';st.sort='p';st.dir=-1;st.shown=25;co.value='';$('ahdMetric').value='p';render()};
+    co.oninput=function(){clearTimeout(t);t=setTimeout(function(){var v=co.value.trim();if(!v&&held)return;held='';var all=Object.create(null);D.lines.forEach(function(x){x.r.forEach(function(r){all[r[1]]=1})});if(all[v]){setCo(v)}else{st.co='';st.q=v;st.shown=25;render()}},220)};
+    /* Opening the box again shows the whole list: park the current pick as the placeholder, put it back if nothing new is chosen. */
+    var held='';
+    function open(){if(co.value){held=co.value;co.placeholder=held;co.value=''}}
+    co.addEventListener('mousedown',open);co.addEventListener('focus',open);
+    co.addEventListener('blur',function(){setTimeout(function(){if(!co.value&&held){co.value=held}co.placeholder='Type a carrier or NAIC code';held=''},150)});
+    co.addEventListener('keydown',function(e){if(e.key==='Escape'&&held){co.value=held;co.blur()}});
+    $('ahdReset').onclick=function(){st.m='All';st.l='All';st.co='';st.q='';st.metric='p';st.sort='p';st.dir=-1;st.shown=25;held='';co.value='';co.placeholder='Type a carrier or NAIC code';$('ahdMetric').value='p';render()};
     $('ahdTbl').addEventListener('click',function(e){var th=e.target.closest('th');if(th){var k=th.dataset.k;if(k==='i')return;if(st.sort===k)st.dir=-st.dir;else{st.sort=k;st.dir=(k==='name'?1:-1)}table(st._list);return}var a=e.target.closest('a.ahd-co');if(a)setCo(a.dataset.co)});
     $('ahdTbl').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='TH')e.target.click()});
     $('ahdMore25').onclick=function(){st.shown+=25;table(st._list)};
