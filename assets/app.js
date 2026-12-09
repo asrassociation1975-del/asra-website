@@ -583,8 +583,8 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     if(!linked)ctl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!g.classList.contains('shut'),true)}});
   }
   /* Keep the page list where the visitor left it when they open another page, so it does not jump back to the top. */
-  function saveY(){try{sessionStorage.setItem('asraSideY',String(nav.scrollTop))}catch(e){}}
-  function restoreY(){var y=0;try{y=parseInt(sessionStorage.getItem('asraSideY')||'0',10)||0}catch(e){}if(y>0)nav.scrollTop=y}
+  function saveY(){try{localStorage.setItem('asraSideY',String(nav.scrollTop))}catch(e){}}
+  function restoreY(){var y=0;try{y=parseInt(localStorage.getItem('asraSideY')||'0',10)||0}catch(e){}if(y>0)nav.scrollTop=y}
   nav.addEventListener('click',function(e){if(e.target.closest('a'))saveY()},true);
   window.addEventListener('pagehide',saveY);
   var NEWSG=null;
