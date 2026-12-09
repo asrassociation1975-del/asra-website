@@ -206,12 +206,12 @@
       var a = doc.createElement('a'); a.id = 'tourBtn'; a.className = 'tourbtn'; a.href = '#tour'; a.setAttribute('role', 'button');
       a.title = 'A quick guided tour of the site'; a.innerHTML = ICON + 'Take a Tour';
       var feat = nav.querySelector('a.forumfeat'), sug = nav.querySelector('a.sugbox'), contact = nav.querySelector('a[href="/contact/"]');
-      if (feat) nav.insertBefore(a, feat); else if (sug) nav.insertBefore(a, sug); else if (contact) nav.insertBefore(a, contact); else nav.appendChild(a);
+      if (contact && contact.nextSibling) nav.insertBefore(a, contact.nextSibling); else if (feat) nav.insertBefore(a, feat); else if (sug) nav.insertBefore(a, sug); else nav.appendChild(a);
     }
     if (nav && !doc.getElementById('joinBtn')) {
       var j = doc.createElement('a'); j.id = 'joinBtn'; j.className = 'joinbtn'; j.href = '/join/'; j.target = '_blank'; j.rel = 'noopener'; j.textContent = 'Join ASRA';
       var tb = doc.getElementById('tourBtn'), ct = nav.querySelector('a[href="/contact/"]');
-      if (tb && tb.nextSibling) nav.insertBefore(j, tb.nextSibling); else if (ct) nav.insertBefore(j, ct); else nav.appendChild(j);
+      var ft = nav.querySelector('a.forumfeat'), sg = nav.querySelector('a.sugbox'); if (ft) nav.insertBefore(j, ft); else if (sg) nav.insertBefore(j, sg); else if (ct) nav.insertBefore(j, ct.nextSibling); else nav.appendChild(j);
     }
     var sn = sideNav();
     if (sn && !doc.getElementById('tourBtnSide')) {
