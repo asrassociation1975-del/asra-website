@@ -55,3 +55,6 @@
 .ahd-busy{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .ahd-tip{display:inline-block;width:17px;height:17px;border-radius:50%;background:var(--goldlight);color:var(--navy);font-size:.75rem;font-weight:700;text-align:center;line-height:17px;cursor:help;margin-left:4px}
 @media (max-width:860px){.ahd-grid{grid-template-columns:1fr}.ahd-bar{position:static}.ahd-dl{margin-left:0}}
+/* Company table scrolls inside its card so the column headings stay in view */
+.ahd-tblcard .ahd-tw{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.ahd-t thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
