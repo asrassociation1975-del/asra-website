@@ -12,6 +12,7 @@
     'nav.main a.tourbtn svg{flex:none}',
     '.sidenav .tourbtn{display:none}',
     '@media(max-width:900px){.sidenav .tourbtn{display:flex;justify-content:center;width:100%;box-sizing:border-box;margin:0 0 10px;padding:9px 12px}}',
+    'nav.main .navbr{flex-basis:100%;height:0}@media(max-width:860px){nav.main .navbr{display:none}}',
     '@media(max-width:860px){nav.main a.tourbtn{justify-content:center;margin:6px 0}}',
     '#tourLayer{position:fixed;inset:0;z-index:100000;background:transparent}',
     '#tourSpot{position:fixed;z-index:100001;border-radius:8px;box-shadow:0 0 0 9999px rgba(8,22,40,.62),0 0 0 3px #f2c14e;pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}',
@@ -204,13 +205,13 @@
     if (nav && !doc.getElementById('tourBtn')) {
       var a = doc.createElement('a'); a.id = 'tourBtn'; a.className = 'tourbtn'; a.href = '#tour'; a.setAttribute('role', 'button');
       a.title = 'A quick guided tour of the site'; a.innerHTML = ICON + 'Take a Tour';
-      var sug = nav.querySelector('a.sugbox'), contact = nav.querySelector('a[href="/contact/"]');
-      if (sug && sug.nextSibling) nav.insertBefore(a, sug.nextSibling); else if (contact) nav.insertBefore(a, contact); else nav.appendChild(a);
+      var feat = nav.querySelector('a.forumfeat'), sug = nav.querySelector('a.sugbox'), contact = nav.querySelector('a[href="/contact/"]');
+      if (feat) nav.insertBefore(a, feat); else if (sug) nav.insertBefore(a, sug); else if (contact) nav.insertBefore(a, contact); else nav.appendChild(a);
     }
     if (nav && !doc.getElementById('joinBtn')) {
       var j = doc.createElement('a'); j.id = 'joinBtn'; j.className = 'joinbtn'; j.href = '/join/'; j.target = '_blank'; j.rel = 'noopener'; j.textContent = 'Join ASRA';
       var tb = doc.getElementById('tourBtn'), ct = nav.querySelector('a[href="/contact/"]');
-      if (ct) nav.insertBefore(j, ct); else if (tb && tb.nextSibling) nav.insertBefore(j, tb.nextSibling); else nav.appendChild(j);
+      if (tb && tb.nextSibling) nav.insertBefore(j, tb.nextSibling); else if (ct) nav.insertBefore(j, ct); else nav.appendChild(j);
     }
     var sn = sideNav();
     if (sn && !doc.getElementById('tourBtnSide')) {
