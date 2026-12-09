@@ -1,0 +1,25 @@
+/* Holiday theme for the Upcoming Events page: Hanukkah and Christmas. Applied only through December 31, 2026 by events-holiday.js. */
+.holiday .page-head{position:relative;overflow:hidden;background:linear-gradient(115deg,#0b2f57 0%,#14407a 45%,#7a1620 100%);border-bottom:0}
+.holiday .page-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,#c8102e 0 28px,#f2c14e 28px 40px,#1f7a3d 40px 68px,#f2c14e 68px 80px,#2a6fdb 80px 108px,#f2c14e 108px 120px)}
+.holiday .page-head .wrap{position:relative;z-index:2}
+.holiday .hol-greet{display:inline-block;margin:0 0 12px;padding:5px 14px;border:1px solid #f2c14e;border-radius:999px;color:#ffe7a3;font-size:.9rem;letter-spacing:.04em;background:rgba(0,0,0,.18)}
+.holiday .hol-art{position:absolute;right:4%;top:50%;transform:translateY(-50%);display:flex;gap:26px;align-items:flex-end;z-index:1;opacity:.95}
+.holiday .hol-art svg{height:112px;width:auto;display:block}
+.holiday .hol-flame{animation:holflick 1.6s ease-in-out infinite;transform-origin:50% 100%}
+.holiday .hol-flame:nth-child(2n){animation-delay:.4s}.holiday .hol-flame:nth-child(3n){animation-delay:.9s}
+@keyframes holflick{0%,100%{transform:scale(1,1);opacity:1}50%{transform:scale(.88,1.12);opacity:.85}}
+.holiday .hol-orn{animation:holtwinkle 2.2s ease-in-out infinite}.holiday .hol-orn:nth-child(2n){animation-delay:.7s}.holiday .hol-orn:nth-child(3n){animation-delay:1.3s}
+@keyframes holtwinkle{0%,100%{opacity:1}50%{opacity:.35}}
+.holiday .hol-snow{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.holiday .hol-snow i{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.8;animation:holfall linear infinite}
+@keyframes holfall{to{transform:translate3d(var(--dx,20px),240px,0)}}
+.holiday .evt{border:2px solid transparent;border-left-width:6px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#c8102e,#f2c14e 35%,#1f7a3d 65%,#2a6fdb) border-box;box-shadow:0 6px 22px rgba(11,47,87,.15);position:relative}
+.holiday .evtdate{background:#c8102e}
+.holiday .evt .eyebrow{color:#1f7a3d}
+.holiday .evt .btn{background:#1f7a3d;border-color:#1f7a3d;color:#fff}
+.holiday .evt .btn:hover{background:#c8102e;border-color:#c8102e}
+.hol-flash{display:inline-block;margin:0 0 12px;padding:6px 16px;border-radius:999px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.95rem;color:#fff;background:#c8102e;box-shadow:0 0 0 0 rgba(200,16,46,.6);animation:holflash 1s steps(1,end) infinite,holpulse 1.4s ease-out infinite}
+@keyframes holflash{0%{background:#c8102e;color:#fff}50%{background:#f2c14e;color:#7a1620}100%{background:#c8102e;color:#fff}}
+@keyframes holpulse{0%{box-shadow:0 0 0 0 rgba(242,193,78,.75)}100%{box-shadow:0 0 0 16px rgba(242,193,78,0)}}
+@media(max-width:760px){.holiday .hol-art{display:none}}
+@media(prefers-reduced-motion:reduce){.hol-flash,.holiday .hol-flame,.holiday .hol-orn{animation:none}.holiday .hol-snow{display:none}.hol-flash{background:#c8102e;color:#fff}}
