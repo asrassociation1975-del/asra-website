@@ -9,7 +9,7 @@
   function build(){
     var sorted=cards.slice().sort(byDate),groups=[],idx={};
     sorted.forEach(function(c){var k=mode==='date'?monthKey(c):c.getAttribute('data-cat'),g=idx[k];if(!g){g=idx[k]={k:k,label:mode==='date'?monthLabel(k):k,cards:[]};groups.push(g);}g.cards.push(c);});
-    if(mode==='cat')groups.sort(function(a,b){return a.label<b.label?-1:a.label>b.label?1:0;});
+    if(mode==='cat')groups.sort(function(a,b){return a.label.toLowerCase()<b.label.toLowerCase()?-1:a.label.toLowerCase()>b.label.toLowerCase()?1:0;});
     host.innerHTML='';
     groups.forEach(function(g){var h=document.createElement('h3');h.className='confgrp';h.textContent=g.label;var s=document.createElement('small');s.className='confn';h.appendChild(s);g._h=h;host.appendChild(h);g.cards.forEach(function(c){host.appendChild(c);});});
     host._g=groups;filter();
