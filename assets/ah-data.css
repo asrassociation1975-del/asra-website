@@ -31,7 +31,7 @@
 .ahd-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;min-width:0}
 .ahd-card h2{font-size:1.02rem;margin:0 0 2px;color:var(--navy)}
 .ahd-card p.ahd-note{margin:0 0 8px;font-size:.84rem;color:var(--muted)}
-.ahd-card.wide{grid-column:1/-1}
+.ahd-card.wide,.ahd-card.solo{grid-column:1/-1}.ahd-grid[hidden],.ahd-card[hidden],.ahd-kpis[hidden]{display:none}
 .ahd-cv{position:relative;height:300px}
 .ahd-cv.tall{height:420px}
 .ahd-prof{border:2px solid var(--gold);border-radius:12px;background:#f7fbfe;padding:16px;margin:0 0 16px}

@@ -15,7 +15,7 @@
 
   /* ---------- formatting ---------- */
   function money(n){var a=Math.abs(n),s=n<0?'-':'';if(a>=1e12)return s+'$'+(a/1e12).toFixed(2)+'T';if(a>=1e9)return s+'$'+(a/1e9).toFixed(1)+'B';if(a>=1e6)return s+'$'+(a/1e6).toFixed(1)+'M';if(a>=1e3)return s+'$'+(a/1e3).toFixed(0)+'K';return s+'$'+Math.round(a)}
-  function full(n){return '$'+Math.round(n).toLocaleString('en-US')}
+  function full(n){return (n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US')}
   function num(n){return Math.round(n).toLocaleString('en-US')}
   function short(n){var a=Math.abs(n);if(a>=1e9)return (n/1e9).toFixed(2)+'B';if(a>=1e6)return (n/1e6).toFixed(1)+'M';if(a>=1e3)return (n/1e3).toFixed(0)+'K';return String(Math.round(n))}
   function pct(n){return (isFinite(n)?n.toFixed(1):'0.0')+'%'}
@@ -42,6 +42,7 @@
   function fillLines(){var sel=$('ahdLine'),names=lineNames();if(st.l!=='All'&&names.indexOf(st.l)<0)st.l='All';sel.innerHTML='<option value="All">All product lines</option>'+names.map(function(n){return '<option'+(n===st.l?' selected':'')+'>'+esc(n)+'</option>'}).join('')}
   function fillCos(){var s={};D.lines.forEach(function(x){x.r.forEach(function(r){s[r[1]]=1})});$('ahdCoList').innerHTML=Object.keys(s).sort().map(function(n){return '<option value="'+esc(n)+'">'}).join('')}
 
+  function curCo(){return st.co?st._cos.filter(function(c){return c.name===st.co})[0]||null:null}
   function render(){
     setChips();fillLines();
     var lines=selLines(),tot=totals(lines),cos=companies(lines,tot);
@@ -49,56 +50,98 @@
     if(st.co)list=cos.filter(function(o){return o.name===st.co});
     else if(st.q){var q=st.q.toLowerCase();list=cos.filter(function(o){return o.name.toLowerCase().indexOf(q)>-1||String(o.naic)===st.q.trim()})}
     st._lines=lines;st._tot=tot;st._cos=cos;st._list=list;
-    $('ahdSum').textContent='Showing '+describe()+'. '+cos.length+' companies listed across '+lines.length+' product line '+(lines.length===1?'table':'tables')+'.';
-    kpis(tot,lines);
-    profile(cos);
-    drawCharts(lines,tot,cos);
-    table(list);
+    var o=curCo(),miss=!!st.co&&!o;
+    $('ahdSum').textContent='Showing '+describe()+'. '+(o?o.name+' is listed in '+o.n+' product line '+(o.n===1?'table':'tables')+' for this selection.':miss?'':cos.length+' companies listed across '+lines.length+' product line '+(lines.length===1?'table':'tables')+'.');
+    kpis(tot,lines,o,miss);
+    profile(o,miss);
+    drawCharts(lines,tot,list,o,miss);
+    $('ahdTbl').closest('section').hidden=!!st.co;
+    if(!st.co)table(list);
   }
-  function kpis(t,lines){
-    var k=[['Earned premium',money(t.p),full(t.p)],['Incurred claims',money(t.c),full(t.c)],['Loss ratio',pct(t.lr),'Incurred claims divided by earned premium'],['Covered lives',short(t.lv),num(t.lv)+(lines.length>1?' (added across lines)':'')],['Policies or certificates',short(t.pol),num(t.pol)]];
+  function kpis(t,lines,o,miss){
+    var k;
+    if(miss)k=[];
+    else if(o)k=[['Earned premium',money(o.p),full(o.p)],['Incurred claims',money(o.c),full(o.c)],['Loss ratio',pct(o.lr),'Incurred claims divided by earned premium'],['Share of selection',pct(o.share),'Of '+money(t.p)+' earned in this selection'],['Covered lives',short(o.lv),num(o.lv)+(o.n>1?' (added across lines)':'')]];
+    else k=[['Earned premium',money(t.p),full(t.p)],['Incurred claims',money(t.c),full(t.c)],['Loss ratio',pct(t.lr),'Incurred claims divided by earned premium'],['Covered lives',short(t.lv),num(t.lv)+(lines.length>1?' (added across lines)':'')],['Policies or certificates',short(t.pol),num(t.pol)]];
+    $('ahdKpis').hidden=!k.length;
     $('ahdKpis').innerHTML=k.map(function(x){return '<div class="ahd-kpi"><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+esc(x[2])+'</small></div>'}).join('');
   }
-  function profile(cos){
+  function profile(o,miss){
     var box=$('ahdProf');if(!st.co){box.hidden=true;box.innerHTML='';return}
-    var o=cos.filter(function(c){return c.name===st.co})[0];
-    if(!o){box.hidden=false;box.innerHTML='<button type="button" class="ahd-reset ahd-x" id="ahdProfX">Clear company</button><h2>'+esc(st.co)+'</h2><p>This company is not listed in the current market and product line. Try All markets and All product lines.</p>';$('ahdProfX').onclick=function(){setCo('')};return}
-    var rows=o.lines.slice().sort(function(a,b){return b.p-a.p});
     box.hidden=false;
-    box.innerHTML='<button type="button" class="ahd-reset ahd-x" id="ahdProfX">Clear company</button><h2>'+esc(o.name)+'</h2><p class="ahd-note">NAIC group or company code '+o.naic+'. Listed in '+o.n+' product line '+(o.n===1?'table':'tables')+' for this selection.</p>'+
-      '<div class="ahd-kpis"><div class="ahd-kpi"><span>Earned premium</span><b>'+money(o.p)+'</b><small>'+full(o.p)+'</small></div><div class="ahd-kpi"><span>Loss ratio</span><b>'+pct(o.lr)+'</b></div><div class="ahd-kpi"><span>Share of selection</span><b>'+pct(o.share)+'</b></div><div class="ahd-kpi"><span>Covered lives</span><b>'+short(o.lv)+'</b><small>'+num(o.lv)+'</small></div></div>'+
+    if(miss){box.innerHTML='<button type="button" class="ahd-reset ahd-x" id="ahdProfX">Clear company</button><h2>'+esc(st.co)+'</h2><p>This company is not listed in the current market and product line. Try All markets and All product lines.</p>';$('ahdProfX').onclick=function(){setCo('')};return}
+    var rows=o.lines.slice().sort(function(a,b){return b.p-a.p});
+    box.innerHTML='<button type="button" class="ahd-reset ahd-x" id="ahdProfX">Clear company</button><h2>'+esc(o.name)+'</h2><p class="ahd-note">NAIC group or company code '+o.naic+'. Rank and share are within each product line.</p>'+
       '<div class="ahd-tw"><table class="ahd-t"><thead><tr><th>Market</th><th>Product line</th><th>Rank</th><th>Earned premium</th><th>Loss ratio</th><th>Share of line</th><th>Covered lives</th></tr></thead><tbody>'+
       rows.map(function(r){return '<tr><td>'+r.m+'</td><td>'+esc(r.l)+'</td><td>'+r.rank+'</td><td>'+full(r.p)+'</td><td'+(r.lr>100?' class="ahd-hi"':'')+'>'+pct(r.lr)+'</td><td>'+pct(r.share)+'</td><td>'+num(r.lv)+'</td></tr>'}).join('')+'</tbody></table></div>';
     $('ahdProfX').onclick=function(){setCo('')};
   }
 
   /* ---------- charts ---------- */
+  /* Every chart follows the filters. A chart that would show a single bar or slice, or data the filters leave out, is hidden rather than shown with unrelated figures. */
   function logTick(v){var l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-9?(v>=1?v.toLocaleString('en-US'):String(+v.toPrecision(1))):''}
   var white={id:'ahdWhite',beforeDraw:function(c){var x=c.ctx;x.save();x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.restore()}};
   function mk(id,cfg){if(charts[id])charts[id].destroy();cfg.plugins=(cfg.plugins||[]).concat([white]);cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:{duration:350}},cfg.options||{});charts[id]=new Chart($(id),cfg);return charts[id]}
-  function drawCharts(lines,tot,cos){
+  function card(id,show){var s=$(id).closest('section');s.hidden=!show;if(!show&&charts[id]){charts[id].destroy();delete charts[id]}return show}
+  function layout(){var run=[],cards=[].slice.call(document.querySelectorAll('.ahd-grid > .ahd-card'));
+    cards.forEach(function(c){c.classList.remove('solo')});
+    function flush(){if(run.length%2)run[run.length-1].classList.add('solo');run=[]}
+    cards.forEach(function(c){if(c.hidden)return;if(c.classList.contains('wide'))flush();else run.push(c)});flush();
+    document.querySelector('.ahd-grid').hidden=!cards.some(function(c){return !c.hidden})}
+  function groupBy(rows,key){var m={};rows.forEach(function(r){var o=m[r[key]]||(m[r[key]]={k:r[key],p:0,c:0});o.p+=r.p;o.c+=r.c});return Object.keys(m).map(function(k){var o=m[k];o.lr=o.p?o.c/o.p*100:0;return o}).sort(function(a,b){return b.p-a.p})}
+  function drawCharts(lines,tot,list,o,miss){
     Chart.defaults.font.family="'PT Sans',system-ui,sans-serif";Chart.defaults.color='#3b4a57';
+    var who=o?o.name+', ':'';
+    /* rows to chart: the company's lines when one is chosen, otherwise every product line table in the selection */
+    var rows=miss?[]:o?o.lines.map(function(r){return {m:r.m,l:r.l,p:r.p,c:r.p*r.lr/100}}):lines.map(function(x){return {m:x.m,l:x.l,p:x.t[0],c:x.t[0]*x.t[1]/100}});
+    var bl=groupBy(rows,'l'),bm=groupBy(rows,'m');
+
+    /* five year trend: only published by market, so it shows only when no product line or company narrows the view */
     var tm=st.m==='All'?'All markets':st.m,tr=D.trend.filter(function(t){return t[0]===tm});
-    $('ahdTrendT').textContent='Five year trend, '+tm.toLowerCase();
-    mk('cTrend',{type:'bar',data:{labels:tr.map(function(t){return t[1]}),datasets:[{type:'bar',label:'Earned premium',data:tr.map(function(t){return t[2]/1e9}),backgroundColor:C.blue,borderRadius:6,yAxisID:'y',order:2},{type:'line',label:'Loss ratio',data:tr.map(function(t){return t[5]}),borderColor:C.gold,backgroundColor:C.gold,tension:.3,pointRadius:4,yAxisID:'y2',order:1}]},
-      options:{plugins:{tooltip:{callbacks:{label:function(c){return c.dataset.yAxisID==='y2'?' Loss ratio '+pct(c.raw):' Earned premium $'+c.raw.toFixed(1)+'B'}}}},scales:{y:{title:{display:true,text:'Earned premium ($ billions)'},beginAtZero:true},y2:{position:'right',title:{display:true,text:'Loss ratio %'},grid:{display:false},min:60,max:100}}}});
-    var bl=byLine(st.m==='All'?D.lines:D.lines.filter(function(x){return x.m===st.m}));
-    $('cLinesBox').style.height=Math.max(300,bl.length*24+60)+'px';
-    mk('cLines',{type:'bar',data:{labels:bl.map(function(o){return o.l}),datasets:[{label:'Earned premium',data:bl.map(function(o){return o.p/1e9}),backgroundColor:bl.map(function(o){return st.l==='All'||o.l===st.l?C.navy:'#c7d6e3'}),borderRadius:4}]},
-      options:{indexAxis:'y',onClick:function(e,els){if(els.length){var l=bl[els[0].index].l;st.l=st.l===l?'All':l;st.shown=25;render()}},onHover:function(e,els){e.native.target.style.cursor=els.length?'pointer':'default'},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var o=bl[c.dataIndex];return ' '+money(o.p)+' earned, loss ratio '+pct(o.lr)}}}},scales:{x:{type:'logarithmic',ticks:{callback:logTick},title:{display:true,text:'Earned premium ($ billions, log scale)'}},y:{ticks:{autoSkip:false,font:{size:11}}}}}});
-    var bm=byMarket(st.l==='All'?D.lines:D.lines.filter(function(x){return x.l===st.l})),mks=Object.keys(bm);
-    mk('cMix',{type:'doughnut',data:{labels:mks,datasets:[{data:mks.map(function(k){return bm[k]/1e9}),backgroundColor:mks.map(function(k){return MKT_COLORS[k]}),borderColor:'#fff',borderWidth:2}]},options:{cutout:'58%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){var s=mks.reduce(function(a,k){return a+bm[k]},0);return ' '+c.label+': $'+c.raw.toFixed(1)+'B ('+pct(bm[c.label]/s*100)+')'}}}}}});
-    $('cMixT').textContent='Premium by market, '+(st.l==='All'?'all product lines':st.l);
-    var key=st.metric,top=cos.slice().filter(function(o){return key!=='lr'||o.p>=1e6}).sort(function(a,b){return b[key]-a[key]}).slice(0,10);
-    $('cTopT').textContent='Top 10 companies by '+METRIC[key].toLowerCase()+(key==='lr'?' (at least $1M earned)':'');
-    mk('cTop',{type:'bar',data:{labels:top.map(function(o){return o.name}),datasets:[{label:METRIC[key],data:top.map(function(o){return key==='p'||key==='c'?o[key]/1e6:o[key]}),backgroundColor:top.map(function(o){return o.name===st.co?C.gold:C.teal}),borderRadius:4}]},
-      options:{indexAxis:'y',onClick:function(e,els){if(els.length)setCo(top[els[0].index].name)},onHover:function(e,els){e.native.target.style.cursor=els.length?'pointer':'default'},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var o=top[c.dataIndex];return ' '+money(o.p)+' earned, loss ratio '+pct(o.lr)+', '+short(o.lv)+' lives'}}}},scales:{x:{title:{display:true,text:key==='p'||key==='c'?METRIC[key]+' ($ millions)':key==='lr'?'Loss ratio %':METRIC[key]}},y:{ticks:{autoSkip:false,font:{size:11}}}}}});
-    var lrl=byLine(lines).slice(0,24);
-    mk('cLR',{type:'bar',data:{labels:lrl.map(function(o){return o.l}),datasets:[{label:'Loss ratio',data:lrl.map(function(o){return +o.lr.toFixed(1)}),backgroundColor:lrl.map(function(o){return o.lr>100?C.rust:o.lr>85?C.gold:C.teal}),borderRadius:4}]},
-      options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' Loss ratio '+pct(c.raw)}}}},scales:{y:{title:{display:true,text:'Loss ratio %'},beginAtZero:true},x:{ticks:{autoSkip:false,maxRotation:60,minRotation:35,font:{size:10}}}}}});
-    var sc=cos.filter(function(o){return o.p>=1e6}).sort(function(a,b){return b.p-a.p}).slice(0,60);
-    mk('cScat',{type:'bubble',data:{datasets:[{label:'Companies',data:sc.map(function(o){return{x:o.p/1e6,y:Math.max(-50,Math.min(250,o.lr)),r:Math.max(3,Math.min(18,Math.sqrt(o.lv)/120)),o:o}}),backgroundColor:sc.map(function(o){return o.name===st.co?'rgba(240,168,30,.9)':'rgba(8,120,184,.45)'}),borderColor:C.blue}]},
-      options:{onClick:function(e,els){if(els.length)setCo(sc[els[0].index].name)},onHover:function(e,els){e.native.target.style.cursor=els.length?'pointer':'default'},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var o=c.raw.o;return ' '+o.name+': '+money(o.p)+', loss ratio '+pct(o.lr)}}}},scales:{x:{type:'logarithmic',ticks:{callback:logTick},title:{display:true,text:'Earned premium ($ millions, log scale)'}},y:{title:{display:true,text:'Loss ratio % (shown between -50 and 250)'}}}}});
+    if(card('cTrend',st.l==='All'&&!st.co&&tr.length>1)){
+      $('ahdTrendT').textContent='Five year trend, '+tm.toLowerCase();
+      var lrs=tr.map(function(t){return t[5]}),lo=Math.floor(Math.min.apply(null,lrs)/5)*5-5,hi=Math.ceil(Math.max.apply(null,lrs)/5)*5+5;
+      mk('cTrend',{type:'bar',data:{labels:tr.map(function(t){return t[1]}),datasets:[{type:'bar',label:'Earned premium',data:tr.map(function(t){return t[2]/1e9}),backgroundColor:C.blue,borderRadius:6,yAxisID:'y',order:2},{type:'line',label:'Loss ratio',data:lrs,borderColor:C.gold,backgroundColor:C.gold,tension:.3,pointRadius:4,yAxisID:'y2',order:1}]},
+        options:{plugins:{tooltip:{callbacks:{label:function(c){return c.dataset.yAxisID==='y2'?' Loss ratio '+pct(c.raw):' Earned premium $'+c.raw.toFixed(1)+'B'}}}},scales:{y:{title:{display:true,text:'Earned premium ($ billions)'},beginAtZero:true},y2:{position:'right',title:{display:true,text:'Loss ratio %'},grid:{display:false},min:Math.max(0,lo),max:hi}}}});
+    }
+
+    /* market mix: only when every market is in view and more than one has premium */
+    if(card('cMix',st.m==='All'&&bm.length>1)){
+      $('cMixT').textContent=(o?o.name+' premium by market, ':'Premium by market, ')+(st.l==='All'?'all product lines':st.l);
+      var ms=bm.reduce(function(a,x){return a+x.p},0);
+      mk('cMix',{type:'doughnut',data:{labels:bm.map(function(x){return x.k}),datasets:[{data:bm.map(function(x){return x.p}),backgroundColor:bm.map(function(x){return MKT_COLORS[x.k]}),borderColor:'#fff',borderWidth:2}]},options:{cutout:'58%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){return ' '+c.label+': '+money(c.raw)+' ('+pct(c.raw/ms*100)+')'}}}}}});
+    }
+
+    /* premium by product line: only the lines in the selection, and only when there is more than one */
+    if(card('cLines',bl.length>1)){
+      var big=bl[0].p>=1e9,dv=big?1e9:1e6,unit=big?'billions':'millions';
+      $('cLinesT').textContent=o?o.name+' earned premium by product line':'Earned premium by product line';
+      $('cLinesBox').style.height=Math.max(260,bl.length*24+70)+'px';
+      mk('cLines',{type:'bar',data:{labels:bl.map(function(x){return x.k}),datasets:[{label:'Earned premium',data:bl.map(function(x){return Math.max(x.p/dv,1e-3)}),backgroundColor:C.navy,borderRadius:4}]},
+        options:{indexAxis:'y',onClick:function(e,els){if(els.length){st.l=bl[els[0].index].k;st.shown=25;$('ahdLine').value=st.l;render()}},onHover:function(e,els){e.native.target.style.cursor=els.length?'pointer':'default'},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var x=bl[c.dataIndex];return ' '+money(x.p)+' earned, loss ratio '+pct(x.lr)}}}},scales:{x:{type:'logarithmic',ticks:{callback:logTick},title:{display:true,text:'Earned premium ($ '+unit+', log scale)'}},y:{ticks:{autoSkip:false,font:{size:11}}}}}});
+    }
+
+    /* company charts: the companies in view; hidden once a single company is chosen */
+    var key=st.metric,top=list.filter(function(x){return key!=='lr'||x.p>=1e6}).sort(function(a,b){return b[key]-a[key]}).slice(0,10);
+    if(card('cTop',!st.co&&top.length>1)){
+      $('cTopT').textContent='Top '+top.length+' companies by '+METRIC[key].toLowerCase()+(key==='lr'?' (at least $1M earned)':'');
+      mk('cTop',{type:'bar',data:{labels:top.map(function(x){return x.name}),datasets:[{label:METRIC[key],data:top.map(function(x){return key==='p'||key==='c'?x[key]/1e6:x[key]}),backgroundColor:C.teal,borderRadius:4}]},
+        options:{indexAxis:'y',onClick:function(e,els){if(els.length)setCo(top[els[0].index].name)},onHover:function(e,els){e.native.target.style.cursor=els.length?'pointer':'default'},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var x=top[c.dataIndex];return ' '+money(x.p)+' earned, loss ratio '+pct(x.lr)+', '+short(x.lv)+' lives'}}}},scales:{x:{title:{display:true,text:key==='p'||key==='c'?METRIC[key]+' ($ millions)':key==='lr'?'Loss ratio %':METRIC[key]}},y:{ticks:{autoSkip:false,font:{size:11}}}}}});
+    }
+    var sc=list.filter(function(x){return x.p>=1e6}).sort(function(a,b){return b.p-a.p}).slice(0,60);
+    if(card('cScat',!st.co&&sc.length>1)){
+      mk('cScat',{type:'bubble',data:{datasets:[{label:'Companies',data:sc.map(function(x){return{x:x.p/1e6,y:Math.max(-50,Math.min(250,x.lr)),r:Math.max(3,Math.min(18,Math.sqrt(x.lv)/120)),o:x}}),backgroundColor:'rgba(8,120,184,.45)',borderColor:C.blue}]},
+        options:{onClick:function(e,els){if(els.length)setCo(sc[els[0].index].name)},onHover:function(e,els){e.native.target.style.cursor=els.length?'pointer':'default'},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var x=c.raw.o;return ' '+x.name+': '+money(x.p)+', loss ratio '+pct(x.lr)}}}},scales:{x:{type:'logarithmic',ticks:{callback:logTick},title:{display:true,text:'Earned premium ($ millions, log scale)'}},y:{title:{display:true,text:'Loss ratio % (shown between -50 and 250)'}}}}});
+    }
+
+    /* loss ratio by product line: same lines as above, only when there is more than one */
+    var lrl=bl.slice(0,24);
+    if(card('cLR',lrl.length>1)){
+      $('cLRT').textContent=o?o.name+' loss ratio by product line':'Loss ratio by product line';
+      mk('cLR',{type:'bar',data:{labels:lrl.map(function(x){return x.k}),datasets:[{label:'Loss ratio',data:lrl.map(function(x){return +x.lr.toFixed(1)}),backgroundColor:lrl.map(function(x){return x.lr>100?C.rust:x.lr>85?C.gold:C.teal}),borderRadius:4}]},
+        options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' Loss ratio '+pct(c.raw)}}}},scales:{y:{title:{display:true,text:'Loss ratio %'},beginAtZero:true},x:{ticks:{autoSkip:false,maxRotation:60,minRotation:35,font:{size:10}}}}}});
+    }
+    layout();
   }
 
   /* ---------- table ---------- */
@@ -119,8 +162,8 @@
   function busy(t){var b=$('ahdBusy');if(!t){b.hidden=true;[].forEach.call(document.querySelectorAll('.ahd-dl button'),function(x){x.disabled=false});return}b.textContent=t;b.hidden=false;[].forEach.call(document.querySelectorAll('.ahd-dl button'),function(x){x.disabled=true})}
   function fname(ext){var p=['ASRA A&H Industry Data 2025',st.m==='All'?'All markets':st.m,st.l==='All'?'All product lines':st.l];if(st.co)p.push(st.co);return p.join(' ').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim()+'.'+ext}
   function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
-  function imgs(jpg){return [['cTrend',$('ahdTrendT').textContent],['cLines','Earned premium by product line'],['cMix',$('cMixT').textContent],['cTop',$('cTopT').textContent],['cLR','Loss ratio by product line'],['cScat','Premium and loss ratio by company']].map(function(x){var c=charts[x[0]];return {t:x[1],src:jpg?c.toBase64Image('image/jpeg',.85):c.toBase64Image('image/png',1),w:c.width,h:c.height}})}
-  function kpiRows(){var t=st._tot,o=st.co&&st._cos.filter(function(c){return c.name===st.co})[0];if(o)return [[o.name+' earned premium',full(o.p)],[o.name+' incurred claims',full(o.c)],[o.name+' loss ratio',pct(o.lr)],[o.name+' share of selection',pct(o.share)],[o.name+' covered lives',num(o.lv)],['Selection earned premium',full(t.p)],['Selection loss ratio',pct(t.lr)]];return [['Earned premium',full(t.p)],['Incurred claims',full(t.c)],['Loss ratio',pct(t.lr)],['Covered lives',num(t.lv)],['Policies or certificates',num(t.pol)]]}
+  function imgs(jpg){return ['cTrend','cMix','cLines','cTop','cScat','cLR'].filter(function(id){return charts[id]&&!$(id).closest('section').hidden}).map(function(id){var c=charts[id];return {t:$(id).closest('section').querySelector('h2').textContent,src:jpg?c.toBase64Image('image/jpeg',.85):c.toBase64Image('image/png',1),w:c.width,h:c.height}})}
+  function kpiRows(){var t=st._tot,o=curCo();if(o)return [[o.name+' earned premium',full(o.p)],[o.name+' incurred claims',full(o.c)],[o.name+' loss ratio',pct(o.lr)],[o.name+' share of selection',pct(o.share)],[o.name+' covered lives',num(o.lv)],['Selection earned premium',full(t.p)],['Selection loss ratio',pct(t.lr)]];return [['Earned premium',full(t.p)],['Incurred claims',full(t.c)],['Loss ratio',pct(t.lr)],['Covered lives',num(t.lv)],['Policies or certificates',num(t.pol)]]}
   function topRows(n){return sorted(st._list).slice(0,n).map(function(o,i){return [i+1,o.name,o.naic,o.n,full(o.p),pct(o.lr),num(o.lv),pct(o.share)]})}
   var TOPHEAD=['#','Company','Code','Lines','Earned premium','Loss ratio','Covered lives','Share'];
   var today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
@@ -137,7 +180,7 @@
     var w3=XLSX.utils.aoa_to_sheet(det);w3['!cols']=[{wch:11},{wch:34},{wch:8},{wch:42},{wch:8},{wch:16},{wch:10},{wch:14},{wch:14},{wch:10}];XLSX.utils.book_append_sheet(wb,w3,'Company by line');
     var ln=[['Market','Product line','Earned premium','Incurred claims','Loss ratio %','Policies or certificates','Covered lives','Companies listed']].concat(st._lines.map(function(x){return [x.m,x.l,x.t[0],Math.round(x.t[0]*x.t[1]/100),x.t[1],x.t[2],x.t[3],x.r.length]}));
     var w4=XLSX.utils.aoa_to_sheet(ln);w4['!cols']=[{wch:11},{wch:34},{wch:16},{wch:16},{wch:10},{wch:14},{wch:14},{wch:10}];XLSX.utils.book_append_sheet(wb,w4,'Product lines');
-    var tr=[['Market','Year','Earned premium','Incurred claims','Change in contract reserves','Loss ratio %']].concat(D.trend.map(function(t){return t.slice()}));
+    var tr=[['Market','Year','Earned premium','Incurred claims','Change in contract reserves','Loss ratio %']].concat(D.trend.filter(function(t){return t[0]===(st.m==='All'?'All markets':st.m)}).map(function(t){return t.slice()}));
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(tr),'Five year trend');
     XLSX.writeFile(wb,fname('xlsx'));
   })}

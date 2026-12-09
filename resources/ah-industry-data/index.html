@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=PT+Sans:wght@400;700&family=Mrs+Saint+Delafield&family=Homemade+Apple&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/theme.css?v=20261209g">
-<link rel="stylesheet" href="/assets/ah-data.css?v=20261209b">
+<link rel="stylesheet" href="/assets/ah-data.css?v=20261209c">
 
 <link rel="alternate" type="application/rss+xml" title="ASRA Insights" href="/insights/feed.xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"A&H Industry Data","url":"https://www.asrassociation.com/resources/ah-industry-data/","description":"Interactive accident and health industry data for ASRA members: earned premium, claims, loss ratios and market share by product line and company, with charts and downloads.","applicationCategory":"BusinessApplication","operatingSystem":"Any","publisher":{"@type":"Organization","name":"American Special Risks Association","url":"https://www.asrassociation.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.asrassociation.com/"},{"@type":"ListItem","position":2,"name":"Resources","item":"https://www.asrassociation.com/resources/"},{"@type":"ListItem","position":3,"name":"A&H Industry Data","item":"https://www.asrassociation.com/resources/ah-industry-data/"}]}]}</script>
@@ -56,10 +56,10 @@
 <div class="ahd-grid">
 <section class="ahd-card"><h2 id="ahdTrendT">Five year trend</h2><p class="ahd-note">Earned premium and loss ratio, 2021 to 2025.</p><div class="ahd-cv"><canvas id="cTrend" role="img" aria-label="Five year earned premium and loss ratio"></canvas></div></section>
 <section class="ahd-card"><h2 id="cMixT">Premium by market</h2><p class="ahd-note">Share of earned premium written as individual, group and other business.</p><div class="ahd-cv"><canvas id="cMix" role="img" aria-label="Earned premium by market"></canvas></div></section>
-<section class="ahd-card wide"><h2>Earned premium by product line</h2><p class="ahd-note">Click a bar to focus on that product line. Click it again to show all lines.</p><div class="ahd-cv" id="cLinesBox"><canvas id="cLines" role="img" aria-label="Earned premium by product line"></canvas></div></section>
+<section class="ahd-card wide"><h2 id="cLinesT">Earned premium by product line</h2><p class="ahd-note">Click a bar to filter to that product line.</p><div class="ahd-cv" id="cLinesBox"><canvas id="cLines" role="img" aria-label="Earned premium by product line"></canvas></div></section>
 <section class="ahd-card"><h2 id="cTopT">Top 10 companies</h2><p class="ahd-note">Click a bar to open that company&rsquo;s profile.</p><div class="ahd-cv tall"><canvas id="cTop" role="img" aria-label="Top companies"></canvas></div></section>
 <section class="ahd-card"><h2>Premium and loss ratio by company</h2><p class="ahd-note">Each bubble is a carrier with at least $1 million earned. Bigger bubbles cover more lives. Click one to open its profile.</p><div class="ahd-cv tall"><canvas id="cScat" role="img" aria-label="Earned premium against loss ratio by company"></canvas></div></section>
-<section class="ahd-card wide"><h2>Loss ratio by product line</h2><p class="ahd-note">Green is 85% or lower, gold is above 85%, red is above 100%.</p><div class="ahd-cv"><canvas id="cLR" role="img" aria-label="Loss ratio by product line"></canvas></div></section>
+<section class="ahd-card wide"><h2 id="cLRT">Loss ratio by product line</h2><p class="ahd-note">Green is 85% or lower, gold is above 85%, red is above 100%.</p><div class="ahd-cv"><canvas id="cLR" role="img" aria-label="Loss ratio by product line"></canvas></div></section>
 </div>
 <section class="ahd-card ahd-tblcard"><h2 id="ahdTblT">Companies</h2><p class="ahd-note">Click a column to sort. Click a company to open its profile. Lines is how many product lines the company is listed in for this view. A loss ratio above 100% is shown in red.</p>
 <div class="ahd-tw"><table class="ahd-t" id="ahdTbl"></table></div>
@@ -86,6 +86,6 @@
 <script src="/assets/app.js?v=20261209j" defer></script><script src="/assets/tour.js?v=20261209k" defer></script>
 <script src="/assets/auth.js?v=20261209b" defer></script>
 <script src="/assets/members.js?v=20261209a" defer></script>
-<script src="/assets/ah-data.js?v=20261209b" defer></script>
+<script src="/assets/ah-data.js?v=20261209c" defer></script>
 </body>
 </html>
