@@ -1,5 +1,6 @@
 (function(){
   var q=document.getElementById('confq'),host=document.getElementById('confs');if(!q||!host)return;
+  var selM=document.getElementById('confMonth'),selC=document.getElementById('confCat'),rst=document.getElementById('confReset');
   var cards=[].slice.call(host.querySelectorAll('.conf')),cnt=document.getElementById('confcount'),mode='date';
   var bd=document.getElementById('confByDate'),bc=document.getElementById('confByCat');
   var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -18,10 +19,17 @@
     var v=q.value.trim().toLowerCase(),n=0;
     cards.forEach(function(c){var m=!v||c.textContent.toLowerCase().indexOf(v)>-1||(c.getAttribute('data-cat')||'').toLowerCase().indexOf(v)>-1;c.hidden=!m;if(m)n++;});
     (host._g||[]).forEach(function(g){var k=g.cards.filter(function(c){return!c.hidden}).length;g._h.hidden=!k;g._h.querySelector('.confn').textContent=k?'('+k+(k===1?' event)':' events)'):'';});
-    cnt.textContent=(v?(n+' of '+cards.length+' events match'):(cards.length+' events'))+', by '+(mode==='date'?'month and year, soonest first':'category');
+    cnt.textContent=((v||fm||fc)?(n+' of '+cards.length+' events match'):(cards.length+' events'))+', by '+(mode==='date'?'month and year, soonest first':'category');
   }
   function set(m){mode=m;bd.setAttribute('aria-pressed',m==='date'?'true':'false');bc.setAttribute('aria-pressed',m==='cat'?'true':'false');build();}
   cards.forEach(function(c){if(!c.querySelector('.catl')){var p=document.createElement('p');p.className='catl';p.textContent=c.getAttribute('data-cat')||'';var d=c.querySelector('.cd');if(d&&p.textContent)c.insertBefore(p,d);}});
   q.addEventListener('input',filter);bd.addEventListener('click',function(){set('date')});bc.addEventListener('click',function(){set('cat')});
+  (function(){
+    var mc={},cc={};cards.forEach(function(c){var k=monthKey(c),t=c.getAttribute('data-cat');mc[k]=(mc[k]||0)+1;cc[t]=(cc[t]||0)+1;});
+    Object.keys(mc).sort().forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=monthLabel(k)+' ('+mc[k]+')';selM.appendChild(o);});
+    Object.keys(cc).sort(function(a,b){a=a.toLowerCase();b=b.toLowerCase();return a<b?-1:a>b?1:0}).forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=t+' ('+cc[t]+')';selC.appendChild(o);});
+  })();
+  selM.addEventListener('change',filter);selC.addEventListener('change',filter);
+  rst.addEventListener('click',function(){q.value='';selM.value='';selC.value='';filter();});
   build();
 })();
