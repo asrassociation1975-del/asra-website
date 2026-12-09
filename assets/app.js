@@ -582,6 +582,11 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     ctl.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();set(!g.classList.contains('shut'),true)});
     if(!linked)ctl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!g.classList.contains('shut'),true)}});
   }
+  /* Keep the page list where the visitor left it when they open another page, so it does not jump back to the top. */
+  function saveY(){try{sessionStorage.setItem('asraSideY',String(nav.scrollTop))}catch(e){}}
+  function restoreY(){var y=0;try{y=parseInt(sessionStorage.getItem('asraSideY')||'0',10)||0}catch(e){}if(y>0)nav.scrollTop=y}
+  nav.addEventListener('click',function(e){if(e.target.closest('a'))saveY()},true);
+  window.addEventListener('pagehide',saveY);
   var NEWSG=null;
   [].forEach.call(nav.querySelectorAll('.sidegrp'),function(g){if(g.querySelector('h2.sidelink a[href="/news/"]')){NEWSG=g;return}wire(g)});
   /* Current Insurance News: a folding group of folding categories, each holding its stories with their dates. Built from the same weekly list as the news page. */
@@ -597,10 +602,11 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
         var sl=mk('div','subl');
         rows.forEach(function(i){var p=i.d.split('-'),x=mk('a','',i.h);x.href=i.u;x.target='_blank';x.rel='noopener';x.appendChild(mk('span','sd',MO[+p[1]-1]+' '+(+p[2])+', '+p[0]));sl.appendChild(x)});
         det.appendChild(sl);NEWSG.appendChild(det)});
-      wire(NEWSG);
+      wire(NEWSG);restoreY();
     }).catch(function(){});
   }
   find.addEventListener('input',function(){nav.classList.toggle('filtering',!!find.value.trim())});
+  restoreY();window.addEventListener('load',restoreY);
   if(!window.ASRA_PREVIEW){
     var cur=nav.querySelector('a[href="'+location.pathname+'"]');
     if(cur){[].forEach.call(nav.querySelectorAll('[aria-current]'),function(a){a.removeAttribute('aria-current')});cur.setAttribute('aria-current','page')}
