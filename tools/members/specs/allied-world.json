@@ -1,0 +1,45 @@
+{
+  "name": "Allied World",
+  "slug": "allied-world",
+  "group": "carrier",
+  "url": "https://alliedworldinsurance.com/products/usa-accident-health-ah/",
+  "aliases": ["allied world", "allied world insurance", "awac"],
+  "lead": "Allied World's U.S. Accident and Health unit writes business travel accident, scholastic travel, special risk, student accident, emergency services accident, entertainment risk and occupational accident coverage. Its programs serve multinational employers, schools and colleges, sponsors of organized activities, fire, EMS and law enforcement agencies, film and television productions, and motor carriers that work with independent drivers.",
+  "lines": ["Accident and health", "Special risk", "Travel"],
+  "listed": [
+    "Business travel accident for multinational corporations",
+    "Emergency services accident for fire, EMS, law enforcement and rescue squads",
+    "Entertainment risk, including guild production travel accident and international film blanket accident",
+    "Occupational accident for motor carriers, owner operators and independent contractors",
+    "Scholastic travel for students, faculty and exchange programs",
+    "Special risk accident for sponsored activities",
+    "Student accident for schools and districts"
+  ],
+  "serves": [
+    "emergency services agencies",
+    "film, television and entertainment productions",
+    "motor carriers and owner operators",
+    "multinational corporations",
+    "nonprofit organizations",
+    "schools, districts and educational institutions",
+    "sponsors of organized activities",
+    "students, faculty and exchange program participants"
+  ],
+  "topics": [
+    "accident-disability-insurance",
+    "accident-medical-expense-insurance",
+    "accidental-death-and-dismemberment",
+    "business-travel-accident",
+    "catastrophic-accident-insurance",
+    "corporate-and-business-travel-insurance",
+    "gig-worker-and-independent-contractor-occupational-accident",
+    "k12-student-accident-insurance",
+    "occupational-accident-insurance",
+    "participant-accident-and-special-risk",
+    "police-and-first-responder-accident",
+    "security-assistance-and-travel-alerts",
+    "student-travel-and-group-travel-accident",
+    "travel-assistance-and-medical-evacuation",
+    "trucking-occupational-accident"
+  ]
+}
