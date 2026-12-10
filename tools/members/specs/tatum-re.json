@@ -1,0 +1,65 @@
+{
+ "name": "Tatum Re",
+ "slug": "tatum-re",
+ "group": "broker",
+ "url": "https://tatumreinsurance.com/products/accident-and-health/",
+ "aliases": [
+  "tatum",
+  "tatum re",
+  "tatum reinsurance",
+  "tatum reinsurance intermediary"
+ ],
+ "seed_type": "Reinsurance Broker",
+ "lead": "Tatum Re (Tatum Reinsurance Intermediary) is a New Jersey licensed insurance and reinsurance intermediary and surplus lines broker in Red Bank. Its accident and health practice places accident, travel, disability and health business, from personal accident and business travel accident to medical stop loss style employer healthcare, HMO reinsurance and provider excess, on program, quota share, excess of loss and captive bases.",
+ "lines": [
+  "Accident and health",
+  "Medical stop loss",
+  "Special risk",
+  "Travel"
+ ],
+ "listed": [
+  "Accidental death and dismemberment",
+  "Business travel accident",
+  "Captive programs",
+  "Critical illness",
+  "Dental, vision and hearing",
+  "Employer healthcare",
+  "Evacuation and repatriation",
+  "Gap coverage",
+  "HMO reinsurance and provider excess",
+  "Limited medical and minimum essential coverage",
+  "Long term disability",
+  "Occupational accident and contingent liability",
+  "Personal accident",
+  "Professional sports",
+  "Short term medical",
+  "Student medical and accident",
+  "Student travel",
+  "Travel medical and accident"
+ ],
+ "serves": [
+  "government and commercial programs",
+  "groups seeking healthcare coverage",
+  "individuals needing large personal accident limits",
+  "insurers and reinsurers",
+  "underwriting managers"
+ ],
+ "topics": [
+  "accident-and-health-reinsurance",
+  "accidental-death-and-dismemberment",
+  "business-travel-accident",
+  "captive-and-group-captive-programs",
+  "critical-illness-insurance",
+  "excess-of-loss-reinsurance",
+  "gap-medical-insurance",
+  "managed-care-and-hmo-reinsurance",
+  "occupational-accident-insurance",
+  "personal-accident-insurance",
+  "professional-sports-and-athlete-disability",
+  "quota-share-reinsurance",
+  "reinsurance-broking-and-advisory",
+  "short-term-medical-insurance",
+  "student-travel-and-group-travel-accident",
+  "travel-assistance-and-medical-evacuation"
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "name": "Mutual of Omaha",
+ "slug": "mutual-of-omaha",
+ "group": "carrier",
+ "url": "https://www.mutualofomaha.com/employer-based-plans",
+ "aliases": [
+  "mutual of omaha",
+  "mutual omaha"
+ ],
+ "seed_type": "Carrier",
+ "lead": "Mutual of Omaha offers employer group benefits that include accident, critical illness, hospital indemnity, disability income, life, dental and paid family and medical leave. Its individual products include critical illness, cancer and heart attack or stroke coverage, accident only disability, long term care and Medicare supplement.",
+ "lines": [
+  "Accident and health"
+ ],
+ "listed": [
+  "Accident insurance for employees",
+  "Accident only disability",
+  "Cancer insurance",
+  "Critical illness insurance",
+  "Dental insurance",
+  "Disability income insurance",
+  "Heart attack and stroke insurance",
+  "Hospital indemnity insurance",
+  "Life insurance",
+  "Long term care",
+  "Medicare supplement",
+  "Paid family and medical leave"
+ ],
+ "serves": [
+  "employers and employees",
+  "individuals and families",
+  "seniors"
+ ],
+ "topics": [
+  "accident-disability-insurance",
+  "accident-insurance-for-employees",
+  "cancer-insurance",
+  "critical-illness-insurance",
+  "dental-and-vision-insurance",
+  "group-life-insurance",
+  "heart-attack-and-stroke-insurance",
+  "hospital-indemnity-insurance",
+  "long-term-and-group-disability-insurance",
+  "long-term-care-insurance",
+  "medicare-supplement-insurance",
+  "paid-family-and-medical-leave",
+  "supplemental-and-voluntary-health-benefits",
+  "voluntary-and-worksite-accident-insurance"
+ ]
+}

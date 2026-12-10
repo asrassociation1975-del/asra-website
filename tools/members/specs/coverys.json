@@ -1,0 +1,33 @@
+{
+ "name": "Coverys",
+ "slug": "coverys",
+ "group": "carrier",
+ "url": "https://www.coverys.com/Insurance",
+ "aliases": [
+  "coverys"
+ ],
+ "seed_type": "Carrier",
+ "lead": "Coverys is a medical liability insurance company that also writes employer stop loss, provider excess loss and Medicare contractual risk protection. It serves physicians, dentists and advanced practice clinicians, hospitals and health systems, outpatient facilities and accountable care organizations.",
+ "lines": [
+  "Medical stop loss"
+ ],
+ "listed": [
+  "Employer stop loss",
+  "Medical professional liability insurance",
+  "Medicare contractual risk protection",
+  "Provider excess loss insurance"
+ ],
+ "serves": [
+  "accountable care organizations",
+  "advanced practice providers",
+  "hospitals and health systems",
+  "outpatient facilities",
+  "physicians, surgeons and dentists",
+  "self funded employers"
+ ],
+ "topics": [
+  "executive-management-and-professional-liability",
+  "managed-care-and-hmo-reinsurance",
+  "medical-stop-loss-for-self-funded-employers"
+ ]
+}

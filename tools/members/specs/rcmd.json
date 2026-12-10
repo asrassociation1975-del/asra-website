@@ -1,0 +1,50 @@
+{
+ "name": "RCM&D",
+ "slug": "rcmd",
+ "group": "broker",
+ "url": "https://www.rcmd.com/service/special-risk-services",
+ "aliases": [
+  "rcm&d",
+  "rcm and d",
+  "rcmd",
+  "rcm d"
+ ],
+ "seed_type": "Broker",
+ "lead": "RCM&D is an employee owned risk management and insurance brokerage. Its Special Risk Division has served K12 and higher education clients for more than 50 years, covering student accident and health, intercollegiate sports, study abroad and travel, and accident programs for daycares, youth groups, sports teams, volunteers and community organizations.",
+ "lines": [
+  "Accident and health",
+  "Special risk",
+  "Travel"
+ ],
+ "listed": [
+  "Business travel accident",
+  "Employee benefits",
+  "Intercollegiate sports accident",
+  "Special risk services for schools, daycares, youth groups and sports teams",
+  "Student health and international student options",
+  "Study abroad and travel insurance",
+  "Third party administration"
+ ],
+ "serves": [
+  "colleges and universities",
+  "daycares",
+  "employers",
+  "K12 schools",
+  "sports teams and recreational associations",
+  "volunteer and community service organizations",
+  "youth groups"
+ ],
+ "topics": [
+  "business-travel-accident",
+  "child-care-and-day-care-accident-insurance",
+  "church-and-nonprofit-group-accident-insurance",
+  "college-and-university-student-accident",
+  "employee-benefits-brokerage-and-consulting",
+  "intercollegiate-and-college-sports-accident",
+  "international-student-and-scholar-health-insurance",
+  "k12-student-accident-insurance",
+  "sports-league-and-youth-organization-accident",
+  "student-travel-and-group-travel-accident",
+  "third-party-administration-and-claims-services"
+ ]
+}

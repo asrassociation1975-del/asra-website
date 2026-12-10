@@ -1,0 +1,41 @@
+{
+ "name": "Reuben Warner Associates",
+ "slug": "reuben-warner-associates",
+ "group": "broker",
+ "url": "https://rwarnerinc.com/",
+ "aliases": [
+  "reuben warner",
+  "reuben warner associates",
+  "r warner"
+ ],
+ "seed_type": "Broker",
+ "lead": "Reuben Warner Associates is an independently owned general agency, founded in 1946, that works only with insurance brokers, agents and consultants. It places business travel accident, AD&D, group out of country accident and sickness medical, statutory disability, occupational accident and participant accident programs.",
+ "lines": [
+  "Accident and health",
+  "Special risk",
+  "Travel"
+ ],
+ "listed": [
+  "Accidental death and dismemberment (carve out, voluntary and individual)",
+  "Business travel accident",
+  "Group out of country accident and sickness medical",
+  "Occupational accident",
+  "Participant accident programs",
+  "Statutory disability",
+  "Target risk"
+ ],
+ "serves": [
+  "insurance brokers, agents and consultants"
+ ],
+ "topics": [
+  "accidental-death-and-dismemberment",
+  "business-travel-accident",
+  "corporate-and-business-travel-insurance",
+  "occupational-accident-insurance",
+  "participant-accident-and-special-risk",
+  "personal-accident-insurance",
+  "short-term-disability-and-paid-leave",
+  "voluntary-and-worksite-accident-insurance",
+  "wholesale-brokerage"
+ ]
+}

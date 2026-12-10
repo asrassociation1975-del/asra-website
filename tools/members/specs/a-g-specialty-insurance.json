@@ -1,0 +1,50 @@
+{
+ "name": "A-G Specialty Insurance",
+ "slug": "a-g-specialty-insurance",
+ "group": "carrier",
+ "url": "https://agspecialtyinsurance.com/",
+ "aliases": [
+  "a-g administrators",
+  "a g administrators",
+  "ag administrators",
+  "a-g specialty insurance",
+  "a g specialty insurance"
+ ],
+ "seed_type": "TPA",
+ "lead": "A-G Specialty Insurance, known until 2024 as A-G Administrators, is a sports insurance specialist that designs and administers student and participant accident programs. It works with K12 schools, colleges and universities, youth sports clubs and leagues, camps, clinics, tournaments and national governing bodies, and handles its claims in house.",
+ "lines": [
+  "Accident and health",
+  "Special risk",
+  "Travel"
+ ],
+ "listed": [
+  "24 hour student AD&D",
+  "College sports student athlete accident plans (D1, D2 and D3, NAIA and two year colleges)",
+  "Club, league and travel sports coverage",
+  "Events, clinics, tournaments and sports camp coverage",
+  "K12 student accident insurance",
+  "National governing body sports insurance",
+  "NCAA post eligibility insurance",
+  "Sports risk management",
+  "Travel insurance for college sports"
+ ],
+ "serves": [
+  "agents and brokers",
+  "camps, clinics and tournaments",
+  "colleges and universities",
+  "K12 schools",
+  "national governing bodies",
+  "youth sports clubs and leagues"
+ ],
+ "topics": [
+  "accidental-death-and-dismemberment",
+  "camp-insurance",
+  "college-and-university-student-accident",
+  "intercollegiate-and-college-sports-accident",
+  "k12-student-accident-insurance",
+  "participant-accident-and-special-risk",
+  "sports-league-and-youth-organization-accident",
+  "student-travel-and-group-travel-accident",
+  "third-party-administration-and-claims-services"
+ ]
+}

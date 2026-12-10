@@ -1,0 +1,38 @@
+{
+ "name": "Academic HealthPlans",
+ "slug": "academic-healthplans",
+ "group": "broker",
+ "url": "https://www.ahpcare.com/",
+ "aliases": [
+  "academic health plans",
+  "academic healthplans",
+  "ahp"
+ ],
+ "seed_type": "Broker",
+ "lead": "Academic HealthPlans, part of Brown & Brown, provides consulting, brokerage and plan administration for college and university student health programs. Its work covers student medical plans, international student coverage, student athlete insurance, insurance waivers and telehealth.",
+ "lines": [
+  "Accident and health"
+ ],
+ "listed": [
+  "Data analytics consulting",
+  "Insurance waivers",
+  "International student coverage, including J-1 compliant options",
+  "Plan administration",
+  "Student athlete insurance (AHP Sports)",
+  "Student medical insurance",
+  "Telehealth for physical and behavioral health",
+  "Vision, dental and ancillary coverage"
+ ],
+ "serves": [
+  "colleges and universities",
+  "students"
+ ],
+ "topics": [
+  "benefits-administration-and-enrollment-technology",
+  "college-and-university-student-accident",
+  "dental-and-vision-insurance",
+  "intercollegiate-and-college-sports-accident",
+  "international-student-and-scholar-health-insurance",
+  "telemedicine"
+ ]
+}

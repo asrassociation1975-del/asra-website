@@ -1,0 +1,40 @@
+{
+ "name": "Meridian Management Group",
+ "slug": "meridian-management-group",
+ "group": "broker",
+ "url": "https://one80.com/programs/travel-accident-and-health/meridian-insurance-mgu/",
+ "aliases": [
+  "meridian",
+  "meridian management",
+  "meridian management group"
+ ],
+ "seed_type": "MGU",
+ "lead": "Meridian Management Group is a managing general underwriter that also offers consulting. Working in partnership with One80 Intermediaries, it represents insurers in travel, travel health and specialty lines, including leisure and international travel, special risk accident and health, evacuation and contractual liability plans.",
+ "lines": [
+  "Special risk",
+  "Travel"
+ ],
+ "listed": [
+  "Contractual liability plans",
+  "International travel insurance plans",
+  "International travel medical",
+  "Leisure travel insurance plans",
+  "Medical and security evacuation plans",
+  "Special risk A&H plans"
+ ],
+ "serves": [
+  "brokers, producers and marketers",
+  "insurance companies",
+  "reinsurance entities",
+  "service organizations",
+  "travel assistance companies"
+ ],
+ "topics": [
+  "leisure-and-personal-travel-insurance",
+  "managing-general-agent-and-underwriter-programs",
+  "participant-accident-and-special-risk",
+  "security-assistance-and-travel-alerts",
+  "travel-assistance-and-medical-evacuation",
+  "warranty-and-device-protection"
+ ]
+}

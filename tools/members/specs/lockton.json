@@ -1,0 +1,44 @@
+{
+ "name": "Lockton",
+ "slug": "lockton",
+ "group": "broker",
+ "url": "https://global.lockton.com/us/en/products-services/accident-health",
+ "aliases": [
+  "lockton"
+ ],
+ "seed_type": "Broker",
+ "lead": "Lockton's Accident and Health practice places personal accident and sickness, travel, evacuation and repatriation, critical illness, disability, key person and term life coverage. Clients range from individuals needing key person cover to multinational corporations with group programs, in any region.",
+ "lines": [
+  "Accident and health",
+  "Special risk",
+  "Travel"
+ ],
+ "listed": [
+  "Accidental death",
+  "Binding authorities",
+  "Credit card programs (personal accident, travel and purchase protection)",
+  "Dread disease and critical illness",
+  "Evacuation and repatriation programs",
+  "Key person coverage",
+  "Long term disability",
+  "Loss of license",
+  "Personal accident and sickness",
+  "Term life",
+  "Travel programs"
+ ],
+ "serves": [
+  "individuals",
+  "multinational corporations"
+ ],
+ "topics": [
+  "accidental-death-and-dismemberment",
+  "corporate-and-business-travel-insurance",
+  "credit-card-and-flight-travel-benefits",
+  "critical-illness-insurance",
+  "group-life-insurance",
+  "keyman-and-shareholder-protection",
+  "long-term-and-group-disability-insurance",
+  "personal-accident-insurance",
+  "travel-assistance-and-medical-evacuation"
+ ]
+}

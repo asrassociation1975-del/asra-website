@@ -1,0 +1,30 @@
+{
+ "name": "SCOR",
+ "slug": "scor",
+ "group": "carrier",
+ "url": "https://www.scor.com/en/our-solutions/life-health",
+ "aliases": [
+  "scor",
+  "scor life and health",
+  "scor global life"
+ ],
+ "seed_type": "Reinsurer",
+ "lead": "SCOR is a global reinsurer. Its Life and Health business supports insurers with protection, longevity and financial solutions reinsurance, along with underwriting, data analytics and other reinsurance services.",
+ "lines": [
+  "Accident and health"
+ ],
+ "listed": [
+  "Financial solutions",
+  "Longevity reinsurance",
+  "Protection reinsurance",
+  "Reinsurance services"
+ ],
+ "serves": [
+  "insurers",
+  "pension schemes"
+ ],
+ "topics": [
+  "accident-and-health-reinsurance",
+  "facultative-and-treaty-reinsurance"
+ ]
+}

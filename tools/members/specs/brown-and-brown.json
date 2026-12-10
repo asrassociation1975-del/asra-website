@@ -1,0 +1,41 @@
+{
+ "name": "Brown & Brown",
+ "slug": "brown-and-brown",
+ "group": "broker",
+ "url": "https://us.bbrown.com/industries/healthcare/accident-and-health-reinsurance-solutions/",
+ "aliases": [
+  "brown and brown",
+  "brown & brown",
+  "brown brown",
+  "bbrown"
+ ],
+ "seed_type": "Broker",
+ "lead": "Brown & Brown is an insurance brokerage, wholesale and programs organization. Its healthcare reinsurance team places life, accident, supplemental health, disability and health reinsurance for MGUs, insurers and health plans, and its benefits practice offers accident and health programs including business travel accident.",
+ "lines": [
+  "Accident and health",
+  "Medical stop loss",
+  "Travel"
+ ],
+ "listed": [
+  "Absence management and non medical benefits",
+  "Accident and health reinsurance",
+  "Business travel accident insurance",
+  "Managed care and stop loss insurance",
+  "Medical professional liability"
+ ],
+ "serves": [
+  "employers",
+  "health plans",
+  "insurance companies",
+  "managing general underwriters"
+ ],
+ "topics": [
+  "absence-and-leave-management",
+  "accident-and-health-reinsurance",
+  "business-travel-accident",
+  "employee-benefits-brokerage-and-consulting",
+  "managed-care-and-hmo-reinsurance",
+  "medical-stop-loss-for-self-funded-employers",
+  "reinsurance-broking-and-advisory"
+ ]
+}

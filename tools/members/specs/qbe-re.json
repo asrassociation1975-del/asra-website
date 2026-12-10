@@ -1,0 +1,31 @@
+{
+ "name": "QBE Re",
+ "slug": "qbe-re",
+ "group": "carrier",
+ "url": "https://qbere.com/",
+ "aliases": [
+  "qbe",
+  "qbe re",
+  "qbe reinsurance"
+ ],
+ "seed_type": "Reinsurer",
+ "lead": "QBE Re is the reinsurance division of QBE Insurance Group. It writes property, casualty, accident and health, specialty and life reinsurance, and has a dedicated accident and health team in London and a North America health practice.",
+ "lines": [
+  "Accident and health"
+ ],
+ "listed": [
+  "Accident and health reinsurance",
+  "Casualty reinsurance",
+  "Life reinsurance",
+  "Property reinsurance",
+  "Specialty reinsurance"
+ ],
+ "serves": [
+  "insurers and reinsurers",
+  "reinsurance brokers"
+ ],
+ "topics": [
+  "accident-and-health-reinsurance",
+  "facultative-and-treaty-reinsurance"
+ ]
+}

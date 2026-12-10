@@ -1,0 +1,32 @@
+{
+ "name": "The Sahner Group",
+ "slug": "the-sahner-group",
+ "group": "broker",
+ "url": "https://www.thesahnergroup.com/",
+ "aliases": [
+  "sahner",
+  "the sahner group",
+  "sahner group"
+ ],
+ "seed_type": "Service Provider",
+ "lead": "The Sahner Group is a travel insurance consulting firm in Brooklyn, New York, led by Kelly Sahner, a former chief commercial officer at a large travel insurance carrier and administrator. It helps tour operators, online travel agencies and other travel companies with program audits, RFPs, staff training, ongoing advice and state licensing.",
+ "lines": [
+  "Travel"
+ ],
+ "listed": [
+  "Ongoing advisory",
+  "Program audits",
+  "Regulatory oversight and state licensing support",
+  "RFP management",
+  "Staff training"
+ ],
+ "serves": [
+  "online travel agencies",
+  "tour operators",
+  "travel organizations"
+ ],
+ "topics": [
+  "leisure-and-personal-travel-insurance",
+  "risk-management-and-consulting"
+ ]
+}

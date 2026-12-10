@@ -1,0 +1,31 @@
+{
+ "name": "Newfront",
+ "slug": "newfront",
+ "group": "broker",
+ "url": "https://www.newfront.com/total-rewards",
+ "aliases": [
+  "newfront",
+  "newfront insurance",
+  "wtw/newfront insurance"
+ ],
+ "seed_type": "Broker",
+ "lead": "Newfront is an insurance brokerage whose employee benefits team combines consultants, compliance specialists and benefits technology for clients of all sizes. Its total rewards practice covers plan design, benefits administration support, ERISA and ACA compliance, and a benefits platform for HR teams and employees.",
+ "lines": [
+  "Accident and health"
+ ],
+ "listed": [
+  "Benefits compliance (ERISA, ACA, COBRA)",
+  "Benefits technology for HR teams and employees",
+  "Employee benefits consulting",
+  "Total rewards strategy"
+ ],
+ "serves": [
+  "employers of all sizes",
+  "HR teams",
+  "schools"
+ ],
+ "topics": [
+  "benefits-administration-and-enrollment-technology",
+  "employee-benefits-brokerage-and-consulting"
+ ]
+}

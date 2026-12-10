@@ -1,0 +1,42 @@
+{
+ "name": "WTW (Willis Towers Watson)",
+ "slug": "wtw",
+ "group": "broker",
+ "url": "https://www.wtwco.com/en-gb/solutions/services/accident-and-health",
+ "aliases": [
+  "willis",
+  "willis towers watson",
+  "wtw",
+  "wtwco"
+ ],
+ "seed_type": "Broker",
+ "lead": "WTW's Accident and Health team provides specialist broking and advisory services to protect employees and travelers, placing about $1 billion of premium a year with A&H markets worldwide. Its work covers personal accident, business travel, evacuation and repatriation, critical illness, life cover and crisis support.",
+ "lines": [
+  "Accident and health",
+  "Special risk",
+  "Travel"
+ ],
+ "listed": [
+  "Business travel",
+  "Critical illness",
+  "Evacuation and repatriation",
+  "Group and term life",
+  "Mental health support",
+  "Personal accident",
+  "Risk consulting and crisis support (Alert:24)",
+  "Trip cancellation and interruption"
+ ],
+ "serves": [
+  "employers with traveling and international staff",
+  "multinational corporations"
+ ],
+ "topics": [
+  "business-travel-accident",
+  "corporate-and-business-travel-insurance",
+  "critical-illness-insurance",
+  "group-life-insurance",
+  "kidnap-ransom-and-crisis-response",
+  "personal-accident-insurance",
+  "travel-assistance-and-medical-evacuation"
+ ]
+}

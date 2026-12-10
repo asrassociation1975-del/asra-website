@@ -1,0 +1,36 @@
+{
+ "name": "One80 Intermediaries",
+ "slug": "one80-intermediaries",
+ "group": "broker",
+ "url": "https://one80.com/programs/travel-accident-and-health/",
+ "aliases": [
+  "one80",
+  "one80 intermediaries",
+  "one 80"
+ ],
+ "seed_type": "Broker",
+ "lead": "One80 Intermediaries is a wholesale brokerage and program business. Its Travel and Accident and Health practice brings together Co-Ordinated Benefit Plans as a TPA, Equinox as a reinsurance MGU and Meridian as an insurance MGU for travel, travel health and specialty products.",
+ "lines": [
+  "Accident and health",
+  "Special risk",
+  "Travel"
+ ],
+ "listed": [
+  "Co-Ordinated Benefit Plans (TPA)",
+  "Equinox (reinsurance MGU)",
+  "Meridian (insurance MGU)",
+  "Travel and accident and health claims"
+ ],
+ "serves": [
+  "brokers and producers",
+  "insurance companies",
+  "reinsurers"
+ ],
+ "topics": [
+  "accident-and-health-reinsurance",
+  "leisure-and-personal-travel-insurance",
+  "managing-general-agent-and-underwriter-programs",
+  "third-party-administration-and-claims-services",
+  "wholesale-brokerage"
+ ]
+}

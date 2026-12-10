@@ -1,0 +1,41 @@
+{
+ "name": "SiriusPoint",
+ "slug": "siriuspoint",
+ "group": "carrier",
+ "url": "https://www.siriuspt.com/special-risk-accident-insurance/",
+ "aliases": [
+  "sirius",
+  "sirius point",
+  "siriuspoint"
+ ],
+ "seed_type": "Reinsurer",
+ "lead": "SiriusPoint's Accident and Health team offers special risk accident products, including participant accident and K12 student accident coverage, through program management and underwriting partners. It serves K12 schools, higher education, amateur sports, camps, civic groups, employer groups, associations and affinity groups.",
+ "lines": [
+  "Accident and health",
+  "Special risk"
+ ],
+ "listed": [
+  "K12 student accident insurance",
+  "Participant accident insurance",
+  "Special risk accident insurance"
+ ],
+ "serves": [
+  "amateur sports",
+  "associations and affinity groups",
+  "camps",
+  "civic groups",
+  "employer groups",
+  "higher education",
+  "K12 schools"
+ ],
+ "topics": [
+  "affinity-and-association-benefit-programs",
+  "camp-insurance",
+  "church-and-nonprofit-group-accident-insurance",
+  "college-and-university-student-accident",
+  "k12-student-accident-insurance",
+  "managing-general-agent-and-underwriter-programs",
+  "participant-accident-and-special-risk",
+  "sports-league-and-youth-organization-accident"
+ ]
+}

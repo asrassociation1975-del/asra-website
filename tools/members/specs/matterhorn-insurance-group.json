@@ -1,0 +1,35 @@
+{
+ "name": "Matterhorn Insurance Group",
+ "slug": "matterhorn-insurance-group",
+ "group": "broker",
+ "url": "https://www.matterhornprotects.com/",
+ "aliases": [
+  "matterhorn",
+  "matterhorn insurance group",
+  "matterhorn protects"
+ ],
+ "seed_type": "MGA",
+ "lead": "Matterhorn Insurance Group is a specialty managing general agency that works with brokers on transportation, sports and recreation, entertainment and events, and travel risks. Its programs include athletics and fitness, trucking and fleet, production, and trip, group and business travel coverage.",
+ "lines": [
+  "Special risk",
+  "Travel"
+ ],
+ "listed": [
+  "Athletics and fitness",
+  "Entertainment and events (production)",
+  "Travel: trip, group and business",
+  "Trucking and fleet"
+ ],
+ "serves": [
+  "specialty insurance brokers",
+  "sports and recreation organizations"
+ ],
+ "topics": [
+  "corporate-and-business-travel-insurance",
+  "event-cancellation-and-special-events-insurance",
+  "leisure-and-personal-travel-insurance",
+  "managing-general-agent-and-underwriter-programs",
+  "sports-league-and-youth-organization-accident",
+  "student-travel-and-group-travel-accident"
+ ]
+}
