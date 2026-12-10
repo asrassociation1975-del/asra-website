@@ -23,6 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px max(4vw,16px) 10px;border-bottom:1px solid var(--line)}
 .tally{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .big{font-size:34px;font-weight:800;color:var(--navy)}:root[data-theme=dark] .big{color:#fff}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#fff}}
+.st{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:56px}.st[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}.st span:last-child{font-size:14px;font-weight:600;color:var(--mut)}.of{font-size:14px;color:var(--mut)}
 .meter{flex:1 1 160px;height:12px;border-radius:99px;background:var(--ice);overflow:hidden;align-self:center}.meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
 input[type=search],.wi input{width:100%;font:inherit;font-size:18px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -38,7 +39,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-o
 <p>ASRA Holiday Networking Event, December 10, 2026, Stout NYC</p><p>173 registrations, 170 people. Jim Reilly, Frank Scalia and Manuel Almenara each registered twice.</p>
 </header>
 <div class="bar">
-<div class="tally"><span class="big" id="nIn">0</span><span id="nOf">of 0 arrived</span><span class="meter" aria-hidden="true"><i id="meter"></i></span></div>
+<div class="tally"><button type="button" class="st" data-f="in"><span class="big" id="nIn">0</span><span>Arrived</span></button><button type="button" class="st" data-f="no"><span class="big" id="nTo">0</span><span>Not here yet</span></button><span id="nOf" class="of">of 0</span><span class="meter" aria-hidden="true"><i id="meter"></i></span></div>
 <input id="q" type="search" placeholder="Search by name or company" autocomplete="off" aria-label="Search guests">
 <div class="chips" id="chips"></div>
 <button type="button" id="walkBtn" class="walkb">+ Arrived but not registered</button>
@@ -89,7 +90,7 @@ const all = () => PEOPLE.concat(WALK.map(w => Object.assign({ walk: true }, w)))
 const tm = iso => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
 function render() {
   const list = all(), n = list.filter(p => IN[p.id]).length;
-  $('#nIn').textContent = n; $('#nOf').textContent = 'of ' + list.length + ' arrived'; $('#meter').style.width = (list.length ? n / list.length * 100 : 0) + '%';
+  $('#nIn').textContent = n; $('#nOf').textContent = 'of ' + list.length; $('#nTo').textContent = list.length - n; document.querySelectorAll('.st').forEach(s => s.setAttribute('aria-pressed', f === s.dataset.f)); $('#meter').style.width = (list.length ? n / list.length * 100 : 0) + '%';
   $('#chips').innerHTML = [['all', 'Everyone (' + list.length + ')'], ['no', 'Not here yet (' + (list.length - n) + ')'], ['in', 'Arrived (' + n + ')']].map(c => '<button type="button" data-f="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '</button>').join('');
   const w = $('#q').value.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = list.filter(p => (f === 'all' || (f === 'in') === !!IN[p.id]) && w.every(x => (p.first + ' ' + p.last + ' ' + p.company + ' ' + (p.aka || '') + ' ' + (p.note || '')).toLowerCase().includes(x)));
@@ -102,7 +103,7 @@ async function mark(id, on) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.go'); if (b) mark(b.dataset.id, !IN[b.dataset.id]);
-  const c = e.target.closest('[data-f]'); if (c) { f = c.dataset.f; render(); }
+  const c = e.target.closest('[data-f]'); if (c) { f = c.dataset.f; $('#q').value = ''; render(); window.scrollTo({ top: 0 }); }
 });
 $('#q').addEventListener('input', render);
 $('#walkBtn').addEventListener('click', () => { const d = $('#wiD'); d.open = true; const q = $('#q').value.trim(); if (q && !$('#wfn').value) $('#wfn').value = q; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#wfn').focus(), 300); });
