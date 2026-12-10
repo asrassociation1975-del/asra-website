@@ -1,4 +1,4 @@
--- ASRA Fino’s Member Forum, social style feed with collapsible reply chains. Run once in the Supabase SQL editor.
+-- ASRA Member Forum, social style feed with collapsible reply chains. Run once in the Supabase SQL editor.
 create table if not exists public.forum_messages (
   id uuid primary key default gen_random_uuid(),
   parent_id uuid references public.forum_messages(id) on delete cascade,
@@ -31,7 +31,7 @@ create policy "members can upload forum photos" on storage.objects for insert to
 
 -- The original welcome thread
 insert into public.forum_messages (id, parent_id, body, author_name, created_at) values
- ('00000000-0000-4000-8000-000000000001', null, '<p><strong>Hello fellow ASRA Members!</strong></p><p>Introducing Fino’s Member Forum – a dedicated space for industry professionals to connect, share insights, and collaborate. Engage in discussions, ask questions, and exchange ideas with fellow members to stay informed and strengthen your network. Join the conversation today!</p>', 'asrassociation@outlook.com', now() - interval '380 days'),
+ ('00000000-0000-4000-8000-000000000001', null, '<p><strong>Hello fellow ASRA Members!</strong></p><p>Introducing our Member Forum – a dedicated space for industry professionals to connect, share insights, and collaborate. Engage in discussions, ask questions, and exchange ideas with fellow members to stay informed and strengthen your network. Join the conversation today!</p>', 'asrassociation@outlook.com', now() - interval '380 days'),
  ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001', '<p>Great feature Jamie! A wonderful way to share ideas, job openings, etc.</p>', 'Kathleen Russo', now() - interval '379 days'),
  ('00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000001', '<p>Thanks Kathleen. It’s great to have a place where ASRA members can come and collaborate!</p>', 'asrassociation@outlook.com', now() - interval '379 days' + interval '1 hour')
 on conflict (id) do nothing;

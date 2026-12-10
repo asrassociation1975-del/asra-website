@@ -1,4 +1,4 @@
-/* Fino’s Member Forum: a social style feed with rich posts, photos, links, likes and collapsible reply chains.
+/* ASRA Member Collaboration Forum: a social style feed with rich posts, photos, links, likes and collapsible reply chains.
    Works with Supabase (see supabase/schema.sql). Without it the feed is read only. */
 (function(){
   var A=window.ASRAAuth,$=function(i){return document.getElementById(i)};
@@ -55,7 +55,7 @@
   /* ---------- seed (the original welcome thread) ---------- */
   var SEED=[
     {id:'seed1',parent_id:null,author_id:null,author_name:'asrassociation@outlook.com',created_at:new Date(Date.now()-380*DAY).toISOString(),
-     body:'<p><strong>Hello fellow ASRA Members!</strong></p><p>Introducing Fino’s Member Forum – a dedicated space for industry professionals to connect, share insights, and collaborate. Engage in discussions, ask questions, and exchange ideas with fellow members to stay informed and strengthen your network. Join the conversation today!</p>'},
+     body:'<p><strong>Hello fellow ASRA Members!</strong></p><p>Introducing our Member Forum – a dedicated space for industry professionals to connect, share insights, and collaborate. Engage in discussions, ask questions, and exchange ideas with fellow members to stay informed and strengthen your network. Join the conversation today!</p>'},
     {id:'seed2',parent_id:'seed1',author_id:null,author_name:'Kathleen Russo',created_at:new Date(Date.now()-379*DAY).toISOString(),
      body:'<p>Great feature Jamie! A wonderful way to share ideas, job openings, etc.</p>'},
     {id:'seed3',parent_id:'seed1',author_id:null,author_name:'asrassociation@outlook.com',created_at:new Date(Date.now()-379*DAY+3600000).toISOString(),

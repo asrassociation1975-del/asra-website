@@ -1,4 +1,4 @@
--- ASRA Board Desk. Run this once in the Supabase SQL editor (same project as the Fino’s Member Forum).
+-- ASRA Board Desk. Run this once in the Supabase SQL editor (same project as the Member Forum).
 -- Before running, change YOUR EMAIL near the bottom to the email you will sign in with as Master Admin.
 
 create table if not exists public.board_members (
