@@ -37,7 +37,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-o
 <p>ASRA Holiday Networking Event, December 10, 2026, Stout NYC</p><p>173 registrations, 170 people. Jim Reilly, Frank Scalia and Manuel Almenara each registered twice.</p>
 </header>
 <div class="bar">
-<div class="tally"><span class="big" id="nIn">0</span><span id="nOf">of 0 checked in</span><span class="meter" aria-hidden="true"><i id="meter"></i></span></div>
+<div class="tally"><span class="big" id="nIn">0</span><span id="nOf">of 0 arrived</span><span class="meter" aria-hidden="true"><i id="meter"></i></span></div>
 <input id="q" type="search" placeholder="Search by name or company" autocomplete="off" aria-label="Search guests">
 <div class="chips" id="chips"></div>
 <p class="note" id="mode">Connecting so everyone sees the same list...</p>
@@ -58,7 +58,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-o
 </style>
 <main class="list" id="list" aria-live="polite"></main>
 <section class="wi"><details><summary>Add a walk in who is not on the list</summary>
-<form id="wf"><input id="wfn" placeholder="First and last name" required autocomplete="off"><input id="wfc" placeholder="Company" autocomplete="off"><button class="add" type="submit">Add and check in</button></form>
+<form id="wf"><input id="wfn" placeholder="First and last name" required autocomplete="off"><input id="wfc" placeholder="Company" autocomplete="off"><button class="add" type="submit">Add and mark arrived</button></form>
 </details></section>
 <style>
 .rp{max-width:900px;margin:0 auto 40px;padding:0 max(4vw,16px)}
@@ -86,11 +86,11 @@ const all = () => PEOPLE.concat(WALK.map(w => Object.assign({ walk: true }, w)))
 const tm = iso => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
 function render() {
   const list = all(), n = list.filter(p => IN[p.id]).length;
-  $('#nIn').textContent = n; $('#nOf').textContent = 'of ' + list.length + ' checked in'; $('#meter').style.width = (list.length ? n / list.length * 100 : 0) + '%';
-  $('#chips').innerHTML = [['all', 'Everyone (' + list.length + ')'], ['no', 'Not here yet (' + (list.length - n) + ')'], ['in', 'Checked in (' + n + ')']].map(c => '<button type="button" data-f="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '</button>').join('');
+  $('#nIn').textContent = n; $('#nOf').textContent = 'of ' + list.length + ' arrived'; $('#meter').style.width = (list.length ? n / list.length * 100 : 0) + '%';
+  $('#chips').innerHTML = [['all', 'Everyone (' + list.length + ')'], ['no', 'Not here yet (' + (list.length - n) + ')'], ['in', 'Arrived (' + n + ')']].map(c => '<button type="button" data-f="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '</button>').join('');
   const w = $('#q').value.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = list.filter(p => (f === 'all' || (f === 'in') === !!IN[p.id]) && w.every(x => (p.first + ' ' + p.last + ' ' + p.company + ' ' + (p.aka || '') + ' ' + (p.note || '')).toLowerCase().includes(x)));
-  $('#list').innerHTML = rows.length ? rows.map(p => { const on = IN[p.id]; return '<div class="row' + (on ? ' in' : '') + '"><div class="who"><b>' + esc(p.first + ' ' + p.last) + '</b><span>' + esc([p.company, p.note, p.walk ? 'Walk in' : '', p.walk ? '' : (p.prior ? 'Returning' : 'First time'), on ? 'checked in ' + tm(on.at) : ''].filter(Boolean).join(' · ')) + '</span></div><button type="button" class="go" data-id="' + esc(p.id) + '">' + (on ? 'Checked in ✓' : 'Check in') + '</button></div>'; }).join('') : '<div class="empty">No one matches. Try part of the last name or the company, or add a walk in below.</div>';
+  $('#list').innerHTML = rows.length ? rows.map(p => { const on = IN[p.id]; return '<div class="row' + (on ? ' in' : '') + '"><div class="who"><b>' + esc(p.first + ' ' + p.last) + '</b><span>' + esc([p.company, p.note, p.walk ? 'Walk in' : '', p.walk ? '' : (p.prior ? 'Returning' : 'First time'), on ? 'arrived ' + tm(on.at) : ''].filter(Boolean).join(' · ')) + '</span></div><button type="button" class="go" data-id="' + esc(p.id) + '">' + (on ? 'Arrived ✓' : 'Arrived') + '</button></div>'; }).join('') : '<div class="empty">No one matches. Try part of the last name or the company, or add a walk in below.</div>';
 }
 async function mark(id, on) {
   if (on) IN[id] = { at: new Date().toISOString() }; else delete IN[id];
@@ -121,18 +121,18 @@ function report() {
   const tbl = arr => arr.length ? '<table><thead><tr><th>Name</th><th>Company</th><th>Attendee</th></tr></thead><tbody>' + arr.map(p => '<tr><td>' + esc(p.first + ' ' + p.last) + '</td><td>' + esc(p.company) + '</td><td>' + kind(p) + '</td></tr>').join('') + '</tbody></table>' : '<p>None.</p>';
   const rIn = ret.filter(p => IN[p.id]).length, fIn = first.filter(p => IN[p.id]).length;
   $('#rep').innerHTML = '<h2>Attendance report</h2><p style="margin:0;color:var(--mut)">ASRA Holiday Networking Event, December 10, 2026. Run ' + esc(new Date().toLocaleString('en-US')) + '.</p>'
-    + '<div class="kp"><div><b>' + reg.length + '</b><span>Registered people</span></div><div><b>' + done.length + '</b><span>Checked in, including walk ins</span></div><div><b>' + no.length + '</b><span>No shows (' + pct(no.length, reg.length) + ')</span></div><div><b>' + walk.length + '</b><span>Walk ins</span></div></div>'
-    + '<h3>First time versus returning attendees</h3><table><thead><tr><th></th><th class="n">Registered</th><th class="n">Checked in</th><th class="n">Show rate</th></tr></thead><tbody>'
+    + '<div class="kp"><div><b>' + reg.length + '</b><span>Registered people</span></div><div><b>' + done.length + '</b><span>Arrived, including walk ins</span></div><div><b>' + no.length + '</b><span>No shows (' + pct(no.length, reg.length) + ')</span></div><div><b>' + walk.length + '</b><span>Walk ins</span></div></div>'
+    + '<h3>First time versus returning attendees</h3><table><thead><tr><th></th><th class="n">Registered</th><th class="n">Arrived</th><th class="n">Show rate</th></tr></thead><tbody>'
     + '<tr><td>First time (no earlier ASRA event)</td><td class="n">' + first.length + '</td><td class="n">' + fIn + '</td><td class="n">' + pct(fIn, first.length) + '</td></tr>'
     + '<tr><td>Returning (came to an earlier ASRA event)</td><td class="n">' + ret.length + '</td><td class="n">' + rIn + '</td><td class="n">' + pct(rIn, ret.length) + '</td></tr></tbody></table>'
-    + '<h3>By company</h3><table><thead><tr><th>Company</th><th class="n">Registered</th><th class="n">Checked in</th><th class="n">No shows</th></tr></thead><tbody>' + coRows + '</tbody></table>'
-    + '<h3>Checked in (' + done.length + ')</h3>' + tbl(done) + '<h3>No shows (' + no.length + ')</h3>' + tbl(no)
+    + '<h3>By company</h3><table><thead><tr><th>Company</th><th class="n">Registered</th><th class="n">Arrived</th><th class="n">No shows</th></tr></thead><tbody>' + coRows + '</tbody></table>'
+    + '<h3>Arrived (' + done.length + ')</h3>' + tbl(done) + '<h3>No shows (' + no.length + ')</h3>' + tbl(no)
     + '<div class="acts"><button type="button" id="csv">Download spreadsheet</button><button type="button" id="prt">Print or save as PDF</button></div>';
   $('#rep').hidden = false;
 }
 function csv() {
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const rows = [['First', 'Last', 'Company', 'Attendee', 'Earlier ASRA events', 'Checked in', 'Time']].concat(all().map(p => [p.first, p.last, p.company, p.walk ? 'Walk in' : (p.prior ? 'Returning' : 'First time'), p.prior || 0, IN[p.id] ? 'Yes' : 'No', IN[p.id] ? tm(IN[p.id].at) : '']));
+  const rows = [['First', 'Last', 'Company', 'Attendee', 'Earlier ASRA events', 'Arrived', 'Time']].concat(all().map(p => [p.first, p.last, p.company, p.walk ? 'Walk in' : (p.prior ? 'Returning' : 'First time'), p.prior || 0, IN[p.id] ? 'Yes' : 'No', IN[p.id] ? tm(IN[p.id].at) : '']));
   const blob = new Blob([rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ASRA Holiday Party 2026 Attendance.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
@@ -159,7 +159,7 @@ db = {
   try {
     const c = window.ASRA_SUPABASE || {}; sb = window.supabase.createClient(c.url, c.anonKey);
     await pull();
-    $('#mode').textContent = 'Live: every check in shows up for everyone with this link.'; $('#mode').className = 'note';
+    $('#mode').textContent = 'Live: every arrival shows up for everyone with this link.'; $('#mode').className = 'note';
     setInterval(() => { if (!document.hidden) pull().catch(() => {}); }, 4000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pull().catch(() => {}); });
   } catch (e) {
