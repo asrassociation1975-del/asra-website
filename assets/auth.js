@@ -31,7 +31,7 @@
     var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
     s.onload=function(){
       A.client=window.supabase.createClient(cfg.url,cfg.anonKey);
-      A.client.auth.getSession().then(function(r){A.user=r.data.session?r.data.session.user:null;paint();emit();res();A.welcomeCheck();if(A.user&&!window.__asraNudge){window.__asraNudge=1;var nx=document.createElement('script');nx.src='/assets/profile-nudge.js?v=20261208a';document.head.appendChild(nx)}});
+      A.client.auth.getSession().then(function(r){A.user=r.data.session?r.data.session.user:null;paint();emit();res();A.welcomeCheck();if(A.user&&!window.__asraVip){window.__asraVip=1;var vx=document.createElement('script');vx.src='/assets/vip.js?v=20261210a';document.head.appendChild(vx)}if(A.user&&!window.__asraNudge){window.__asraNudge=1;var nx=document.createElement('script');nx.src='/assets/profile-nudge.js?v=20261208a';document.head.appendChild(nx)}});
       A.client.auth.onAuthStateChange(function(_e,sess){A.user=sess?sess.user:null;paint();emit()});
     };
     s.onerror=function(){A.configured=false;res()};
