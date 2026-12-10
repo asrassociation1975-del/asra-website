@@ -76,6 +76,8 @@
       if (!phone.matches && root.classList.contains('side-collapsed')) { root.classList.remove('side-collapsed'); changed.collapsed = true; }
       var g = el.closest('.sidegrp');
       if (g && g.classList.contains('shut')) { g.classList.remove('shut'); changed.shut.push(g); }
+      var sg = el.closest('.sidesubg');
+      if (sg && sg.classList.contains('shut')) { sg.classList.remove('shut'); changed.shut.push(sg); }
     }
     var mn = doc.getElementById('mainNav'), mb = doc.getElementById('menuBtn');
     if (mn && mn.contains(el) && mb && visible(mb) && !mn.classList.contains('open') && !visible(el)) { mn.classList.add('open'); mb.setAttribute('aria-expanded', 'true'); changed.menu = true; }

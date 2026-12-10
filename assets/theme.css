@@ -781,3 +781,8 @@ nav.main a.forumfeat[aria-current="page"]{background:#ffe9a0;box-shadow:0 0 0 3p
 /* For Members subgroups */
 .sidenav .sidesubh{margin:14px 0 4px;padding:0 10px 4px;font-family:var(--body);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy2);border-bottom:1px solid var(--line)}
 .sidenav .sidesubh + a.sidefeat{margin-top:8px}
+.sidenav .sidesubh{cursor:pointer;position:relative;padding-right:26px;user-select:none}
+.sidenav .sidesubh:hover{color:var(--navy);background:var(--goldlight);border-radius:4px 4px 0 0}
+.sidenav .sidesubh::after{content:"";position:absolute;right:10px;top:42%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-50%) rotate(45deg);transition:transform .15s}
+.sidenav .sidesubg.shut .sidesubh::after{transform:translateY(-20%) rotate(-45deg)}
+.sidenav:not(.filtering) .sidesubg.shut > :not(.sidesubh){display:none !important}

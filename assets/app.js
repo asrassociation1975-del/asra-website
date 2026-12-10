@@ -559,7 +559,7 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     [].forEach.call(nav.querySelectorAll('.sidegrp'),function(g){
       var shown=0;
       [].forEach.call(g.querySelectorAll('a'),function(a){var m=!q||a.textContent.toLowerCase().indexOf(q)>-1;a.style.display=m?'':'none';if(m)shown++});
-      [].forEach.call(g.querySelectorAll('.sidesubh'),function(h){var e=h.nextElementSibling,v=false;while(e&&!e.classList.contains('sidesubh')){if(e.tagName==='A'&&e.style.display!=='none')v=true;e=e.nextElementSibling}h.style.display=v?'':'none'});
+      [].forEach.call(g.querySelectorAll('.sidesubg'),function(sg){var v=[].some.call(sg.querySelectorAll('a'),function(a){return a.style.display!=='none'});sg.style.display=v?'':'none'});
       g.style.display=shown?'':'none';if(shown)any=true;
     });
     var hmatch=false;[].forEach.call(nav.querySelectorAll('.sidehome'),function(h){var m=!q||h.textContent.toLowerCase().indexOf(q)>-1;h.style.display=m?'':'none';if(m)hmatch=true});
@@ -583,6 +583,17 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     ctl.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();set(!g.classList.contains('shut'),true)});
     if(!linked)ctl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!g.classList.contains('shut'),true)}});
   }
+  /* For Members subgroups (Association, Contacts, Data and Tools, Regulatory and Compliance): click a subheading to fold or unfold it.
+     Every subgroup starts open unless the visitor folded it before; the one holding the current page always starts open. */
+  [].forEach.call(nav.querySelectorAll('.sidesubg'),function(sg){
+    var h=sg.querySelector(':scope > .sidesubh');if(!h)return;
+    h.setAttribute('role','button');h.setAttribute('tabindex','0');
+    var name='sub:'+h.textContent.replace(/\s+/g,' ').trim().toLowerCase(),cur=!!sg.querySelector('[aria-current="page"]');
+    function set(shut,user){sg.classList.toggle('shut',shut);h.setAttribute('aria-expanded',shut?'false':'true');if(user){OPEN[name]=shut?0:1;keep()}}
+    var pref=OPEN[name];set(cur?false:pref===0);
+    h.addEventListener('click',function(e){e.preventDefault();set(!sg.classList.contains('shut'),true)});
+    h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!sg.classList.contains('shut'),true)}});
+  });
   /* Keep the page list where the visitor left it when they open another page, so it does not jump back to the top. */
   function saveY(){try{localStorage.setItem('asraSideY',String(nav.scrollTop))}catch(e){}}
   function restoreY(){var y=0;try{y=parseInt(localStorage.getItem('asraSideY')||'0',10)||0}catch(e){}if(y>0)nav.scrollTop=y}
