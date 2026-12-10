@@ -787,3 +787,13 @@ nav.main a.forumfeat[aria-current="page"]{background:#ffe9a0;box-shadow:0 0 0 3p
 .sidenav .sidesubg.shut .sidesubh::after{transform:translateY(-20%) rotate(-45deg)}
 .sidenav:not(.filtering) .sidesubg.shut > :not(.sidesubh){display:none !important}
 .dircard .dyrs{color:#4b5b68;font-size:.85rem;font-weight:600;margin-top:2px}
+/* For Members groups as cards: navy bar heading, white body */
+.sidenav .sidesubg{margin:10px 0 0;border:1px solid #0b2f57;border-radius:8px;background:#fff;overflow:hidden}
+.sidenav .sidesubg .sidesubh{margin:0;padding:8px 30px 8px 12px;background:#0b2f57;color:#fff;border-bottom:0;border-radius:0;font-size:.76rem;letter-spacing:.08em}
+.sidenav .sidesubg .sidesubh:hover,.sidenav .sidesubg .sidesubh:focus-visible{background:#164a80;color:#fff;border-radius:0}
+.sidenav .sidesubg .sidesubh::after{right:12px;border-color:#fff}
+.sidenav .sidesubg > a{margin-left:4px;margin-right:4px}
+.sidenav .sidesubg > a:first-of-type{margin-top:4px}
+.sidenav .sidesubg > a:last-child{margin-bottom:4px}
+.sidenav .sidesubg .sidesubh + a.sidefeat{margin-top:6px}
+.sidenav .sidesubg > a.sidefeat{margin-left:6px;margin-right:6px}
