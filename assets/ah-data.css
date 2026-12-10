@@ -58,3 +58,8 @@
 /* Company table scrolls inside its card so the column headings stay in view */
 .ahd-tblcard .ahd-tw{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .ahd-t thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
+.ahd-th{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.ahd-th h2{margin:0}
+.ahd-span{display:flex;gap:6px}
+.ahd-span button{font:inherit;font-size:.85rem;padding:5px 11px;border-radius:999px;border:1px solid #b9cfe0;background:#fff;color:var(--navy);cursor:pointer}
+.ahd-span button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}

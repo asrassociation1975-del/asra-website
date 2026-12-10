@@ -5,7 +5,7 @@
   'use strict';
   var V='/assets/vendor/';
   var LIBS={chart:V+'chart-4.6.3.min.js',xlsx:V+'xlsx-0.18.5.min.js',jspdf:V+'jspdf-4.2.1.min.js',autotable:V+'jspdf-autotable-5.0.9.min.js',pptx:V+'pptxgen-4.0.1.min.js',docx:V+'docx-9.16.2.min.js'};
-  var SOURCE='Figures from insurers’ 2025 Accident and Health Policy Experience Exhibit filings, as compiled by the NAIC. Company detail covers the largest carriers in each product line. Totals include every carrier that filed.';
+  var SOURCE='Figures from insurers’ 2025 Accident and Health Policy Experience Exhibit filings, as compiled by the NAIC. Company detail covers the largest carriers in each product line. Totals include every carrier that filed. Trend figures come from the NAIC report editions for 2009 through 2025: product line and company figures from each year\u2019s own edition, market totals from the newest edition that reports the year.';
   var C={navy:'#0b2f57',blue:'#0878b8',gold:'#f0a81e',teal:'#2a9d8f',plum:'#6a4c93',rust:'#c8553d',gray:'#8a9aa8',sky:'#7fb8dc'};
   var MKT_COLORS={Individual:C.blue,Group:C.navy,Other:C.gold};
   var D=null,charts={},st={m:'All',l:'All',co:'',q:'',metric:'p',sort:'p',dir:-1,shown:25};
@@ -35,7 +35,7 @@
   function byLine(lines){var m={};lines.forEach(function(x){var o=m[x.l]||(m[x.l]={l:x.l,p:0,c:0,lv:0});o.p+=x.t[0];o.c+=x.t[0]*x.t[1]/100;o.lv+=x.t[3]});return Object.keys(m).map(function(k){var o=m[k];o.lr=o.p?o.c/o.p*100:0;return o}).sort(function(a,b){return b.p-a.p})}
   function byMarket(lines){var m={};lines.forEach(function(x){m[x.m]=(m[x.m]||0)+x.t[0]});return m}
   function describe(){var a=[];a.push(st.m==='All'?'All markets':st.m+' market');a.push(st.l==='All'?'all product lines':st.l);if(st.co)a.push(st.co);if(st.q&&!st.co)a.push('companies matching “'+st.q+'”');return a.join(', ')}
-  var METRIC={p:'Earned premium',lr:'Loss ratio',lv:'Covered lives',pol:'Policies or certificates',c:'Incurred claims'};
+  var METRIC={p:'Earned premium',lr:'Loss ratio',lv:'Covered lives',pol:'Policies or certificates',c:'Claims and reserve change'};
 
   /* ---------- UI ---------- */
   function setChips(){[].forEach.call(document.querySelectorAll('#ahdMkt .ahd-chip'),function(b){b.setAttribute('aria-pressed',b.dataset.m===st.m?'true':'false')})}
@@ -61,8 +61,8 @@
   function kpis(t,lines,o,miss){
     var k;
     if(miss)k=[];
-    else if(o)k=[['Earned premium',money(o.p),full(o.p)],['Incurred claims',money(o.c),full(o.c)],['Loss ratio',pct(o.lr),'Incurred claims divided by earned premium'],['Share of selection',pct(o.share),'Of '+money(t.p)+' earned in this selection'],['Covered lives',short(o.lv),num(o.lv)+(o.n>1?' (added across lines)':'')]];
-    else k=[['Earned premium',money(t.p),full(t.p)],['Incurred claims',money(t.c),full(t.c)],['Loss ratio',pct(t.lr),'Incurred claims divided by earned premium'],['Covered lives',short(t.lv),num(t.lv)+(lines.length>1?' (added across lines)':'')],['Policies or certificates',short(t.pol),num(t.pol)]];
+    else if(o)k=[['Earned premium',money(o.p),full(o.p)],['Claims and reserve change',money(o.c),full(o.c)],['Loss ratio',pct(o.lr),'Claims plus the change in contract reserves, divided by earned premium'],['Share of selection',pct(o.share),'Of '+money(t.p)+' earned in this selection'],['Covered lives',short(o.lv),num(o.lv)+(o.n>1?' (added across lines)':'')]];
+    else k=[['Earned premium',money(t.p),full(t.p)],['Claims and reserve change',money(t.c),full(t.c)],['Loss ratio',pct(t.lr),'Claims plus the change in contract reserves, divided by earned premium'],['Covered lives',short(t.lv),num(t.lv)+(lines.length>1?' (added across lines)':'')],['Policies or certificates',short(t.pol),num(t.pol)]];
     $('ahdKpis').hidden=!k.length;
     $('ahdKpis').innerHTML=k.map(function(x){return '<div class="ahd-kpi"><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+esc(x[2])+'</small></div>'}).join('');
   }
@@ -77,6 +77,58 @@
     $('ahdProfX').onclick=function(){setCo('')};
   }
 
+
+  /* ---------- history ---------- */
+  var H=null,Hload=null;
+  function loadHist(){if(!Hload)Hload=fetch('/assets/data/ah-industry-history.json?v=2025d').then(function(r){if(!r.ok)throw new Error('history');return r.json()}).then(function(j){H=j;return j});return Hload}
+  /* one point per year: {y,p,lr,k,n}. p is null when the year has no figure for this selection.
+     k and n: for a company, how many of the selected product lines list it that year, out of how many lines it appears in at all. */
+  function history(lines,o){
+    if(!H)return null;
+    var n=H.y1-H.y0+1,out=[],i,src;
+    function pt(a,i){var v=a&&a[i];return v&&v[0]!=null?v:null}
+    if(!o&&st.l==='All'){src=[H.mkt[st.m==='All'?'All markets':st.m]]}
+    else if(!o){src=lines.map(function(x){return H.line[x.m+'|'+x.l]})}
+    else{src=lines.map(function(x){var c=H.co[x.m+'|'+x.l];return c&&c[o.naic]}).filter(Boolean)}
+    for(i=0;i<n;i++){var p=0,cl=0,k=0,all=true;
+      src.forEach(function(a){var v=pt(a,i);if(v){k++;p+=v[0];cl+=v[0]*(v[1]==null?0:v[1])/100}else all=false});
+      /* a product line or market year counts only when every selected line reported; a company year counts when any selected line lists it */
+      var ok=o?k>0:(k>0&&all);
+      out.push({y:H.y0+i,p:ok?p:null,lr:ok&&p?cl/p*100:null,k:k,n:src.length})}
+    while(out.length&&out[0].p==null)out.shift();
+    while(out.length&&out[out.length-1].p==null)out.pop();
+    return out;
+  }
+  function trendSubject(o){var a=[];a.push(st.m==='All'?'all markets':st.m.toLowerCase()+' market');if(st.l!=='All')a.push(st.l.charAt(0).toLowerCase()+st.l.slice(1));if(o)return o.name+', '+a.join(', ');return a.join(', ')}
+  /* dashed line where the NAIC revised the exhibit (2021 data) */
+  var breakLine={id:'ahdBreak',afterDatasetsDraw:function(c){var o=c.options.plugins.ahdBreak;if(!o||o.at==null)return;var x=c.scales.x,i=o.at,px=(x.getPixelForValue(i-1)+x.getPixelForValue(i))/2,a=c.chartArea,g=c.ctx;g.save();g.strokeStyle='#c8553d';g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();g.moveTo(px,a.top);g.lineTo(px,a.bottom);g.stroke();g.setLineDash([]);g.fillStyle='#c8553d';g.font="600 11px 'PT Sans',sans-serif";g.textAlign='right';g.fillText('Exhibit revised',px-4,a.top+12);g.restore()}};
+  function drawTrend(lines,o,miss){
+    var h=miss?[]:history(lines,o);
+    if(h===null){card('cTrend',true);$('ahdTrendT').textContent='Trend over time';$('ahdTrendN').textContent='Loading the history.';loadHist().then(function(){render()}).catch(function(){$('ahdTrendN').textContent='The history could not be loaded. Refresh the page to try again.'});return}
+    var span=st.span||0;if(span&&h.length>span)h=h.slice(h.length-span);
+    var has=h.filter(function(x){return x.p!=null});
+    [].forEach.call(document.querySelectorAll('#ahdSpan button'),function(b){b.setAttribute('aria-pressed',String((+b.dataset.s||0)===span))});
+    if(!card('cTrend',has.length>1)){st._hist=null;return}
+    $('ahdTrendT').textContent='Trend over time, '+trendSubject(o);
+    var notes=['Earned premium and loss ratio, '+h[0].y+' to '+h[h.length-1].y+'.'];
+    var gaps=h.filter(function(x){return x.p==null}).map(function(x){return x.y});
+    if(gaps.indexOf(2016)>-1){notes.push('2016 is blank because the 2016 edition is not in the data yet.');gaps=gaps.filter(function(y){return y!==2016})}
+    if(gaps.indexOf(2021)>-1){notes.push('2021 is blank for product lines and companies. In the 2021 edition, dozens of carriers\u2019 product line figures fell 90 percent or more and returned to normal in 2022, matching the NAIC\u2019s warning about filings under the exhibit it revised that year, so those figures are left out.');gaps=gaps.filter(function(y){return y!==2021})}
+    if(gaps.length)notes.push('No figure for '+gaps.join(', ')+(o?' because the company was not among the carriers the NAIC listed for these lines that year.':'.'));
+    if(o&&lines.length>1&&has.some(function(x){return x.k<x.n}))notes.push('Some years count fewer product lines than others, because the NAIC lists only the largest carriers in each line. Hover over a year to see how many lines it includes.');
+    if(!o&&st.l==='All'&&st.m==='All')notes.push('All markets is individual, group and other business added together the same way every year.');
+    var y21=-1;h.forEach(function(x,i){if(x.y===2021)y21=i});
+    if(y21>0){if(h[y21].p!=null)notes.push('The NAIC revised the exhibit for 2021 data and cautions that 2021 and later may not compare closely with earlier years. Market totals for 2021 come from later editions.');
+      if(st.l==='All'||st.l==='Limited benefit')notes.push('Vision became its own product line in 2021; before that, the NAIC definitions placed vision only policies under limited benefit.')}
+    if(st.l==='Vision')notes.push('The NAIC first reported vision as its own product line for 2021 data.');
+    if(!o&&st.l==='All'&&h[0].y<2009)notes.push('Years before 2009 come from the five year summary in the 2009 edition; the NAIC notes that 2006 to 2008 filings had more reporting anomalies.');
+    $('ahdTrendN').textContent=notes.join(' ');
+    var big=Math.max.apply(null,has.map(function(x){return x.p}))>=1e9,dv=big?1e9:1e6,u=big?'B':'M';
+    var lrs=has.map(function(x){return x.lr}),lo=Math.floor(Math.min.apply(null,lrs)/5)*5-5,hi=Math.ceil(Math.max.apply(null,lrs)/5)*5+5;
+    mk('cTrend',{type:'bar',plugins:[breakLine],data:{labels:h.map(function(x){return x.y}),datasets:[{type:'bar',label:'Earned premium',data:h.map(function(x){return x.p==null?null:x.p/dv}),backgroundColor:C.blue,borderRadius:4,yAxisID:'y',order:2},{type:'line',label:'Loss ratio',data:h.map(function(x){return x.lr==null?null:+x.lr.toFixed(1)}),borderColor:C.gold,backgroundColor:C.gold,tension:.3,pointRadius:h.length>12?3:4,spanGaps:false,yAxisID:'y2',order:1}]},
+      options:{plugins:{ahdBreak:{at:y21>0?y21:null},tooltip:{callbacks:{label:function(c){return c.dataset.yAxisID==='y2'?' Loss ratio '+pct(c.raw):' Earned premium $'+c.raw.toFixed(c.raw>=100?0:1)+u},footer:function(it){var x=h[it[0].dataIndex];return o&&x.n>1?'Listed in '+x.k+' of '+x.n+' product lines this year':''}}}},scales:{x:{ticks:{autoSkip:true,maxRotation:0}},y:{title:{display:true,text:'Earned premium ($ '+(big?'billions':'millions')+')'},beginAtZero:true},y2:{position:'right',title:{display:true,text:'Loss ratio %'},grid:{display:false},min:Math.max(lo,-50),max:Math.min(hi,400)}}}});
+    st._hist=h;st._histNote=notes.join(' ');
+  }
   /* ---------- charts ---------- */
   /* Every chart follows the filters. A chart that would show a single bar or slice, or data the filters leave out, is hidden rather than shown with unrelated figures. */
   function logTick(v){var l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-9?(v>=1?v.toLocaleString('en-US'):String(+v.toPrecision(1))):''}
@@ -96,14 +148,8 @@
     var rows=miss?[]:o?o.lines.map(function(r){return {m:r.m,l:r.l,p:r.p,c:r.p*r.lr/100}}):lines.map(function(x){return {m:x.m,l:x.l,p:x.t[0],c:x.t[0]*x.t[1]/100}});
     var bl=groupBy(rows,'l'),bm=groupBy(rows,'m');
 
-    /* five year trend: only published by market, so it shows only when no product line or company narrows the view */
-    var tm=st.m==='All'?'All markets':st.m,tr=D.trend.filter(function(t){return t[0]===tm});
-    if(card('cTrend',st.l==='All'&&!st.co&&tr.length>1)){
-      $('ahdTrendT').textContent='Five year trend, '+tm.toLowerCase();
-      var lrs=tr.map(function(t){return t[5]}),lo=Math.floor(Math.min.apply(null,lrs)/5)*5-5,hi=Math.ceil(Math.max.apply(null,lrs)/5)*5+5;
-      mk('cTrend',{type:'bar',data:{labels:tr.map(function(t){return t[1]}),datasets:[{type:'bar',label:'Earned premium',data:tr.map(function(t){return t[2]/1e9}),backgroundColor:C.blue,borderRadius:6,yAxisID:'y',order:2},{type:'line',label:'Loss ratio',data:lrs,borderColor:C.gold,backgroundColor:C.gold,tension:.3,pointRadius:4,yAxisID:'y2',order:1}]},
-        options:{plugins:{tooltip:{callbacks:{label:function(c){return c.dataset.yAxisID==='y2'?' Loss ratio '+pct(c.raw):' Earned premium $'+c.raw.toFixed(1)+'B'}}}},scales:{y:{title:{display:true,text:'Earned premium ($ billions)'},beginAtZero:true},y2:{position:'right',title:{display:true,text:'Loss ratio %'},grid:{display:false},min:Math.max(0,lo),max:hi}}}});
-    }
+    /* trend over time: follows every filter. Market totals reach back to 2006; product line and company history starts with the 2009 edition. */
+    drawTrend(lines,o,miss);
 
     /* market mix: only when every market is in view and more than one has premium */
     if(card('cMix',st.m==='All'&&bm.length>1)){
@@ -145,7 +191,7 @@
   }
 
   /* ---------- table ---------- */
-  var COLS=[['#','i'],['Company','name'],['Code','naic'],['Lines','n'],['Earned premium','p'],['Incurred claims','c'],['Loss ratio','lr'],['Policies','pol'],['Covered lives','lv'],['Share','share']];
+  var COLS=[['#','i'],['Company','name'],['Code','naic'],['Lines','n'],['Earned premium','p'],['Claims and reserve change','c'],['Loss ratio','lr'],['Policies','pol'],['Covered lives','lv'],['Share','share']];
   function sorted(list){var k=st.sort,d=st.dir;return list.slice().sort(function(a,b){var x=a[k],y=b[k];if(typeof x==='string')return d*x.localeCompare(y);return d*(x-y)})}
   function table(list){
     var rows=sorted(list),n=Math.min(st.shown,rows.length);
@@ -163,7 +209,7 @@
   function fname(ext){var p=['ASRA A&H Industry Data 2025',st.m==='All'?'All markets':st.m,st.l==='All'?'All product lines':st.l];if(st.co)p.push(st.co);return p.join(' ').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim()+'.'+ext}
   function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
   function imgs(jpg){return ['cTrend','cMix','cLines','cTop','cScat','cLR'].filter(function(id){return charts[id]&&!$(id).closest('section').hidden}).map(function(id){var c=charts[id];return {t:$(id).closest('section').querySelector('h2').textContent,src:jpg?c.toBase64Image('image/jpeg',.85):c.toBase64Image('image/png',1),w:c.width,h:c.height}})}
-  function kpiRows(){var t=st._tot,o=curCo();if(o)return [[o.name+' earned premium',full(o.p)],[o.name+' incurred claims',full(o.c)],[o.name+' loss ratio',pct(o.lr)],[o.name+' share of selection',pct(o.share)],[o.name+' covered lives',num(o.lv)],['Selection earned premium',full(t.p)],['Selection loss ratio',pct(t.lr)]];return [['Earned premium',full(t.p)],['Incurred claims',full(t.c)],['Loss ratio',pct(t.lr)],['Covered lives',num(t.lv)],['Policies or certificates',num(t.pol)]]}
+  function kpiRows(){var t=st._tot,o=curCo();if(o)return [[o.name+' earned premium',full(o.p)],[o.name+' claims and reserve change',full(o.c)],[o.name+' loss ratio',pct(o.lr)],[o.name+' share of selection',pct(o.share)],[o.name+' covered lives',num(o.lv)],['Selection earned premium',full(t.p)],['Selection loss ratio',pct(t.lr)]];return [['Earned premium',full(t.p)],['Claims and reserve change',full(t.c)],['Loss ratio',pct(t.lr)],['Covered lives',num(t.lv)],['Policies or certificates',num(t.pol)]]}
   function topRows(n){return sorted(st._list).slice(0,n).map(function(o,i){return [i+1,o.name,o.naic,o.n,full(o.p),pct(o.lr),num(o.lv),pct(o.share)]})}
   var TOPHEAD=['#','Company','Code','Lines','Earned premium','Loss ratio','Covered lives','Share'];
   var today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
@@ -172,16 +218,16 @@
     var wb=XLSX.utils.book_new();
     var s1=[['ASRA A&H Industry Data, 2025'],['Selection',describe()],['Created',today],[],['Measure','Value']].concat(kpiRows()).concat([[],['Source',SOURCE]]);
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s1),'Summary');
-    var co=[['Company','Code','Product lines','Earned premium','Incurred claims','Loss ratio %','Policies or certificates','Covered lives','Share of selection %']].concat(sorted(st._list).map(function(o){return [o.name,o.naic,o.n,Math.round(o.p),Math.round(o.c),+o.lr.toFixed(2),o.pol,o.lv,+o.share.toFixed(2)]}));
+    var co=[['Company','Code','Product lines','Earned premium','Claims and reserve change','Loss ratio %','Policies or certificates','Covered lives','Share of selection %']].concat(sorted(st._list).map(function(o){return [o.name,o.naic,o.n,Math.round(o.p),Math.round(o.c),+o.lr.toFixed(2),o.pol,o.lv,+o.share.toFixed(2)]}));
     var w2=XLSX.utils.aoa_to_sheet(co);w2['!cols']=[{wch:42},{wch:8},{wch:8},{wch:16},{wch:16},{wch:10},{wch:14},{wch:14},{wch:12}];XLSX.utils.book_append_sheet(wb,w2,'Companies');
     var det=[['Market','Product line','Rank in line','Company','Code','Earned premium','Loss ratio %','Policies or certificates','Covered lives','Share of line %']];
     st._list.forEach(function(o){o.lines.forEach(function(r){det.push([r.m,r.l,r.rank,o.name,o.naic,r.p,r.lr,r.pol,r.lv,+r.share.toFixed(2)])})});
     det=[det[0]].concat(det.slice(1).sort(function(a,b){return a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[2]-b[2]}));
     var w3=XLSX.utils.aoa_to_sheet(det);w3['!cols']=[{wch:11},{wch:34},{wch:8},{wch:42},{wch:8},{wch:16},{wch:10},{wch:14},{wch:14},{wch:10}];XLSX.utils.book_append_sheet(wb,w3,'Company by line');
-    var ln=[['Market','Product line','Earned premium','Incurred claims','Loss ratio %','Policies or certificates','Covered lives','Companies listed']].concat(st._lines.map(function(x){return [x.m,x.l,x.t[0],Math.round(x.t[0]*x.t[1]/100),x.t[1],x.t[2],x.t[3],x.r.length]}));
+    var ln=[['Market','Product line','Earned premium','Claims and reserve change','Loss ratio %','Policies or certificates','Covered lives','Companies listed']].concat(st._lines.map(function(x){return [x.m,x.l,x.t[0],Math.round(x.t[0]*x.t[1]/100),x.t[1],x.t[2],x.t[3],x.r.length]}));
     var w4=XLSX.utils.aoa_to_sheet(ln);w4['!cols']=[{wch:11},{wch:34},{wch:16},{wch:16},{wch:10},{wch:14},{wch:14},{wch:10}];XLSX.utils.book_append_sheet(wb,w4,'Product lines');
-    var tr=[['Market','Year','Earned premium','Incurred claims','Change in contract reserves','Loss ratio %']].concat(D.trend.filter(function(t){return t[0]===(st.m==='All'?'All markets':st.m)}).map(function(t){return t.slice()}));
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(tr),'Five year trend');
+    if(st._hist&&st._hist.length){var co1=curCo(),tr=[['Trend over time, '+trendSubject(co1)],[st._histNote.replace('Hover over a year to see how many lines it includes.','The last column shows how many lines each year includes.')],[],['Year','Earned premium','Loss ratio %'].concat(co1?['Product lines listing the company']:[])].concat(st._hist.map(function(x){return [x.y,x.p==null?'No figure':Math.round(x.p),x.lr==null?'':+x.lr.toFixed(2)].concat(co1?[x.k+' of '+x.n]:[])}));
+    var w5=XLSX.utils.aoa_to_sheet(tr);w5['!cols']=[{wch:10},{wch:18},{wch:12},{wch:16}];XLSX.utils.book_append_sheet(wb,w5,'Trend over time')}
     XLSX.writeFile(wb,fname('xlsx'));
   })}
   function toPdf(){busy('Building the PDF');return load(LIBS.jspdf).then(function(){return load(LIBS.autotable)}).then(function(){
@@ -232,6 +278,7 @@
   function wire(){
     [].forEach.call(document.querySelectorAll('#ahdMkt .ahd-chip'),function(b){b.onclick=function(){st.m=b.dataset.m;st.shown=25;render()}});
     $('ahdLine').onchange=function(){st.l=this.value;st.shown=25;render()};
+    [].forEach.call(document.querySelectorAll('#ahdSpan button'),function(b){b.onclick=function(){st.span=+b.dataset.s||0;render()}});
     $('ahdMetric').onchange=function(){st.metric=this.value;if(this.value!=='lr'){st.sort=this.value;st.dir=-1}render()};
     var co=$('ahdCo'),t;
     co.oninput=function(){clearTimeout(t);t=setTimeout(function(){var v=co.value.trim();if(!v&&held)return;held='';var all=Object.create(null);D.lines.forEach(function(x){x.r.forEach(function(r){all[r[1]]=1})});if(all[v]){setCo(v)}else{st.co='';st.q=v;st.shown=25;render()}},220)};
@@ -241,7 +288,7 @@
     co.addEventListener('mousedown',open);co.addEventListener('focus',open);
     co.addEventListener('blur',function(){setTimeout(function(){if(!co.value&&held){co.value=held}co.placeholder='Type a carrier or NAIC code';held=''},150)});
     co.addEventListener('keydown',function(e){if(e.key==='Escape'&&held){co.value=held;co.blur()}});
-    $('ahdReset').onclick=function(){st.m='All';st.l='All';st.co='';st.q='';st.metric='p';st.sort='p';st.dir=-1;st.shown=25;held='';co.value='';co.placeholder='Type a carrier or NAIC code';$('ahdMetric').value='p';render()};
+    $('ahdReset').onclick=function(){st.m='All';st.l='All';st.co='';st.q='';st.metric='p';st.sort='p';st.dir=-1;st.shown=25;st.span=0;held='';co.value='';co.placeholder='Type a carrier or NAIC code';$('ahdMetric').value='p';render()};
     $('ahdTbl').addEventListener('click',function(e){var th=e.target.closest('th');if(th){var k=th.dataset.k;if(k==='i')return;if(st.sort===k)st.dir=-st.dir;else{st.sort=k;st.dir=(k==='name'?1:-1)}table(st._list);return}var a=e.target.closest('a.ahd-co');if(a)setCo(a.dataset.co)});
     $('ahdTbl').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='TH')e.target.click()});
     $('ahdMore25').onclick=function(){st.shown+=25;table(st._list)};
@@ -250,7 +297,7 @@
   }
   var started=false;
   function start(){if(started)return;started=true;
-    Promise.all([load(LIBS.chart),fetch('/assets/data/ah-industry-data.json?v=2025a').then(function(r){if(!r.ok)throw new Error('data');return r.json()})]).then(function(r){D=r[1];fillCos();wire();$('ahdApp').hidden=false;$('ahdLoad').hidden=true;render()}).catch(function(){$('ahdLoad').textContent='The data could not be loaded. Please refresh the page.'})}
+    Promise.all([load(LIBS.chart),fetch('/assets/data/ah-industry-data.json?v=2025a').then(function(r){if(!r.ok)throw new Error('data');return r.json()})]).then(function(r){D=r[1];fillCos();wire();loadHist().then(function(){render()}).catch(function(){});$('ahdApp').hidden=false;$('ahdLoad').hidden=true;render()}).catch(function(){$('ahdLoad').textContent='The data could not be loaded. Please refresh the page.'})}
   function check(){if(document.documentElement.classList.contains('is-member'))start()}
   new MutationObserver(check).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check);else check();

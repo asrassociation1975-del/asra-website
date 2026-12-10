@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=PT+Sans:wght@400;700&family=Mrs+Saint+Delafield&family=Homemade+Apple&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/theme.css?v=20261209g">
-<link rel="stylesheet" href="/assets/ah-data.css?v=20261209d">
+<link rel="stylesheet" href="/assets/ah-data.css?v=20261209e">
 
 <link rel="alternate" type="application/rss+xml" title="ASRA Insights" href="/insights/feed.xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"A&H Industry Data","url":"https://www.asrassociation.com/resources/ah-industry-data/","description":"Interactive accident and health industry data for ASRA members: earned premium, claims, loss ratios and market share by product line and company, with charts and downloads.","applicationCategory":"BusinessApplication","operatingSystem":"Any","publisher":{"@type":"Organization","name":"American Special Risks Association","url":"https://www.asrassociation.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.asrassociation.com/"},{"@type":"ListItem","position":2,"name":"Resources","item":"https://www.asrassociation.com/resources/"},{"@type":"ListItem","position":3,"name":"A&H Industry Data","item":"https://www.asrassociation.com/resources/ah-industry-data/"}]}]}</script>
@@ -46,7 +46,7 @@
 <div class="ahd-f"><span class="ahd-lbl" id="ahdMktL">Market</span><div class="ahd-chips" id="ahdMkt" role="group" aria-labelledby="ahdMktL"><button type="button" class="ahd-chip" data-m="All">All</button><button type="button" class="ahd-chip" data-m="Group">Group</button><button type="button" class="ahd-chip" data-m="Individual">Individual</button><button type="button" class="ahd-chip" data-m="Other">Other</button></div></div>
 <div class="ahd-f ahd-grow"><label for="ahdLine">Product line</label><select id="ahdLine"></select></div>
 <div class="ahd-f ahd-grow"><label for="ahdCo">Company</label><input id="ahdCo" list="ahdCoList" placeholder="Type a carrier or NAIC code" autocomplete="off"><datalist id="ahdCoList"></datalist></div>
-<div class="ahd-f"><label for="ahdMetric">Rank companies by</label><select id="ahdMetric"><option value="lv">Covered lives</option><option value="p" selected>Earned premium</option><option value="c">Incurred claims</option><option value="lr">Loss ratio</option><option value="pol">Policies or certificates</option></select></div>
+<div class="ahd-f"><label for="ahdMetric">Rank companies by</label><select id="ahdMetric"><option value="lv">Covered lives</option><option value="p" selected>Earned premium</option><option value="c">Claims and reserve change</option><option value="lr">Loss ratio</option><option value="pol">Policies or certificates</option></select></div>
 <button type="button" class="ahd-reset" id="ahdReset">Reset</button>
 <div class="ahd-f"><span class="ahd-lbl">Download this view</span><div class="ahd-dl"><button type="button" id="dlX">Excel</button><button type="button" id="dlP">PDF</button><button type="button" id="dlS">PowerPoint</button><button type="button" id="dlW">Word</button></div></div>
 </div>
@@ -54,7 +54,7 @@
 <div class="ahd-kpis" id="ahdKpis"></div>
 <section class="ahd-prof" id="ahdProf" hidden aria-label="Company profile"></section>
 <div class="ahd-grid">
-<section class="ahd-card"><h2 id="ahdTrendT">Five year trend</h2><p class="ahd-note">Earned premium and loss ratio, 2021 to 2025.</p><div class="ahd-cv"><canvas id="cTrend" role="img" aria-label="Five year earned premium and loss ratio"></canvas></div></section>
+<section class="ahd-card wide"><div class="ahd-th"><h2 id="ahdTrendT">Trend over time</h2><div class="ahd-span" id="ahdSpan" role="group" aria-label="Years to show"><button type="button" data-s="5" aria-pressed="false">5 years</button><button type="button" data-s="10" aria-pressed="false">10 years</button><button type="button" data-s="0" aria-pressed="true">All years</button></div></div><p class="ahd-note" id="ahdTrendN">Earned premium and loss ratio by year.</p><div class="ahd-cv"><canvas id="cTrend" role="img" aria-label="Earned premium and loss ratio by year"></canvas></div></section>
 <section class="ahd-card"><h2 id="cMixT">Premium by market</h2><p class="ahd-note">Share of earned premium written as individual, group and other business.</p><div class="ahd-cv"><canvas id="cMix" role="img" aria-label="Earned premium by market"></canvas></div></section>
 <section class="ahd-card wide"><h2 id="cLinesT">Earned premium by product line</h2><p class="ahd-note">Click a bar to filter to that product line.</p><div class="ahd-cv" id="cLinesBox"><canvas id="cLines" role="img" aria-label="Earned premium by product line"></canvas></div></section>
 <section class="ahd-card"><h2 id="cTopT">Top 10 companies</h2><p class="ahd-note">Click a bar to open that company&rsquo;s profile.</p><div class="ahd-cv tall"><canvas id="cTop" role="img" aria-label="Top companies"></canvas></div></section>
@@ -64,7 +64,7 @@
 <section class="ahd-card ahd-tblcard"><h2 id="ahdTblT">Companies</h2><p class="ahd-note">Click a column to sort. Click a company to open its profile. Lines is how many product lines the company is listed in for this view. A loss ratio above 100% is shown in red.</p>
 <div class="ahd-tw"><table class="ahd-t" id="ahdTbl"></table></div>
 <div class="ahd-more" id="ahdMore"><button type="button" class="btn line" id="ahdMore25">Show 25 more</button><button type="button" class="btn line" id="ahdMoreAll">Show all</button></div></section>
-<p class="ahd-foot">Figures from insurers&rsquo; 2025 Accident and Health Policy Experience Exhibit filings, as compiled by the NAIC. Company detail covers the largest carriers in each product line, up to 125 per line. Market, product line and five year totals include every carrier that filed. Loss ratio is incurred claims divided by earned premium, so small or runoff books can show very high or negative ratios. Covered lives are added across product lines, so a person covered under two lines counts twice. Insurers that do not file with state insurance departments are not included.</p>
+<p class="ahd-foot">Figures from insurers&rsquo; Accident and Health Policy Experience Exhibit filings, as compiled by the NAIC in its annual Accident and Health Policy Experience Report. The current year view uses the 2025 data. Company detail covers the largest carriers in each product line, up to 125 per line. Market and product line totals include every carrier that filed. Loss ratio follows the NAIC formula: incurred claims plus the change in contract reserves, divided by earned premium, so small or runoff books can show very high or negative ratios. &ldquo;Claims and reserve change&rdquo; is earned premium times that loss ratio. Covered lives are added across product lines, so a person covered under two lines counts twice. Insurers that do not file with state insurance departments are not included.</p><p class="ahd-foot">About the trend chart: each year comes from the NAIC report for that year (2009 through 2025 editions). Market totals use the most recent edition that reports the year, because the NAIC notes results can change from earlier reports when filings are revised; market totals before 2009 come from the five year summary in the 2009 edition. Companies are matched across years by NAIC group or company code, so a group&rsquo;s history follows the group as it was organized each year, including mergers and acquisitions. The NAIC revised the exhibit for 2021 data and cautions that 2021 and later may not compare closely with earlier years; vision became its own product line that year. Product line and company figures for 2021 are left blank: in the 2021 edition dozens of carriers&rsquo; figures by product line fell 90 percent or more and returned to normal in 2022, which matches the NAIC&rsquo;s warning about filings under the revised exhibit. The 2016 edition is not yet in the data, so product line and company figures for 2016 are also blank. Every figure is as the NAIC published it; nothing is estimated or filled in.</p>
 </div>
 </div>
 </div>
@@ -86,6 +86,6 @@
 <script src="/assets/app.js?v=20261209j" defer></script><script src="/assets/tour.js?v=20261209k" defer></script>
 <script src="/assets/auth.js?v=20261209b" defer></script>
 <script src="/assets/members.js?v=20261209a" defer></script>
-<script src="/assets/ah-data.js?v=20261209c" defer></script>
+<script src="/assets/ah-data.js?v=20261209d" defer></script>
 </body>
 </html>
