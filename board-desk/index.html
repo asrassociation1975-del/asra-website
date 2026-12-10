@@ -4256,6 +4256,101 @@ function invSyncRoster(){
     S.db.collection("contacts").doc(newId("kt")).set({ name:properCase(pr.name||""), company:pr.company||"", title:pr.title||"", category:"Member", tags:[], email:pr.email, emailLabel:"", phone:"", phoneLabel:"", website:"", address:"", moreEmails:[], morePhones:[], docs:[], noteLog:[{ ts:now, type:"Note", text:"Added automatically when this person set up a member profile on the ASRA website." }], doNotEmail:false, importedFrom:"Member profile", createdAt:now, updatedAt:now }).then(function(){ toast("Added "+(pr.name||pr.email)+" to Contacts as a Member."); }, function(){ delete INV_SYNCED[em]; });
   });
 }
+/* Registrations keep the contacts list complete (standing rule).
+   1. Anyone who has registered for any event but is not on the contacts list is added to it.
+   2. A contact's company follows the most recent registration that names a real company.
+   Each registration is applied once per contact (remembered in settings "regSync"), so a company you
+   change by hand afterwards stays as you set it until that person registers again. */
+var REG_SYNC = { timer:null, running:false, added:{} };
+function regDateOf(g){
+  if (g.datePaid) return String(g.datePaid);
+  var ev = A.events.get(g.eventSlug) || {}, m = String(ev.dateLabel||"").match(/(19|20)\d\d/);
+  return m ? m[0]+"-00-00" : "";
+}
+function regSyncSchedule(){ clearTimeout(REG_SYNC.timer); REG_SYNC.timer = setTimeout(regSyncRun, 2500); }
+var DESK_UPD = { loaded:false, list:[], running:false };
+function deskUpdatesRun(){
+  if (DESK_UPD.running || !S.db || !S.canWrite || !S.ready.contacts || !S.ready.settings) return Promise.resolve();
+  var load = DESK_UPD.loaded ? Promise.resolve() : fetch("/assets/data/desk-updates.json?t="+Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : { updates:[] }; }).then(function(d){ DESK_UPD.list = (d && d.updates) || []; DESK_UPD.loaded = true; }, function(){ DESK_UPD.loaded = true; });
+  return load.then(function(){
+    var done = Object.assign({}, setting("deskUpdates").done || {}), todo = DESK_UPD.list.filter(function(u){ return u && u.id && !done[u.id]; });
+    if (!todo.length) return;
+    DESK_UPD.running = true; var names = [];
+    return todo.reduce(function(pr, u){ return pr.then(function(){
+      var m = u.match || {}, em = lower(m.email||""), nk = nameKey(m.name||"");
+      var c = S.contacts.filter(function(x){ return em && emailsOf(x).map(lower).indexOf(em)>=0; })[0] || S.contacts.filter(function(x){ return nk && nameKey(x.name)===nk; })[0];
+      var now = new Date().toISOString(), set = Object.assign({}, u.set || {}), log = { ts:now, type:"Note", text:u.note || "Updated automatically." };
+      if (c){
+        if (set.phone && c.phone && norm(c.phone).replace(/\D/g,"") !== norm(set.phone).replace(/\D/g,"")){ var mp = (c.morePhones||[]).slice(); if (!mp.some(function(x){ return norm(x.value).replace(/\D/g,"")===norm(c.phone).replace(/\D/g,""); })) mp.push({ label:c.phoneLabel||"", value:c.phone }); set.morePhones = mp; }
+        if (set.email && c.email && lower(c.email) !== lower(set.email)){ var me = (c.moreEmails||[]).filter(function(x){ return lower(x.value)!==lower(set.email); }); if (!me.some(function(x){ return lower(x.value)===lower(c.email); })) me.push({ label:c.emailLabel||"", value:c.email }); set.moreEmails = me; }
+        set.noteLog = (c.noteLog||[]).concat([log]);
+        return S.db.collection("contacts").doc(c._id).update(set).then(function(){ done[u.id] = now; names.push(set.name || c.name); });
+      }
+      var rec = Object.assign({ name:"", company:"", title:"", category:"Member", tags:[], email:"", emailLabel:"", phone:"", phoneLabel:"", website:"", address:"", moreEmails:[], morePhones:[], docs:[] }, set, { noteLog:[log] });
+      return S.db.collection("contacts").doc(newId("kt")).set(rec).then(function(){ done[u.id] = now; names.push(rec.name); });
+    }).catch(function(){}); }, Promise.resolve()).then(function(){
+      return saveSetting("deskUpdates", { done:done });
+    }).then(function(){ DESK_UPD.running = false; if (names.length) toast("Contact updated: "+names.join(", ")+"."); }, function(){ DESK_UPD.running = false; });
+  });
+}
+function regSyncRun(){
+  if (!DESK_UPD.loaded || DESK_UPD.running){ deskUpdatesRun().then(function(){ regSyncSchedule(); }); if (!DESK_UPD.loaded) return; }
+  if (DESK_UPD.running) return;
+  if (REG_SYNC.running || !S.db || !S.canWrite || !S.ready.contacts || !S.ready.settings) return;
+  if (!A.people.size || !A.regs.size || !A.events.size) return;
+  REG_SYNC.running = true;
+  var seen = Object.assign({}, setting("regSync").seen || {}), seenDirty = false, jobs = [], added = [], changed = [];
+  var byPerson = {};
+  A.regs.forEach(function(g, id){ if (!g || !g.personId) return; (byPerson[g.personId] = byPerson[g.personId] || []).push(Object.assign({ _id:id }, g)); });
+  Object.keys(byPerson).forEach(function(k){ byPerson[k].sort(function(a,b){ var x = regDateOf(a), y = regDateOf(b); return x<y ? 1 : x>y ? -1 : (a._id<b._id ? 1 : -1); }); });
+  var cutoff = new Date(Date.now() - 365*24*3600*1000).toISOString().slice(0,10);
+  allRows().forEach(function(r){
+    var pids = r.srcs.filter(function(x){ return x.type==="Registrant"; }).map(function(x){ return x.id; });
+    var regs = [].concat.apply([], pids.map(function(id){ return byPerson[id] || []; }));
+    if (!regs.length) return;
+    regs.sort(function(a,b){ var x = regDateOf(a), y = regDateOf(b); return x<y ? 1 : x>y ? -1 : 0; });
+    var latest = regs[0], coReg = regs.filter(function(g){ return compInfo(g.company).key; })[0];
+    var ev = function(g){ var e = A.events.get(g.eventSlug); return (e && e.name) || g.eventSlug || "an event"; };
+    var con = r.srcs.filter(function(x){ return x.type==="Contact"; })[0];
+    if (!con){
+      var pkey = pids.join("|"); if (REG_SYNC.added[pkey]) return;
+      var ems = []; r.srcs.forEach(function(x){ emailsOf(x.rec).forEach(function(a){ if (ems.map(lower).indexOf(lower(a))<0) ems.push(a); }); });
+      regs.forEach(function(g){ var a = cleanEmail(g.email||""); if (a && EMAIL_RE.test(a) && ems.map(lower).indexOf(lower(a))<0) ems.push(a); });
+      if (!r.name && !ems.length) return;
+      if (/\b(guest|tbd)\b/i.test(r.name||"")) return;
+      REG_SYNC.added[pkey] = 1;
+      var now = new Date().toISOString(), id = newId("kt");
+      var rec = { name:properCase(r.name||""), company:coReg ? norm(coReg.company) : (r.company||""), title:r.title||"", category:(regDateOf(latest) >= cutoff ? "Member" : "Past attendee"), tags:[], email:ems[0]||"", emailLabel:"", phone:r.phone||"", phoneLabel:"", website:"", address:"",
+        moreEmails:ems.slice(1).map(function(a){ return { value:a, label:"" }; }), morePhones:[], docs:[],
+        noteLog:[{ ts:now, type:"Note", text:"Added automatically from event registrations. Most recent: "+ev(latest)+(regDateOf(latest) ? " ("+regDateOf(latest).replace(/-00-00$/,"")+")" : "")+"." }] };
+      jobs.push(function(){ return S.db.collection("contacts").doc(id).set(rec); });
+      if (coReg){ seen[id] = coReg._id; seenDirty = true; }
+      added.push(rec.name || rec.email);
+      return;
+    }
+    if (!coReg || seen[con.id] === coReg._id) return;
+    var c = con.rec, oldCo = norm(c.company), newCo = norm(coReg.company);
+    seen[con.id] = coReg._id; seenDirty = true;
+    var ok_ = compInfo(oldCo).key, nk_ = compInfo(newCo).key, on_ = compNorm(oldCo);
+    if (ok_ === nk_ || (" "+on_+" ").indexOf(" "+nk_+" ") === 0) return;
+    var note = { ts:new Date().toISOString(), type:"Note", text:"Company updated automatically from "+(oldCo||"blank")+" to "+newCo+", as given on their most recent registration ("+ev(coReg)+")." };
+    jobs.push(function(){ return S.db.collection("contacts").doc(con.id).update({ company:newCo, noteLog:(c.noteLog||[]).concat([note]) }); });
+    changed.push((c.name||r.name)+": "+(oldCo||"blank")+" to "+newCo);
+  });
+  var i = 0, fails = 0;
+  function next(){
+    if (i >= jobs.length){
+      var fin = seenDirty ? saveSetting("regSync", { seen:seen, lastRun:new Date().toISOString(), lastAdded:added, lastChanged:changed }) : Promise.resolve();
+      return Promise.resolve(fin).catch(function(){}).then(function(){
+        REG_SYNC.running = false;
+        if (added.length || changed.length) toast("Contacts checked against registrations: "+added.length+" added, "+changed.length+" compan"+(changed.length===1?"y":"ies")+" updated"+(fails?", "+fails+" could not be saved":"")+". Details are in each contact's notes.", !!fails);
+      });
+    }
+    var j = jobs[i++]; return Promise.resolve().then(j).catch(function(){ fails++; }).then(next);
+  }
+  next();
+}
+A.on(regSyncSchedule);
 function invLoadStatus(){
   if (INV.stLoading || !window.ASRADeskMail) return Promise.resolve();
   INV.stLoading = true; INV.stErr = "";
@@ -4657,7 +4752,7 @@ function invRun(picks){
 
 /* ---------- tabs and start up ---------- */
 var TABS = ["home","registrations","contacts","companies","invites","menu","files","analytics","send-email"];
-function rerender(){ if (MW.busy) return; if (UI.tab==="contacts") renderContacts(); else if (UI.tab==="send-email") renderSend(); else if (UI.tab==="registrations") renderCharts(); else if (UI.tab==="companies") renderCompanies(); else if (UI.tab==="invites") renderInvites(); else if (UI.tab==="menu") renderMenu(); else if (UI.tab==="home") renderHome(); }
+function rerender(){ regSyncSchedule(); if (MW.busy) return; if (UI.tab==="contacts") renderContacts(); else if (UI.tab==="send-email") renderSend(); else if (UI.tab==="registrations") renderCharts(); else if (UI.tab==="companies") renderCompanies(); else if (UI.tab==="invites") renderInvites(); else if (UI.tab==="menu") renderMenu(); else if (UI.tab==="home") renderHome(); }
 function showTab(t){
   if (TABS.indexOf(t)<0) t = "home";
   if (!S.canWrite && t==="send-email") t = "home";

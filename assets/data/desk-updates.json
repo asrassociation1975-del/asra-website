@@ -1,0 +1,20 @@
+{
+  "note": "Contact updates prepared outside the Board Desk. The Board Desk applies each one once, when an admin opens it, and remembers it in settings deskUpdates.",
+  "updates": [
+    {
+      "id": "2026-12-10-dyer-bell",
+      "match": { "email": "dyer.bell@aon.com", "name": "Dyer Bell" },
+      "set": {
+        "name": "Dyer Bell",
+        "title": "Managing Director, CLU",
+        "company": "Aon Reinsurance Solutions",
+        "department": "Accident, Health and Life",
+        "email": "dyer.bell@aon.com",
+        "phone": "410-458-6972",
+        "phoneLabel": "Cell",
+        "address": "111 S. Calvert St., Baltimore, MD 21202"
+      },
+      "note": "Updated from Dyer Bell's email signature (Jamie, December 10, 2026)."
+    }
+  ]
+}
