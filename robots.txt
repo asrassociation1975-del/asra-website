@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /board-desk/
 Disallow: /forum/
+Disallow: /check-in/
+Disallow: /checkin/
 
 Sitemap: https://www.asrassociation.com/sitemap.xml
