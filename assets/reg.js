@@ -135,14 +135,75 @@
     $('cmpSum').textContent=(key==='elig_g'||key==='elig_b'?'Who can hold a '+(key==='elig_g'?'group':'blanket')+' policy for: '+$('fGT').value+'. ':'')+Object.keys(count).sort().map(function(k){return k+': '+count[k]}).join(' · ');
   }
 
-  /* ---------- eligibility tab ---------- */
+  /* ---------- eligibility tab: same views as the A&H Eligible Groups Finder ---------- */
+  var EV={line:'g',view:'type',type:{g:'Association',b:'Sports team or athletic organization'},f:'all',q:'',st:'AL',slf:'all'};
+  function eligGroupList(e){
+    if(e.none||!e.g.length)return '<span class="reg-pill no">No information found</span><p>No statute or rule listing eligible groups was located. Contact the insurance department.</p>';
+    var items=e.g.slice().sort(function(a,b){return (a[0]===DISC)-(b[0]===DISC)});
+    return '<ul class="reg-groups">'+items.map(function(g){return '<li>'+esc(g[0])+(g[1]?' <small>'+esc(g[1])+'</small>':'')+'</li>'}).join('')+'</ul>';
+  }
+  function eligBody(){
+    var line=EV.line,h='';
+    if(EV.view==='state'){
+      var opts=stateKeys().filter(function(x){return E.D[x]}).map(function(x){return '<option value="'+x+'"'+(x===EV.st?' selected':'')+'>'+esc(D.names[x])+'</option>'}).join('');
+      var e=E.D[EV.st][line];
+      h+='<div class="reg-bar"><div class="reg-f"><label for="eSt">State</label><select id="eSt">'+opts+'</select></div></div>';
+      h+='<div class="reg-card reg-card-wide"><h3>'+esc(D.names[EV.st])+': who may hold a '+(line==='g'?'group':'blanket')+' A&amp;H policy</h3>'+eligGroupList(e)+(e.n?'<p class="reg-from">'+esc(e.n)+'</p>':'')+'<p class="reg-from">Source: '+link(e.cite,e.url)+'</p></div>';
+      return h;
+    }
+    if(EV.view==='sl'){
+      var cnt={},rows=[],q=EV.q.toLowerCase();
+      stateKeys().forEach(function(k){var x=E.SL[k];if(!x)return;var p=SLP[x.status];cnt[x.status]=(cnt[x.status]||0)+1;
+        var open=x.status==='permitted'||x.status==='no_exclusion';
+        if(EV.slf==='open'&&!open)return;if(EV.slf==='closed'&&open)return;if(EV.slf.indexOf('st:')===0&&x.status!==EV.slf.slice(3))return;
+        if(q&&D.names[k].toLowerCase().indexOf(q)<0)return;
+        rows.push('<tr><td>'+esc(D.names[k])+'</td><td><span class="reg-pill '+p[0]+'">'+p[1]+'</span></td><td>'+(x.url?link(x.cite,x.url):esc(x.cite))+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</td></tr>')});
+      var tiles=[['st:permitted','permitted','specifically allowed'],['st:no_exclusion','no_exclusion','no A&H exclusion found'],['st:limited','limited','limited'],['st:excluded','excluded','closed to A&H'],['st:unknown','unknown','no information found']];
+      h+='<div class="reg-bar"><div class="reg-f"><span class="reg-lbl">Show</span><div class="reg-chips"><button type="button" class="reg-chip" data-slf="all" aria-pressed="'+(EV.slf==='all')+'">All</button><button type="button" class="reg-chip" data-slf="open" aria-pressed="'+(EV.slf==='open')+'">Where A&amp;H is available</button><button type="button" class="reg-chip" data-slf="closed" aria-pressed="'+(EV.slf==='closed')+'">Closed or limited</button></div></div><div class="reg-f reg-grow"><label for="eQ">Find a state</label><input id="eQ" type="search" value="'+esc(EV.q)+'" placeholder="Type a name" autocomplete="off"></div></div>';
+      h+='<div class="reg-tiles">'+tiles.map(function(t){return '<button type="button" class="reg-tile" data-slf="'+t[0]+'" aria-pressed="'+(EV.slf===t[0])+'"><b>'+(cnt[t[1]]||0)+'</b><span>'+t[2]+'</span></button>'}).join('')+'</div>';
+      h+='<div class="reg-tw"><table class="reg-t"><thead><tr><th scope="col">State</th><th scope="col">Status</th><th scope="col">Authority and notes</th></tr></thead><tbody>'+(rows.join('')||'<tr><td colspan="3">No states match this filter.</td></tr>')+'</tbody></table></div>';
+      return h;
+    }
+    /* by group type */
+    var types=groupTypes(line),t=EV.type[line];if(types.indexOf(t)<0)t=EV.type[line]=types[0];
+    var q2=EV.q.toLowerCase(),n={Listed:0,Discretionary:0,none:0},rows2=[];
+    stateKeys().forEach(function(k){var e=E.D[k]&&E.D[k][line];if(!e)return;var p=gstatus(e,t,line);
+      if(p[1]==='Listed')n.Listed++;if(p[1]==='Discretionary')n.Discretionary++;if(p[1]==='No information found')n.none++;
+      var f=EV.f;
+      if(f==='yes'&&['Listed','Any group','Via group life'].indexOf(p[1])<0)return;
+      if(f==='listed'&&p[1]!=='Listed')return;if(f==='disc'&&p[1]!=='Discretionary')return;if(f==='none'&&p[1]!=='No information found')return;
+      if(q2&&D.names[k].toLowerCase().indexOf(q2)<0)return;
+      var hit=e.g.filter(function(g){return g[0]===t||(p[1]==='Any group'&&g[0]===ANYG)})[0];
+      rows2.push('<tr><td><a href="#" data-est="'+k+'">'+esc(D.names[k])+'</a></td><td><span class="reg-pill '+p[0]+'">'+p[1]+'</span>'+(hit&&hit[1]?'<small>'+esc(hit[1])+'</small>':'')+'</td><td>'+(p[1]==='No information found'?'No statute located. <a href="https://content.naic.org/state-insurance-departments" target="_blank" rel="noopener">Contact the insurance department</a>':link(e.cite,e.url))+'</td></tr>')});
+    h+='<div class="reg-bar"><div class="reg-f reg-grow"><label for="eType">Group type</label><select id="eType">'+types.map(function(x){return '<option'+(x===t?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></div>'+
+      '<div class="reg-f"><span class="reg-lbl">Show</span><div class="reg-chips">'+[['all','All states'],['yes','Where eligible'],['listed','Listed by name'],['disc','Regulator approval only'],['none','No information']].map(function(c){return '<button type="button" class="reg-chip" data-ef="'+c[0]+'" aria-pressed="'+(EV.f===c[0])+'">'+c[1]+'</button>'}).join('')+'</div></div>'+
+      '<div class="reg-f"><label for="eQ">Find a state</label><input id="eQ" type="search" value="'+esc(EV.q)+'" placeholder="Type a name" autocomplete="off"></div></div>';
+    h+='<div class="reg-tiles"><button type="button" class="reg-tile" data-ef="listed" aria-pressed="'+(EV.f==='listed')+'"><b>'+n.Listed+'</b><span>named in '+(line==='g'?'group':'blanket')+' A&amp;H law</span></button><button type="button" class="reg-tile" data-ef="disc" aria-pressed="'+(EV.f==='disc')+'"><b>'+n.Discretionary+'</b><span>regulator approval only</span></button><button type="button" class="reg-tile" data-ef="none" aria-pressed="'+(EV.f==='none')+'"><b>'+n.none+'</b><span>no information found</span></button></div>';
+    h+='<p class="reg-sum">'+rows2.length+' of '+stateKeys().filter(function(k){return E.D[k]}).length+' jurisdictions shown for <strong>'+esc(t)+'</strong>. Click a state to see its full list.</p>';
+    h+='<div class="reg-tw"><table class="reg-t"><thead><tr><th scope="col">State</th><th scope="col">Status</th><th scope="col">Citation</th></tr></thead><tbody>'+(rows2.join('')||'<tr><td colspan="3">No states match this filter.</td></tr>')+'</tbody></table></div>';
+    h+='<p class="reg-from"><strong>Listed:</strong> named in the code. <strong>Any group:</strong> the code accepts any bona fide group. <strong>Via group life:</strong> eligible through the group life sections. <strong>Discretionary:</strong> only with regulator approval. <strong>Not listed:</strong> not named and no catch all. <strong>No information found:</strong> contact the department.</p>';
+    return h;
+  }
   function renderElig(){
     if(!E){$('eligOut').innerHTML='<p class="reg-sum">Loading the eligibility data.</p>';return}
-    if(E.missing){$('eligOut').innerHTML='<div class="reg-empty">The group and blanket eligibility data is being added. Check back shortly.</div>';return}
-    var k=$('fEligState')?$('fEligState').value:'AL';
-    var opts=stateKeys().filter(function(x){return E.D[x]}).map(function(x){return '<option value="'+x+'"'+(x===k?' selected':'')+'>'+esc(D.names[x])+'</option>'}).join('');
-    $('eligOut').innerHTML='<div class="reg-bar"><div class="reg-f"><label for="fEligState">State</label><select id="fEligState">'+opts+'</select></div></div><div class="reg-grid">'+eligCards(k)+'</div><p class="reg-from">Statutes and rules read on public code sites in '+esc(E.reviewed||'September 2026')+'. Not covered: bulletins and department interpretations, extraterritorial and out of state group rules, ACA and ERISA overlays, and rate or form filing requirements. Use Compare states to see one group type across every state.</p>';
-    $('fEligState').onchange=renderElig;
+    if(E.missing){$('eligOut').innerHTML='<div class="reg-empty">The group and blanket eligibility data could not be loaded. Refresh the page to try again.</div>';return}
+    var top='<div class="reg-bar"><div class="reg-f"><span class="reg-lbl">Line</span><div class="reg-chips">'+
+      [['g','Group A&amp;H'],['b','Blanket A&amp;H'],['sl','A&amp;H surplus lines']].map(function(c){var on=c[0]==='sl'?EV.view==='sl':(EV.view!=='sl'&&EV.line===c[0]);return '<button type="button" class="reg-chip" data-eline="'+c[0]+'" aria-pressed="'+on+'">'+c[1]+'</button>'}).join('')+'</div></div>'+
+      (EV.view==='sl'?'':'<div class="reg-f"><span class="reg-lbl">View</span><div class="reg-chips"><button type="button" class="reg-chip" data-eview="type" aria-pressed="'+(EV.view==='type')+'">By group type</button><button type="button" class="reg-chip" data-eview="state" aria-pressed="'+(EV.view==='state')+'">By state</button></div></div>')+'</div>';
+    var focus=document.activeElement&&document.activeElement.id==='eQ';
+    $('eligOut').innerHTML=top+eligBody()+'<p class="reg-from">Statutes and rules read on public code sites in '+esc(E.reviewed||'September 2026')+'. Not covered: bulletins and department interpretations, extraterritorial and out of state group rules, ACA and ERISA overlays, and rate or form filing requirements.</p>';
+    if(focus&&$('eQ')){var i=$('eQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+  }
+  function wireElig(){
+    var o=$('eligOut');
+    o.addEventListener('click',function(e){var b=e.target.closest('button,a[data-est]');if(!b)return;
+      if(b.dataset.eline){if(b.dataset.eline==='sl'){EV.view='sl'}else{EV.line=b.dataset.eline;if(EV.view==='sl')EV.view='type'}EV.q='';renderElig();return}
+      if(b.dataset.eview){EV.view=b.dataset.eview;renderElig();return}
+      if(b.dataset.ef){EV.f=(EV.f===b.dataset.ef&&b.classList.contains('reg-tile'))?'all':b.dataset.ef;renderElig();return}
+      if(b.dataset.slf){EV.slf=(EV.slf===b.dataset.slf&&b.classList.contains('reg-tile'))?'all':b.dataset.slf;renderElig();return}
+      if(b.dataset.est){e.preventDefault();EV.st=b.dataset.est;EV.view='state';renderElig();o.scrollIntoView({block:'start'})}});
+    o.addEventListener('change',function(e){if(e.target.id==='eType'){EV.type[EV.line]=e.target.value;renderElig()}if(e.target.id==='eSt'){EV.st=e.target.value;renderElig()}});
+    o.addEventListener('input',function(e){if(e.target.id==='eQ'){EV.q=e.target.value;renderElig()}});
   }
 
   /* ---------- tabs and wiring ---------- */
@@ -151,6 +212,7 @@
     if(id==='tState')renderState();if(id==='tCompare')renderCompare();if(id==='tElig')renderElig()}
   function wire(){
     TABS.forEach(function(t){$(t[0]).onclick=function(){tab(t[0])}});
+    wireElig();
     [].forEach.call(document.querySelectorAll('.reg-chip[data-k]'),function(b){b.onclick=function(){st.k=b.dataset.k;renderNew()}});
     $('fTopic').onchange=function(){st.topic=this.value;renderNew()};
     $('fJur').onchange=function(){st.jur=this.value;renderNew()};
