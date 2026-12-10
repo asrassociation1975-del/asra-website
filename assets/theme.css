@@ -364,7 +364,7 @@ html{scroll-padding-top:calc(var(--hh,64px) + 12px)}
 .browse-btn,.sidenav .sidesignin{display:none}
 @media(max-width:900px){
   body:has(.sidenav) .menu-btn{display:none}
-  body:has(.sidenav) .browse-btn{display:block;margin-left:auto;background:var(--navy);color:#fff;border:0;border-radius:4px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+  body:has(.sidenav) .browse-btn{display:block;margin-left:auto;margin-right:12px;background:var(--navy);color:#fff;border:0;border-radius:4px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
   body:has(.sidenav) .side-fab{display:none}
   body:has(.sidenav) header.top nav.main{display:none}
   .sidenav .sidesignin{display:block;margin:0 0 10px;padding:9px 12px;border:1px solid var(--line);border-radius:4px;text-align:center;color:var(--navy);text-decoration:none;font-weight:600}

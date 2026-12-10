@@ -101,3 +101,13 @@
 .ml-num{flex:0 0 64px;font-weight:700;color:#0878b8}
 .ml-item b{display:block;color:#16202a;line-height:1.35}
 .ml-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:.9rem}
+/* Phones: show every tab at once as a two column grid instead of a sideways scroller that hides the last tabs */
+@media (max-width:700px){
+  .reg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-bottom:0;overflow:visible}
+  .reg-tabs button{white-space:normal;border:1px solid #c7d8e6;border-radius:8px;margin:0;padding:10px 8px;background:#fff;text-align:center;line-height:1.25}
+  .reg-tabs button[aria-selected="true"]{background:#0b2f57;color:#fff;border-color:#0b2f57}
+  .reg-tabs button:last-child:nth-child(odd){grid-column:1 / -1}
+  .reg-warn{font-size:.92rem;padding:10px 12px}
+}
+/* The eligibility tab has its own warning, so the general one steps aside there */
+[data-members]:has(#vElig:not([hidden])) > .reg-warn{display:none}
