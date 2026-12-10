@@ -29,6 +29,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-o
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chips button{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.walkb{margin-top:10px;width:100%;min-height:46px;border-radius:12px;border:2px dashed var(--blue);background:var(--card);color:var(--blue);font:700 16px Inter,sans-serif;cursor:pointer}
 .note{margin:10px 0 0;font-size:14px;color:var(--mut)}.note.warn{color:#b45309}
 </style>
 <header class="hd">
@@ -40,6 +41,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-o
 <div class="tally"><span class="big" id="nIn">0</span><span id="nOf">of 0 arrived</span><span class="meter" aria-hidden="true"><i id="meter"></i></span></div>
 <input id="q" type="search" placeholder="Search by name or company" autocomplete="off" aria-label="Search guests">
 <div class="chips" id="chips"></div>
+<button type="button" id="walkBtn" class="walkb">+ Arrived but not registered</button>
 <p class="note" id="mode">Connecting so everyone sees the same list...</p>
 </div>
 <style>
@@ -50,16 +52,17 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-o
 .go{flex:none;min-width:120px;min-height:48px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
 .row.in .go{background:transparent;color:var(--ok);border-color:var(--ok)}
 .empty{text-align:center;color:var(--mut);padding:24px}
-.wi{max-width:900px;margin:0 auto 32px;padding:0 max(4vw,16px)}
+.wi{max-width:900px;margin:12px auto 0;padding:0 max(4vw,16px)}
 .wi details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .wi summary{cursor:pointer;font-weight:700;min-height:32px}
 .wi form{display:grid;gap:10px;margin-top:10px}
 .wi .add{min-height:48px;border-radius:12px;border:0;background:var(--navy);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
 </style>
-<main class="list" id="list" aria-live="polite"></main>
-<section class="wi"><details><summary>Add a walk in who is not on the list</summary>
+<section class="wi"><details id="wiD"><summary>Arrived but not registered</summary>
 <form id="wf"><input id="wfn" placeholder="First and last name" required autocomplete="off"><input id="wfc" placeholder="Company" autocomplete="off"><button class="add" type="submit">Add and mark arrived</button></form>
 </details></section>
+<main class="list" id="list" aria-live="polite"></main>
+
 <style>
 .rp{max-width:900px;margin:0 auto 40px;padding:0 max(4vw,16px)}
 .rp .open{width:100%;min-height:52px;border-radius:12px;border:2px solid var(--navy);background:var(--card);color:var(--ink);font:700 17px Inter,sans-serif;cursor:pointer}
@@ -102,6 +105,7 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-f]'); if (c) { f = c.dataset.f; render(); }
 });
 $('#q').addEventListener('input', render);
+$('#walkBtn').addEventListener('click', () => { const d = $('#wiD'); d.open = true; const q = $('#q').value.trim(); if (q && !$('#wfn').value) $('#wfn').value = q; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#wfn').focus(), 300); });
 $('#wf').addEventListener('submit', async e => {
   e.preventDefault(); const nm = $('#wfn').value.trim(); if (!nm) return;
   const parts = nm.split(/\s+/), id = 'walk' + Date.now().toString(36);
