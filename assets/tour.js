@@ -41,7 +41,7 @@
     { title: 'Welcome to ASRA', text: 'This short tour shows where things are and what each one does. Use Next or the arrow keys. Press Esc to leave at any time.' },
     { title: 'Home', text: 'Back to the front page, with a quick look at what ASRA is and what is coming up.', t: navLink('/') },
     { title: 'ASRA Board Members', text: 'See who serves on the ASRA board and how to reach them.', t: navLink('/board/') },
-    { title: 'Member Collaboration Forum', text: 'A members only place to ask questions and trade ideas with peers across the special risk industry. You sign in to use it.', t: navLink('/forum/') },
+    { title: 'Fino’s Member Forum', text: 'A members only place to ask questions and trade ideas with peers across the special risk industry. You sign in to use it.', t: navLink('/forum/') },
     { title: 'ASRA Insights Articles', text: 'Topical insights from around the industry.', t: navLink('/insights/') },
     { title: 'Brokers and Carriers Who Specialize in A&H', text: 'Profiles of the carriers, administrators, brokers and assistance providers that belong to ASRA.', t: navLink('/members/') },
     { title: 'Upcoming ASRA Events', text: 'Dates, places and registration for ASRA gatherings, including the holiday party and golf outing.', t: navLink('/events/') },

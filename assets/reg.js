@@ -25,7 +25,7 @@
   function fmt(d){var p=String(d).split('-');if(p.length===3)return when(d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});if(p.length===2)return when(d).toLocaleDateString('en-US',{month:'long',year:'numeric'});return p[0]}
   var threads={};
   function regUrl(id){return 'https://www.asrassociation.com/regulatory/#'+id}
-  function threadNote(u){var t=threads[u];if(!t)return 'Opens a conversation in the Member Collaboration Forum.';var n=+t.replies||0;return n?(n+(n===1?' member comment':' member comments')):'Be the next to comment.'}
+  function threadNote(u){var t=threads[u];if(!t)return 'Opens a conversation in Fino’s Member Forum.';var n=+t.replies||0;return n?(n+(n===1?' member comment':' member comments')):'Be the next to comment.'}
   function loadThreads(){var A=window.ASRAAuth;if(!A||!A.configured||!A.client||!A.onChange)return;
     A.onChange(function(u){if(!u)return;A.client.rpc('news_threads').then(function(r){threads={};((r&&r.data)||[]).forEach(function(t){threads[t.article_url]=t});
       if(!$('vNew').hidden)renderNew();if(!$('vState').hidden)renderState()},function(){})})}

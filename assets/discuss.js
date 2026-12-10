@@ -26,7 +26,7 @@
     if(!(A&&A.configured&&A.onChange)){return setTimeout(ready,300)}
     A.onChange(function(u){
       if(!u)return;
-      items.forEach(function(i){i.a.href="/forum/?article="+encodeURIComponent(i.url);i.n.textContent="Starts a conversation in the Member Forum."});
+      items.forEach(function(i){i.a.href="/forum/?article="+encodeURIComponent(i.url);i.n.textContent="Starts a conversation in Fino’s Member Forum."});
       A.client.rpc("news_threads").then(function(r){
         var map={};((r&&r.data)||[]).forEach(function(t){map[t.article_url]=t});
         items.forEach(function(i){var t=map[i.url];if(!t)return;var c=+t.replies||0;

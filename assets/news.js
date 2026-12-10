@@ -27,7 +27,7 @@
     if(A&&A.configured&&A.onChange)A.onChange(function(u){
       var links=box.querySelectorAll("a.nwdisc");
       function plain(){Array.prototype.forEach.call(links,function(a){var x=a.getAttribute("data-u");a.href="/forum/?article="+encodeURIComponent(x);
-        a.textContent="Discuss with members";a.parentNode.querySelector(".nwmem").textContent="Starts a conversation in the Member Forum."})}
+        a.textContent="Discuss with members";a.parentNode.querySelector(".nwmem").textContent="Starts a conversation in Fino’s Member Forum."})}
       if(!u)return;
       plain();
       A.client.rpc("news_threads").then(function(r){

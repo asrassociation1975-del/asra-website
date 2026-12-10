@@ -52,7 +52,7 @@ async function caller(req: Request) {
 
 function memberHtml(name: string, link: string) {
   const hi = name ? `Hi ${name},` : "Hello,";
-  return `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#132639"><p>${hi}</p><p>You have been invited to join the American Special Risks Association Member Collaboration Forum and the member resources on our website. Use the button below to choose your password. Your username is this email address. After you choose your password you will be asked to set up your member profile, and after that you can sign in any time with your email and password.</p><p><a href="${link}" style="background:#0b78bd;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">Choose my password</a></p><p>If the button does not work, copy this link into your browser:<br>${link}</p><p>American Special Risks Association</p></div>`;
+  return `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#132639"><p>${hi}</p><p>You have been invited to join Fino’s Member Forum and the member resources of the American Special Risks Association on our website. Use the button below to choose your password. Your username is this email address. After you choose your password you will be asked to set up your member profile, and after that you can sign in any time with your email and password.</p><p><a href="${link}" style="background:#0b78bd;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">Choose my password</a></p><p>If the button does not work, copy this link into your browser:<br>${link}</p><p>American Special Risks Association</p></div>`;
 }
 
 const esc = (x: unknown) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
@@ -65,7 +65,7 @@ async function inviteMember(email: string, nm: string) {
   if (r.error) r = await admin.auth.admin.generateLink({ type: "recovery", email, options: { redirectTo } } as any);
   if (r.error) throw new Error(r.error.message);
   const link = (r.data as any).properties.action_link as string;
-  await sendMail({ to: [email], subject: "You are invited to the ASRA Member Collaboration Forum", html: memberHtml(nm, link) });
+  await sendMail({ to: [email], subject: "You are invited to the ASRA Fino’s Member Forum", html: memberHtml(nm, link) });
 }
 
 function appRows(r: any) {
