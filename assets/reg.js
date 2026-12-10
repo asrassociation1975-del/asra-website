@@ -230,6 +230,7 @@
     if(/^state-[A-Z]{2}$/.test(h)){$('fState').value=h.slice(6);tab('tState');return}
     if(h==='eligibility'){tab('tElig');return}
     if(h==='compare'){tab('tCompare');return}
+    var cm=h.match(/^compare-([a-z0-9_]+)$/);if(cm){$('fCmp').value=cm[1];tab('tCompare');return}
     if(h){var el=document.getElementById(h);if(el&&el.classList.contains('reg-item')){tab('tNew');el.scrollIntoView({block:'start'});el.style.boxShadow='0 0 0 3px #c8553d';}}
   }
   function start(){
