@@ -175,7 +175,11 @@ def build_profile(sp, tnames, fam):
 # ---------------------------------------------------------------- listing pages
 def update_listing(sp, tnames):
     g = sp['group']; gslug = GROUP[g][0]; f = f'members/{gslug}/index.html'; s = rd(f)
-    if f'id="{sp["slug"]}"' in s: return sync_counts()
+    if f'id="{sp["slug"]}"' in s:
+        n = len(re.findall(r'<article class="co"', s))
+        s2 = re.sub(r'<p id="dcount" role="status">\d+ members</p>', f'<p id="dcount" role="status">{n} members</p>', s, count=1)
+        if s2 != s: wr(f, s2)
+        return sync_counts()
     prods = sorted((tnames[t] for t in sp['topics']), key=key)
     hay = ' '.join([sp['name']] + prods + [sp['lead']]).lower()
     chips = ''.join(f'<span>{e(p)}</span>' for p in prods[:8]) + (f'<span class="more">+{len(prods) - 8} more on the profile</span>' if len(prods) > 8 else '')
@@ -193,6 +197,7 @@ def update_listing(sp, tnames):
     s = s[:pos] + art + s[pos:]
     n = len(arts) + 1
     s = re.sub(r'<p>\d+ ASRA member companies\.', f'<p>{n} ASRA member companies.', s, count=1)
+    s = re.sub(r'<p id="dcount" role="status">\d+ members</p>', f'<p id="dcount" role="status">{n} members</p>', s, count=1)
     s = itemlist_add(s, sp['name'], f'{SITE}/members/{sp["slug"]}/')
     wr(f, s)
     sync_counts()
