@@ -346,19 +346,25 @@
         var art=link.closest('article'),h2=art.querySelector('h2'),dt=art.querySelector('.date'),iso=null;
         if(dt){var q=new Date(dt.textContent.trim()+' 12:00:00');if(!isNaN(q))iso=q.getFullYear()+'-'+('0'+(q.getMonth()+1)).slice(-2)+'-'+('0'+q.getDate()).slice(-2)}
         return {u:url,h:(h2?h2.textContent:'').trim(),src:'ASRA Insights',d:iso}}).catch(function(){return null})}
+    /* Regulatory items: https://www.asrassociation.com/regulatory/#<item id> */
+    function regItem(){
+      var m=String(url).match(/^https:\/\/www\.asrassociation\.com\/regulatory\/#([a-z0-9-]+)$/);if(!m)return Promise.resolve(null);
+      return fetch('/assets/data/regulatory.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(R){
+        var x=(R.items||[]).filter(function(i){return i.id===m[1]})[0];if(!x)return null;
+        return {u:url,h:x.h,src:'ASRA Regulatory',d:/^\d{4}-\d{2}-\d{2}$/.test(x.d)?x.d:null}}).catch(function(){return null})}
     fetch('/assets/news.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-      var f=(d.items||[]).filter(function(i){return i.u===url})[0];return f?f:insightsItem()}).then(function(it){
+      var f=(d.items||[]).filter(function(i){return i.u===url})[0];return f?f:insightsItem().then(function(x){return x||regItem()})}).then(function(it){
       var ex=msgs.filter(function(m){return m.article_url===url})[0];
       if(ex){flt='all';open[ex.id]=true;hl=ex.id;render();return}
       if(!it||!me||!store.add){if(!me)gate();return}
-      var box=el('div','fartnew');box.appendChild(el('h2','','Start a discussion about this story'));
+      var box=el('div','fartnew');box.appendChild(el('h2','',it.src==='ASRA Regulatory'?'Start a discussion about this regulatory update':'Start a discussion about this story'));
       box.appendChild(artCard({article_url:it.u,article_title:it.h,article_src:it.src,article_date:it.d},'Article'));
       var row=el('div','fcomp');row.appendChild(avatar(nameOf(me),false,me.id));
       var ed=editor({placeholder:'Add your thoughts for fellow members.',submit:'Start discussion',
         onSubmit:function(html,done){store.add({parent_id:null,body:html,author_name:nameOf(me),author_company:companyOf(me),article_url:it.u,article_title:it.h,article_src:it.src,article_date:it.d})
           .then(function(){box.remove();history.replaceState(null,'','/forum/');return store.load()}).catch(function(){return store.load()})
           .then(function(r){msgs=r.msgs;likes=r.likes;var t=msgs.filter(function(m){return m.article_url===url})[0];flt='all';if(t){hl=t.id;open[t.id]=true}render();done(!!t)})}});
-      ed.set('<p>What do you think about this story?</p>');row.appendChild(ed.el);box.appendChild(row);
+      ed.set(it.src==='ASRA Regulatory'?'<p>How does this affect your business?</p>':'<p>What do you think about this story?</p>');row.appendChild(ed.el);box.appendChild(row);
       comp.parentNode.insertBefore(box,comp);box.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){ed.focus()},300)
     }).catch(function(){})}
 

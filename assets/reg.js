@@ -23,6 +23,12 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function when(d){var p=String(d).split('-');return new Date(+p[0],(+p[1]||1)-1,+p[2]||1)}
   function fmt(d){var p=String(d).split('-');if(p.length===3)return when(d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});if(p.length===2)return when(d).toLocaleDateString('en-US',{month:'long',year:'numeric'});return p[0]}
+  var threads={};
+  function regUrl(id){return 'https://www.asrassociation.com/regulatory/#'+id}
+  function threadNote(u){var t=threads[u];if(!t)return 'Opens a conversation in the Member Collaboration Forum.';var n=+t.replies||0;return n?(n+(n===1?' member comment':' member comments')):'Be the next to comment.'}
+  function loadThreads(){var A=window.ASRAAuth;if(!A||!A.configured||!A.client||!A.onChange)return;
+    A.onChange(function(u){if(!u)return;A.client.rpc('news_threads').then(function(r){threads={};((r&&r.data)||[]).forEach(function(t){threads[t.article_url]=t});
+      if(!$('vNew').hidden)renderNew();if(!$('vState').hidden)renderState()},function(){})})}
   function isNew(d){if(String(d).length<7)return false;var c=new Date();c.setHours(0,0,0,0);c.setDate(c.getDate()-30);var t=when(d);return t>=c&&t<=new Date()}
   function jname(j){return j==='US'?'Federal':j==='NAIC'?'NAIC':(D.names[j]||j)}
   function link(t,u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+'</a>'}
@@ -34,7 +40,8 @@
       '<span class="reg-badge '+x.k+'">'+(x.k==='adopted'?'New rule':'Proposal')+'</span>'+(isNew(x.d)?'<span class="reg-badge new">ASRA ALERT</span>':'')+
       '<span>'+esc(x.sub)+'</span><span>&middot;</span><span>'+esc(jname(x.j))+'</span><span>&middot;</span><span>'+esc(fmt(x.d))+'</span></div>'+
       '<h3>'+esc(x.h)+'</h3><p>'+esc(x.s)+'</p><div class="reg-meta">'+x.t.map(function(t){return '<span class="reg-tag">'+esc(TOPICS[t])+'</span>'}).join('')+'</div>'+
-      '<p class="reg-from"><strong>Sources:</strong></p><ul class="reg-srcs">'+x.src.map(function(s){return '<li>'+link(s[0],s[1])+'</li>'}).join('')+'</ul></article>';
+      '<p class="reg-from"><strong>Sources:</strong></p><ul class="reg-srcs">'+x.src.map(function(s){return '<li>'+link(s[0],s[1])+'</li>'}).join('')+'</ul>'+
+      '<p class="reg-act"><a class="reg-disc" data-u="'+esc(regUrl(x.id))+'" href="/forum/?article='+encodeURIComponent(regUrl(x.id))+'" target="_blank" rel="noopener">'+(threads[regUrl(x.id)]?'Join the discussion':'Start a discussion')+'</a><span class="reg-mem">'+threadNote(regUrl(x.id))+'</span></p></article>';
   }
   function renderNew(){
     var q=st.q.toLowerCase();
@@ -159,12 +166,14 @@
   function route(){
     var h=location.hash.slice(1);
     if(/^state-[A-Z]{2}$/.test(h)){$('fState').value=h.slice(6);tab('tState');return}
+    if(h==='eligibility'){tab('tElig');return}
+    if(h==='compare'){tab('tCompare');return}
     if(h){var el=document.getElementById(h);if(el&&el.classList.contains('reg-item')){tab('tNew');el.scrollIntoView({block:'start'});el.style.boxShadow='0 0 0 3px #c8553d';}}
   }
   function start(){
     Promise.all([fetch('/assets/data/regulatory.json?v=20261209a').then(function(r){if(!r.ok)throw 0;return r.json()})]).then(function(r){
       D=r[0];$('regUpd').textContent=fmt(D.updated);
-      fillNewFilters();wire();$('regApp').hidden=false;$('regLoad').hidden=true;renderNew();route();
+      fillNewFilters();wire();loadThreads();window.addEventListener('hashchange',route);$('regApp').hidden=false;$('regLoad').hidden=true;renderNew();route();
       fetch('/assets/data/eligibility.json?v=20261209b').then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(j){E=j;
         if(!$('vState').hidden)renderState();if(!$('vCompare').hidden)renderCompare();if(!$('vElig').hidden)renderElig()}).catch(function(){E={D:{},SL:{},TYPES:{},missing:true};if(!$('vElig').hidden)renderElig();if(!$('vState').hidden)renderState();if(!$('vCompare').hidden)renderCompare()});
     }).catch(function(){$('regLoad').textContent='The regulatory data could not be loaded. Refresh the page to try again.'});

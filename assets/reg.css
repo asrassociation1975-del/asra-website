@@ -81,3 +81,7 @@
 }
 .reg-sub{color:#0b2f57;font-size:1.05rem;margin:18px 0 10px}
 .reg-item .reg-from{margin:6px 0 2px;font-size:.88rem}
+.reg-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0}
+.reg-disc{display:inline-block;padding:6px 14px;border-radius:999px;background:#0878b8;color:#fff;text-decoration:none;font-weight:700;font-size:.88rem}
+.reg-disc:hover,.reg-disc:focus{background:#0b2f57;color:#fff}
+.reg-mem{font-size:.82rem;color:#4b5b68}
