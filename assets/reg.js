@@ -8,6 +8,17 @@
   var TOPICS={assoc:'Association and trust groups',mkt:'Marketing and lead generation',stm:'Short term medical',supp:'Supplemental health',travel:'Travel'};
   var STATUS={model:['ok','Current NAIC model adopted'],previous:['mid','Older version of the model'],related:['rel','Related law or guidance'],none:['no','No current activity found']};
   var STLDI={available:['ok','Short term plans available'],unavailable:['mid','Allowed but none sold'],prohibited:['bad','Prohibited by state law']};
+  var DISC='Other groups approved by the regulator',ANYG='Any bona fide group (no fixed list)',GLIFE='Any group eligible for group life';
+  var LIFE=['Employer','Labor union','Association','Multiple employer or union trust','Creditor (debtor groups)','Credit union'];
+  function gstatus(e,t,kind){
+    if(e.none||!e.g.length)return ['no','No information found'];
+    if(e.g.some(function(g){return g[0]===t}))return ['ok','Listed'];
+    if(e.g.some(function(g){return g[0]===ANYG}))return ['ok','Any group'];
+    if(kind==='g'&&LIFE.indexOf(t)>-1&&e.g.some(function(g){return g[0]===GLIFE}))return ['rel','Via group life'];
+    if(e.g.some(function(g){return g[0]===DISC}))return ['mid','Discretionary'];
+    return ['bad','Not listed'];
+  }
+  function groupTypes(kind){var s={};Object.keys(E.D).forEach(function(k){var e=E.D[k][kind];if(e)e.g.forEach(function(g){if(g[0]!==DISC&&g[0]!==ANYG&&g[0]!==GLIFE)s[g[0]]=1})});return Object.keys(s).sort()}
   var SLP={permitted:['ok','Specifically allowed'],no_exclusion:['rel','No A&H exclusion found'],limited:['mid','Limited'],excluded:['bad','Closed to A&H'],unknown:['no','No information found']};
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function when(d){var p=String(d).split('-');return new Date(+p[0],(+p[1]||1)-1,+p[2]||1)}
@@ -95,6 +106,9 @@
   var CMP=[['adv','A&H advertising rules'],['elig_b','Blanket A&H eligible groups'],['elig_g','Group A&H eligible groups'],['utpa','Lead generators and unfair trade practices'],['stldi','Short term medical'],['stoploss','Stop loss'],['ms170','Supplementary health minimum standards (act)'],['ms171','Supplementary health minimum standards (regulation)'],['sl','Surplus lines for A&H'],['travel','Travel insurance']];
   function renderCompare(){
     var key=$('fCmp').value,q=$('fCmpQ').value.trim().toLowerCase(),rows=[],count={};
+    var gtw=$('fGTw'),isG=(key==='elig_g'||key==='elig_b');gtw.hidden=!isG||!E||E.missing;
+    if(isG&&E&&!E.missing){var kind=key==='elig_g'?'g':'b',cur=$('fGT').value,types=groupTypes(kind);
+      if($('fGT').dataset.kind!==kind){$('fGT').innerHTML=types.map(function(t){return '<option>'+esc(t)+'</option>'}).join('');$('fGT').dataset.kind=kind;$('fGT').value=types.indexOf(cur)>-1?cur:(kind==='b'?'Sports team or athletic organization':'Association')}}
     stateKeys().forEach(function(k){
       var name=D.names[k];if(q&&name.toLowerCase().indexOf(q)<0)return;
       var pill,cell;
@@ -102,16 +116,16 @@
       else if(key==='sl'||key==='elig_g'||key==='elig_b'){
         if(!E){pill=['no','Loading'];cell=''}
         else if(key==='sl'){var x=E.SL[k];if(!x)return;pill=SLP[x.status];cell=(x.url?link(x.cite,x.url):esc(x.cite))+(x.note?'<small>'+esc(x.note)+'</small>':'')}
-        else{var e=E.D[k]&&E.D[k][key==='elig_g'?'g':'b'];if(!e)return;
-          if(e.none||!e.g.length){pill=['no','No list found'];cell=link(e.cite,e.url)}
-          else{var disc=e.g.some(function(g){return g[0]==='discretion'});pill=[disc?'ok':'rel',e.g.length+' group '+(e.g.length===1?'type':'types')+(disc?', plus regulator approval':'')];cell=link(e.cite,e.url)+'<small>'+esc(e.g.map(function(g){return E.TYPES[g[0]]||g[0]}).sort().join(', '))+'</small>'}}
+        else{var kind=key==='elig_g'?'g':'b',e=E.D[k]&&E.D[k][kind];if(!e)return;var gt=$('fGT').value;pill=gstatus(e,gt,kind);
+          var hit=e.g.filter(function(g){return g[0]===gt||(pill[1]==='Any group'&&g[0]===ANYG)})[0];
+          cell=link(e.cite,e.url)+(hit&&hit[1]?'<small>'+esc(hit[1])+'</small>':'')+(pill[1]==='No information found'?'<small>No statute or rule listing eligible groups was located. Contact the insurance department.</small>':'')}
       }else{var r=D.naic.st[k]&&D.naic.st[k][key];if(!r)return;pill=STATUS[r.s];var m=D.naic.models[key];
         cell=esc([r.m,r.p,r.r].filter(Boolean).join(' ')||'No citation listed')+'<small>'+link('NAIC state page, '+m.edition,m.url)+'</small>'}
       count[pill[1]]=(count[pill[1]]||0)+1;
       rows.push('<tr><td><a href="#state-'+k+'" data-st="'+k+'">'+esc(name)+'</a></td><td><span class="reg-pill '+pill[0]+'">'+esc(pill[1])+'</span></td><td>'+cell+'</td></tr>');
     });
     $('cmpBody').innerHTML=rows.join('')||'<tr><td colspan="3">No states match.</td></tr>';
-    $('cmpSum').textContent=Object.keys(count).sort().map(function(k){return k+': '+count[k]}).join(' · ');
+    $('cmpSum').textContent=(key==='elig_g'||key==='elig_b'?'Who can hold a '+(key==='elig_g'?'group':'blanket')+' policy for: '+$('fGT').value+'. ':'')+Object.keys(count).sort().map(function(k){return k+': '+count[k]}).join(' · ');
   }
 
   /* ---------- eligibility tab ---------- */
@@ -139,7 +153,7 @@
     $('fState').onchange=renderState;
     $('fCmp').innerHTML=CMP.map(function(c){return '<option value="'+c[0]+'">'+esc(c[1])+'</option>'}).join('');
     $('fCmp').value='travel';
-    $('fCmp').onchange=renderCompare;$('fCmpQ').oninput=renderCompare;
+    $('fCmp').onchange=renderCompare;$('fCmpQ').oninput=renderCompare;$('fGT').onchange=renderCompare;
     $('cmpBody').addEventListener('click',function(e){var a=e.target.closest('a[data-st]');if(!a)return;e.preventDefault();$('fState').value=a.dataset.st;tab('tState');window.scrollTo({top:0})});
   }
   function route(){
@@ -151,7 +165,7 @@
     Promise.all([fetch('/assets/data/regulatory.json?v=20261209a').then(function(r){if(!r.ok)throw 0;return r.json()})]).then(function(r){
       D=r[0];$('regUpd').textContent=fmt(D.updated);
       fillNewFilters();wire();$('regApp').hidden=false;$('regLoad').hidden=true;renderNew();route();
-      fetch('/assets/data/eligibility.json?v=20261209a').then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(j){E=j;
+      fetch('/assets/data/eligibility.json?v=20261209b').then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(j){E=j;
         if(!$('vState').hidden)renderState();if(!$('vCompare').hidden)renderCompare();if(!$('vElig').hidden)renderElig()}).catch(function(){E={D:{},SL:{},TYPES:{},missing:true};if(!$('vElig').hidden)renderElig();if(!$('vState').hidden)renderState();if(!$('vCompare').hidden)renderCompare()});
     }).catch(function(){$('regLoad').textContent='The regulatory data could not be loaded. Refresh the page to try again.'});
   }
