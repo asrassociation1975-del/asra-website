@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASRA holiday party check in</title>
-<meta name="robots" content="noindex,nofollow"><meta name="claude:search" content="A door check in list for an association's holiday party. Volunteers search a guest by name or company and tap Arrived, and the count of arrivals updates for everyone with the link. Navy and ice blue with snowflakes, large tap targets for phones. Also called a guest list, sign in sheet or attendance tracker.">
+<meta name="robots" content="noindex,nofollow"><meta name="claude:search" content="A door check in list for an association's holiday party. Volunteers search a guest by name or company and tap Check in, and the count of arrivals updates for everyone with the link. Navy and ice blue with snowflakes, large tap targets for phones. Also called a guest list, sign in sheet or attendance tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: brisk, friendly door list for volunteers holding a phone in a busy room
@@ -90,7 +90,7 @@ function render() {
   $('#chips').innerHTML = [['all', 'Everyone (' + list.length + ')'], ['no', 'Not here yet (' + (list.length - n) + ')'], ['in', 'Arrived (' + n + ')']].map(c => '<button type="button" data-f="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '</button>').join('');
   const w = $('#q').value.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = list.filter(p => (f === 'all' || (f === 'in') === !!IN[p.id]) && w.every(x => (p.first + ' ' + p.last + ' ' + p.company + ' ' + (p.aka || '') + ' ' + (p.note || '')).toLowerCase().includes(x)));
-  $('#list').innerHTML = rows.length ? rows.map(p => { const on = IN[p.id]; return '<div class="row' + (on ? ' in' : '') + '"><div class="who"><b>' + esc(p.first + ' ' + p.last) + '</b><span>' + esc([p.company, p.note, p.walk ? 'Walk in' : '', p.walk ? '' : (p.prior ? 'Returning' : 'First time'), on ? 'arrived ' + tm(on.at) : ''].filter(Boolean).join(' · ')) + '</span></div><button type="button" class="go" data-id="' + esc(p.id) + '">' + (on ? 'Arrived ✓' : 'Arrived') + '</button></div>'; }).join('') : '<div class="empty">No one matches. Try part of the last name or the company, or add a walk in below.</div>';
+  $('#list').innerHTML = rows.length ? rows.map(p => { const on = IN[p.id]; return '<div class="row' + (on ? ' in' : '') + '"><div class="who"><b>' + esc(p.first + ' ' + p.last) + '</b><span>' + esc([p.company, p.note, p.walk ? 'Walk in' : '', p.walk ? '' : (p.prior ? 'Returning' : 'First time'), on ? 'arrived ' + tm(on.at) : ''].filter(Boolean).join(' · ')) + '</span></div><button type="button" class="go" data-id="' + esc(p.id) + '">' + (on ? 'Arrived ✓' : 'Check in') + '</button></div>'; }).join('') : '<div class="empty">No one matches. Try part of the last name or the company, or add a walk in below.</div>';
 }
 async function mark(id, on) {
   if (on) IN[id] = { at: new Date().toISOString() }; else delete IN[id];
