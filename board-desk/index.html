@@ -4408,12 +4408,20 @@ function renderInvites(){
   var _hv = new Set(); rows.forEach(function(p){ (p.lows||[p.low]).forEach(function(a){ _hv.add(a); }); }); var _hv0 = _hv, _nAct = rows.filter(function(p){ return invState(p).k==="acct"; }).length + (INV.st ? Array.from(INV.st.accounts).filter(function(e){ return !_hv.has(e); }).length : 0), _nNot = rows.filter(function(p){ var k=invState(p).k; return k==="new"||k==="inv"; }).length;
   var sw = '<div class="card" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn'+(INV.view==="act"?"":" secondary")+'" id="invVAct">Activated ('+(INV.st?_nAct:"...")+')</button><button type="button" class="btn'+(INV.view==="not"?"":" secondary")+'" id="invVNot">Not activated ('+(INV.st?_nNot:"...")+')</button><span style="flex:1"></span><button type="button" class="btn'+(INV.view==="pend"?"":" secondary")+'" id="invVPend">Invites pending ('+(INV.st?invPend(rows).length:"...")+')</button><button type="button" class="btn" id="invNew">Invite member</button></div>';
   if (INV.view==="pend"){
-    var pl = invPend(rows);
-    body.innerHTML = sw + '<div class="card"><p class="sub" style="margin:0 0 8px">Everyone who has been sent an invite but has not signed in yet. Resend gives them a fresh link, and the older email stops being the one to use. The list is in A to Z order.</p>'+invKey()+
+    var plAll = invPend(rows), _isExp = function(x){ return !x.at || Date.now()-new Date(x.at).getTime() > 24*3600*1000; };
+    if (!INV.pf) INV.pf = "all"; if (!INV.ps) INV.ps = new Set();
+    var nExp = plAll.filter(_isExp).length, nVal = plAll.length - nExp;
+    var pl = plAll.filter(function(x){ return INV.pf==="all" || (INV.pf==="exp" ? _isExp(x) : !_isExp(x)); });
+    var _live = new Set(plAll.map(function(x){ return lower(x.email); })); INV.ps.forEach(function(e){ if (!_live.has(e)) INV.ps.delete(e); });
+    var nSel = pl.filter(function(x){ return INV.ps.has(lower(x.email)); }).length, allOn = pl.length && nSel===pl.length;
+    var pfb = function(k,t,n){ return '<button type="button" class="btn small'+(INV.pf===k?"":" secondary")+'" data-pf="'+k+'">'+t+' ('+n+')</button>'; };
+    var bar = '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px"><span style="font-weight:600">Show</span>'+pfb("all","All",plAll.length)+pfb("exp","Expired",nExp)+pfb("val","Still valid",nVal)+
+      '<span style="flex:1"></span><button type="button" class="btn small" id="invPSend"'+(nSel?"":" disabled")+'>Resend to selected ('+nSel+')</button>'+(nSel?'<button type="button" class="btn secondary small" id="invPClr">Clear selection</button>':'')+'</div><div id="invPProg"></div>';
+    body.innerHTML = sw + '<div class="card"><p class="sub" style="margin:0 0 8px">Everyone who has been sent an invite but has not signed in yet. Invite links expire 24 hours after they are sent. Resend gives them a fresh link, and the older email stops being the one to use. Tick several people to resend to all of them at once, up to 50 at a time. The list is in A to Z order.</p>'+invKey()+(INV.st && !INV.stErr ? bar : '')+
       (INV.stErr ? '<p style="color:var(--danger)">'+esc(INV.stErr)+'</p>' : !INV.st ? '<p class="hint">Checking who has been invited...</p>' :
-      '<div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Invited</th><th></th></tr></thead><tbody>'+
-      (pl.length ? pl.map(function(x){ return '<tr'+(x.board?' class="inv-board"':'')+'><td>'+(x.name?esc(x.name):'<i>Not in your contacts list</i>')+'</td><td>'+esc(x.company)+'</td><td>'+esc(x.email)+(x.dup?'<div style="color:#8a5a00;font-size:.8rem;margin-top:2px">'+esc(x.name)+' already signed in as '+esc(x.dup)+'</div>':'')+'</td><td>'+(x.at?esc(new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})):"Date not recorded")+(x.at && Date.now()-new Date(x.at).getTime()>24*3600*1000 ? '<div><span class="badge expired">Link expired</span></div>' : '')+'</td><td style="white-space:nowrap"><button type="button" class="btn secondary small" data-ed="'+esc(x.email)+'">Edit</button> <button type="button" class="btn secondary small" data-rs="'+esc(x.email)+'" data-rn="'+esc(x.name)+'" data-rb="'+(x.board?"1":"")+'">Resend invite</button>'+(x.dup&&!x.board&&window.ASRA_DESK&&window.ASRA_DESK.role==="admin"?' <button type="button" class="btn secondary small" data-rm="'+esc(x.email)+'">Remove invite</button>':'')+'</td></tr>'; }).join("") : '<tr><td colspan="5" class="empty">No invites are waiting. Everyone invited has signed in.</td></tr>')+
-      '</tbody></table></div><p class="hint" style="margin:6px 0 0">'+pl.length+' pending.</p>')+'</div>';
+      '<div class="table-wrap" style="max-height:65vh;overflow:auto"><table class="data"><thead><tr><th style="width:34px"><input type="checkbox" id="invPAll" '+(allOn?"checked ":"")+(pl.length?"":"disabled ")+'aria-label="Select all shown"></th><th>Name</th><th>Company</th><th>Email</th><th>Invited</th><th></th></tr></thead><tbody>'+
+      (pl.length ? pl.map(function(x){ return '<tr'+(x.board?' class="inv-board"':'')+'><td><input type="checkbox" data-pk="'+esc(lower(x.email))+'" '+(INV.ps.has(lower(x.email))?"checked ":"")+'aria-label="Select '+esc(x.name||x.email)+'"></td><td>'+(x.name?esc(x.name):'<i>Not in your contacts list</i>')+'</td><td>'+esc(x.company)+'</td><td>'+esc(x.email)+(x.dup?'<div style="color:#8a5a00;font-size:.8rem;margin-top:2px">'+esc(x.name)+' already signed in as '+esc(x.dup)+'</div>':'')+'</td><td>'+(x.at?esc(new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})):"Date not recorded")+(_isExp(x) ? '<div><span class="badge expired">Link expired</span></div>' : '<div><span class="badge pending">Still valid</span></div>')+'</td><td style="white-space:nowrap"><button type="button" class="btn secondary small" data-ed="'+esc(x.email)+'">Edit</button> <button type="button" class="btn secondary small" data-rs="'+esc(x.email)+'" data-rn="'+esc(x.name)+'" data-rb="'+(x.board?"1":"")+'">Resend invite</button>'+(x.dup&&!x.board&&window.ASRA_DESK&&window.ASRA_DESK.role==="admin"?' <button type="button" class="btn secondary small" data-rm="'+esc(x.email)+'">Remove invite</button>':'')+'</td></tr>'; }).join("") : '<tr><td colspan="6" class="empty">'+(plAll.length ? 'No invites match this filter.' : 'No invites are waiting. Everyone invited has signed in.')+'</td></tr>')+
+      '</tbody></table></div><p class="hint" style="margin:6px 0 0">'+pl.length+' shown of '+plAll.length+' pending.</p>')+'</div>';
     $("#invVAct").onclick = function(){ INV.view="act"; INV.stErr=""; renderInvites(); }; $("#invVNot").onclick = function(){ INV.view="not"; INV.stErr=""; renderInvites(); }; $("#invVPend").onclick = function(){ INV.view="pend"; INV.stErr=""; renderInvites(); };
     $("#invNew").onclick = invNew;
     $$("[data-ed]", body).forEach(function(b){ b.onclick = function(){ var e = lower(b.getAttribute("data-ed")); invEditPend(pl.filter(function(x){ return lower(x.email)===e; })[0]); }; });
@@ -4424,10 +4432,38 @@ function renderInvites(){
         cl.rpc("invite_remove", { p_email:em }).then(function(r){ if (r && r.error) throw new Error(r.error.message); toast("Invite for "+em+" removed."); INV.st = null; INV.stErr = ""; return invLoadStatus(); }, function(e){ b.disabled = false; b.textContent = "Remove invite"; toast("Could not remove it: "+((e&&e.message)||e), true); });
       });
     }; });
+    function _resend(em, nm, bd){
+      return window.ASRADeskMail(bd ? { action:"resend", email:em } : { action:"memberinvite", email:em, name:nm }).then(function(){ if (bd && S.db){ try { S.db.collection("memberInvites").doc(lower(em)).set({ email:lower(em), name:nm, sentAt:new Date().toISOString(), by:(window.ASRA_DESK&&window.ASRA_DESK.email)||"", board:true }).catch(function(){}); } catch(_){} } });
+    }
     $$("[data-rs]", body).forEach(function(b){ b.onclick = function(){
       var em = b.getAttribute("data-rs"), nm = b.getAttribute("data-rn"), bd = b.getAttribute("data-rb")==="1"; b.disabled = true; b.textContent = "Sending...";
-      window.ASRADeskMail(bd ? { action:"resend", email:em } : { action:"memberinvite", email:em, name:nm }).then(function(){ if (bd && S.db){ try { S.db.collection("memberInvites").doc(lower(em)).set({ email:lower(em), name:nm, sentAt:new Date().toISOString(), by:(window.ASRA_DESK&&window.ASRA_DESK.email)||"", board:true }).catch(function(){}); } catch(_){} } toast("Invite sent again to "+em+"."); INV.st = null; INV.stErr = ""; return invLoadStatus(); }, function(e){ b.disabled = false; b.textContent = "Resend invite"; toast("Could not send: "+((e&&e.message)||e), true); });
+      _resend(em, nm, bd).then(function(){ toast("Invite sent again to "+em+"."); INV.ps.delete(lower(em)); INV.st = null; INV.stErr = ""; return invLoadStatus(); }, function(e){ b.disabled = false; b.textContent = "Resend invite"; toast("Could not send: "+((e&&e.message)||e), true); });
     }; });
+    $$("[data-pf]", body).forEach(function(b){ b.onclick = function(){ INV.pf = b.getAttribute("data-pf"); renderInvites(); }; });
+    $$("[data-pk]", body).forEach(function(c){ c.onchange = function(){ var k = c.getAttribute("data-pk"); if (c.checked) INV.ps.add(k); else INV.ps.delete(k); renderInvites(); }; });
+    if ($("#invPAll")) $("#invPAll").onchange = function(){ var on = this.checked; pl.forEach(function(x){ if (on) INV.ps.add(lower(x.email)); else INV.ps.delete(lower(x.email)); }); renderInvites(); };
+    if ($("#invPClr")) $("#invPClr").onclick = function(){ INV.ps.clear(); renderInvites(); };
+    if ($("#invPSend")) $("#invPSend").onclick = function(){
+      var picks = plAll.filter(function(x){ return INV.ps.has(lower(x.email)); });
+      if (!picks.length) return;
+      if (picks.length > 50){ toast("Please pick 50 or fewer at a time. You have "+picks.length+" selected.", true); return; }
+      var s24 = INV.st ? INV.st.sent24 : 0, hi = s24 + picks.length > 150;
+      confirmWin("Send a fresh invite link to "+picks.length+(picks.length===1?" person":" people")+"? Each gets their own email, and their older invite email stops being the one to use. Sent in the last 24 hours: "+s24+". After this batch: "+(s24+picks.length)+"."+(hi?" That is high. Google may block sending or flag the messages as spam.":""), "Yes, send "+picks.length, function(){
+        INV.busy = true;
+        var prog = $("#invPProg"), i = 0, done = 0, fails = [], stopped = false;
+        $$("button, input", body).forEach(function(el){ el.disabled = true; });
+        function paint(){ prog.innerHTML = '<div class="card" style="background:#f8fafc;margin:0 0 10px"><p style="margin:0 0 6px;font-weight:600">'+done+' of '+picks.length+' sent'+(i<picks.length&&!stopped?'...':(stopped?'. Stopped.':'. Done.'))+'</p>'+(fails.length?'<p style="color:var(--danger);margin:0 0 6px">Could not send to: '+fails.map(function(f){ return esc(f.name||f.email)+' ('+esc(f.err)+')'; }).join("; ")+'</p>':'')+(i<picks.length&&!stopped?'<button type="button" class="btn secondary small" id="invPStop">Stop</button>':'')+'</div>'; var st = $("#invPStop"); if (st){ st.disabled = false; st.onclick = function(){ stopped = true; st.disabled = true; st.textContent = "Stopping..."; }; } }
+        function next(){
+          paint();
+          if (stopped || i >= picks.length){ var msg = done+" invite"+(done===1?"":"s")+" sent again"+(fails.length?", "+fails.length+" could not be sent":"")+"."; toast(msg, !!fails.length); INV.busy = false;
+            var failed = new Set(fails.map(function(f){ return lower(f.email); })); INV.ps = failed; INV.st = null; INV.stErr = ""; var keep = prog.innerHTML;
+            return invLoadStatus().then(function(){ var pg = $("#invPProg"); if (pg) pg.innerHTML = keep; }); }
+          var x = picks[i++];
+          _resend(x.email, x.name, !!x.board).then(function(){ done++; }, function(e){ fails.push({ email:x.email, name:x.name, err:(e&&e.message)||String(e) }); }).then(next);
+        }
+        next();
+      });
+    };
     return;
   }
   if (INV.view==="act"){
