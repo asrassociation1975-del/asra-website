@@ -63,3 +63,5 @@
 .ahd-span{display:flex;gap:6px}
 .ahd-span button{font:inherit;font-size:.85rem;padding:5px 11px;border-radius:999px;border:1px solid #b9cfe0;background:#fff;color:var(--navy);cursor:pointer}
 .ahd-span button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.ahd-head .ahd-acts{align-items:center;gap:10px 18px}
+.ahd-head .ahd-newest{color:#fff;text-decoration:underline;font-weight:600}

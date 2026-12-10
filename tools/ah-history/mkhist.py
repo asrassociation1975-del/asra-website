@@ -17,7 +17,7 @@ def arr(dct):
 DROP={2021}
 def arr_l(dct):
     return arr({y:v for y,v in dct.items() if int(y) not in DROP})
-out={'y0':y0,'y1':y1,'editions':sorted({2009,2010,2011,2012,2013,2014,2015,2017,2018,2019,2020,2021,2022,2023,2024,2025}),
+out={'y0':y0,'y1':y1,'editions':sorted({2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025}),
  'dropped':sorted(DROP),'mkt':{m:arr(v) for m,v in mk.items()},
  'line':{k:arr_l(v) for k,v in d['lineT'].items() if k in {x['m']+'|'+x['l'] for x in cur['lines']}},
  'co':{}}

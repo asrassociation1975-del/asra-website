@@ -19,7 +19,7 @@ M={'Individual':{'comprehensivemajormedical':'Comprehensive major medical','shor
  'Other':{'creditindividualandgroup':'Credit','credit':'Credit','stoplossexcessloss':'Stop loss or excess loss'}}
 cur=json.load(open('assets/data/ah-industry-data.json'))
 LK=[x['m']+'|'+x['l'] for x in cur['lines']]
-YEARS=[2009,2010,2011,2012,2013,2014,2015,2017,2018,2019,2020,2021,2022,2023,2024]
+YEARS=[2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024]
 lineT=collections.defaultdict(dict); co=collections.defaultdict(lambda:collections.defaultdict(dict)); names={}
 mkt={}; unmapped=collections.Counter(); report=[]
 for y in YEARS:

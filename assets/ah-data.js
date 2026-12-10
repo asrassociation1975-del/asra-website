@@ -80,7 +80,7 @@
 
   /* ---------- history ---------- */
   var H=null,Hload=null;
-  function loadHist(){if(!Hload)Hload=fetch('/assets/data/ah-industry-history.json?v=2025d').then(function(r){if(!r.ok)throw new Error('history');return r.json()}).then(function(j){H=j;return j});return Hload}
+  function loadHist(){if(!Hload)Hload=fetch('/assets/data/ah-industry-history.json?v=2025e').then(function(r){if(!r.ok)throw new Error('history');return r.json()}).then(function(j){H=j;return j});return Hload}
   /* one point per year: {y,p,lr,k,n}. p is null when the year has no figure for this selection.
      k and n: for a company, how many of the selected product lines list it that year, out of how many lines it appears in at all. */
   function history(lines,o){
@@ -112,7 +112,6 @@
     $('ahdTrendT').textContent='Trend over time, '+trendSubject(o);
     var notes=['Earned premium and loss ratio, '+h[0].y+' to '+h[h.length-1].y+'.'];
     var gaps=h.filter(function(x){return x.p==null}).map(function(x){return x.y});
-    if(gaps.indexOf(2016)>-1){notes.push('2016 is blank because the 2016 edition is not in the data yet.');gaps=gaps.filter(function(y){return y!==2016})}
     if(gaps.indexOf(2021)>-1){notes.push('2021 is blank for product lines and companies. In the 2021 edition, dozens of carriers\u2019 product line figures fell 90 percent or more and returned to normal in 2022, matching the NAIC\u2019s warning about filings under the exhibit it revised that year, so those figures are left out.');gaps=gaps.filter(function(y){return y!==2021})}
     if(gaps.length)notes.push('No figure for '+gaps.join(', ')+(o?' because the company was not among the carriers the NAIC listed for these lines that year.':'.'));
     if(o&&lines.length>1&&has.some(function(x){return x.k<x.n}))notes.push('Some years count fewer product lines than others, because the NAIC lists only the largest carriers in each line. Hover over a year to see how many lines it includes.');
