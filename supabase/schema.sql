@@ -234,3 +234,15 @@ grant execute on function public.refresh_insurance_departments(text, jsonb) to a
 -- complaint_links(): public, read only list of each department's complaint page for the insurance complaint map on the How to Manage an Insurance Complaint page.
 -- Verified corrections live in assets/complaint-overrides.js and are applied in the browser so the monthly NAIC refresh cannot undo them.
 -- (The function body is stored in the Supabase project; see the SQL editor history for the current definition.)
+
+-- Open to mentor badge needs no change (it is one more value in open_to).
+-- Years of A&H experience, optional, on member profiles. Run once in the Supabase SQL editor.
+alter table public.member_profiles add column if not exists ah_years smallint check (ah_years is null or (ah_years >= 0 and ah_years <= 70));
+drop view if exists public.member_profiles_public;
+create view public.member_profiles_public as
+  select user_id, display_name, company, role_title, expertise, bio, linkedin, website, avatar_url,
+    case when share_email then contact_email end as email,
+    case when share_phone then phone end as phone, updated_at, member_types, products, skills, open_to, show_in_directory, ah_years
+  from public.member_profiles;
+revoke all on public.member_profiles_public from anon;
+grant select on public.member_profiles_public to authenticated;

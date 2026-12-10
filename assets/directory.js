@@ -24,6 +24,7 @@
       function link(t,href,cls){var a=el('a',cls||'',t);a.href=href;a.target='_blank';a.rel='noopener';if(cls==='cowl')a.title='Opens the company website';a.addEventListener('click',function(e){e.stopPropagation()});return a}
       if(d.role_title||d.company){var sub=el('div','dsub');if(d.role_title)sub.appendChild(document.createTextNode(d.role_title+(d.company?' at ':'')));
         if(d.company){var ws=P.safeSite(d.website);if(ws)sub.appendChild(link(d.company,ws,'cowl'));else sub.appendChild(document.createTextNode(d.company))}tx.appendChild(sub)}
+      if(d.ah_years!=null&&d.ah_years!==''){var yy=+d.ah_years;tx.appendChild(el('div','dyrs',yy===1?'1 year of A&H experience':yy+' years of A&H experience'))}
       var ct=el('div','dcontact'),li=P.safeLinkedIn(d.linkedin),any=false;
       function add(node){if(any)ct.appendChild(document.createTextNode('  \u00b7  '));ct.appendChild(node);any=true}
       if(d.email)add(link(d.email,'mailto:'+d.email));

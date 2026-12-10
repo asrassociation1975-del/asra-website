@@ -46,25 +46,28 @@
     ok.onclick=function(){if(!img)return;var o=document.createElement('canvas');o.width=OUT;o.height=OUT;var c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,OUT,OUT);var k=OUT/W;c.drawImage(img,ox*k,oy*k,img.width*base*sc*k,img.height*base*sc*k);
       o.toBlob(function(b){done(b)},'image/jpeg',.86)};
     return wrap}
+  function yearsOf(v){var n=parseInt(String(v==null?'':v).trim(),10);return(isNaN(n)||n<0||n>70)?null:n}
+  function yearsText(n){return n==null?'':(n===1?'1 year of A&H experience':n+' years of A&H experience')}
   function tags(s){return(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,12)}
   var LISTS={
-    open_to:['Open to consult','Open to network','Open to work'],
+    open_to:['Open to consult','Open to mentor','Open to network','Open to work'],
     types:['Actuary or analytics','Assistance company','Attorney or consultant','Broker or agent','Carrier','Claims administrator','MGA or MGU','Reinsurer','Technology or insurtech','Third party administrator (TPA)'],
     products:['Accidental death and dismemberment (AD&D)','Accident and health','Blanket accident','Business travel accident','Cancel for any reason (CFAR)','Critical illness','Dental and vision','Disability','Event cancellation','Group accident','Hospital indemnity','Kidnap and ransom','Medical stop loss','Occupational accident','Participant accident','Pet insurance','Special risk','Student and international health','Supplemental health','Travel insurance','Travel medical'],
     skills:['Actuarial','Assistance services','Brokerage and distribution','Claims','Compliance and regulatory','Data and analytics','Legal','Marketing','Policy administration','Pricing and rating','Product development','Program management','Reinsurance','Sales and business development','Technology and insurtech','Underwriting','Wholesale placement']
   };
   function group(title,key,sel){var d=el('details','pgroup');d.open=true;d.appendChild(el('summary','',title));var g=el('div','pgrid');LISTS[key].forEach(function(n,i){var l=el('label','pchk'),c=inp('checkbox');c.value=n;c.checked=sel.indexOf(n)>-1;c.setAttribute('data-k',key);l.appendChild(c);l.appendChild(document.createTextNode(' '+n));g.appendChild(l)});d.appendChild(g);return d}
   function picked(root,key){return Array.prototype.map.call(root.querySelectorAll('input[data-k="'+key+'"]:checked'),function(c){return c.value})}
-  var OPENTIP={'Open to consult':'Open to consulting or advisory work','Open to network':'Open to networking with other members','Open to work':'Open to new work opportunities'};
-  var OPENCLS={'Open to consult':'bc','Open to network':'bn','Open to work':'bw'};
-  var OPENCOL={'Open to consult':'#0878b8','Open to network':'#e08a1e','Open to work':'#2e9b4f'};
+  var OPENTIP={'Open to consult':'Open to consulting or advisory work','Open to mentor':'Open to mentoring newer members of the industry','Open to network':'Open to networking with other members','Open to work':'Open to new work opportunities'};
+  var OPENCLS={'Open to consult':'bc','Open to mentor':'bm','Open to network':'bn','Open to work':'bw'};
+  var OPENCOL={'Open to consult':'#0878b8','Open to mentor':'#7b3fa0','Open to network':'#e08a1e','Open to work':'#2e9b4f'};
   var OPENICON={
+    'Open to mentor':'<polygon points="30,19 44,26 30,33 16,26" fill="COL"/><path d="M22 29.5v6c0 2.2 3.6 4 8 4s8-1.8 8-4v-6l-8 4z" fill="COL"/><line x1="42" y1="27" x2="42" y2="36" stroke="COL" stroke-width="1.8"/><circle cx="42" cy="37.5" r="1.8" fill="COL"/>',
     'Open to consult':'<polygon points="30,17 33.3,26 42.8,26.4 35.4,32.4 38,41.6 30,36.4 22,41.6 24.6,32.4 17.2,26.4 26.7,26" fill="COL"/>',
     'Open to network':'<g stroke="COL" stroke-width="2.4" fill="none"><line x1="22" y1="36" x2="38" y2="36"/><line x1="22" y1="36" x2="30" y2="23"/><line x1="38" y1="36" x2="30" y2="23"/></g><circle cx="22" cy="36" r="4.2" fill="COL"/><circle cx="38" cy="36" r="4.2" fill="COL"/><circle cx="30" cy="23" r="4.2" fill="COL"/>',
     'Open to work':'<rect x="19" y="26" width="22" height="15" rx="2.5" fill="COL"/><path d="M25 26v-3.5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2V26" stroke="COL" stroke-width="2.4" fill="none"/><rect x="19" y="32" width="22" height="2" fill="#fff"/>'};
   function seal(n){var c=OPENCOL[n],pts=[],k;for(k=0;k<32;k++){var r=k%2?25.5:29.5,a=Math.PI*2*k/32;pts.push((30+r*Math.sin(a)).toFixed(1)+','+(30-r*Math.cos(a)).toFixed(1))}
     return '<svg viewBox="0 0 60 78" width="100%" aria-hidden="true" focusable="false"><path d="M18 52 L12 76 L22 70 L28 77 L31 54Z" fill="'+c+'" opacity=".85"/><path d="M42 52 L48 76 L38 70 L32 77 L29 54Z" fill="'+c+'" opacity=".7"/><polygon points="'+pts.join(' ')+'" fill="'+c+'"/><circle cx="30" cy="30" r="21" fill="#fff"/><circle cx="30" cy="30" r="19" fill="none" stroke="'+c+'" stroke-width="1.5" stroke-dasharray="2 2.4"/>'+OPENICON[n].replace(/COL/g,c)+'</svg>'}
-  (function(){var st=document.createElement('style');st.textContent='.pbye{position:fixed;inset:0;z-index:9800;background:rgba(10,25,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}.pbyebox{background:#fff;border-radius:12px;max-width:440px;width:100%;padding:22px 24px;box-shadow:0 12px 40px rgba(0,0,0,.3)}.pbyebox h2{margin:0 0 8px;font-size:1.3rem;color:#0b2f57}.pbyebox p{margin:0 0 10px}.pbyerow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.pbyehi{outline:3px solid #e6a700;outline-offset:2px}.pbadges{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 6px}.pbadge{display:inline-flex;flex-direction:column;align-items:center;width:76px;text-align:center;cursor:default}.pbadge svg{display:block;width:62px;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}.pbadge b{display:block;margin-top:-2px;font:800 .64rem/1.15 var(--body,inherit);letter-spacing:.04em;text-transform:uppercase}.pbadge.bw b{color:#14612d}.pbadge.bc b{color:#0b4f82}.pbadge.bn b{color:#8a4a00}.dircard .dav{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto}.dircard .dav .pbadges{margin:2px 0 0;gap:2px 4px;max-width:144px;justify-content:center}.dircard .dav .pbadge{width:66px}.dircard .dav .pbadge svg{width:50px}.dircard .dav .pbadge b{font-size:.56rem}.pnote{font-size:.85rem;color:var(--muted,#555);margin:4px 0 0}.pavhead .pbadges{margin-top:8px}.pmeter{margin:6px 0 12px}.pmtxt{margin:0 0 4px;font-size:.88rem;font-weight:700;color:#0b2f57}.pmbar{height:8px;border-radius:6px;background:#dbe6f1;overflow:hidden}.pmbar span{display:block;height:100%;background:#2e9b4f;transition:width .25s}';document.head.appendChild(st)})();
+  (function(){var st=document.createElement('style');st.textContent='.pbye{position:fixed;inset:0;z-index:9800;background:rgba(10,25,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}.pbyebox{background:#fff;border-radius:12px;max-width:440px;width:100%;padding:22px 24px;box-shadow:0 12px 40px rgba(0,0,0,.3)}.pbyebox h2{margin:0 0 8px;font-size:1.3rem;color:#0b2f57}.pbyebox p{margin:0 0 10px}.pbyerow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.pbyehi{outline:3px solid #e6a700;outline-offset:2px}.pbadges{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 6px}.pbadge{display:inline-flex;flex-direction:column;align-items:center;width:76px;text-align:center;cursor:default}.pbadge svg{display:block;width:62px;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}.pbadge b{display:block;margin-top:-2px;font:800 .64rem/1.15 var(--body,inherit);letter-spacing:.04em;text-transform:uppercase}.pbadge.bw b{color:#14612d}.pbadge.bc b{color:#0b4f82}.pbadge.bn b{color:#8a4a00}.pbadge.bm b{color:#5a2a78}.pyrs{margin:-4px 0 10px;color:#4b5b68;font-weight:600}.dircard .dav{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto}.dircard .dav .pbadges{margin:2px 0 0;gap:2px 4px;max-width:144px;justify-content:center}.dircard .dav .pbadge{width:66px}.dircard .dav .pbadge svg{width:50px}.dircard .dav .pbadge b{font-size:.56rem}.pnote{font-size:.85rem;color:var(--muted,#555);margin:4px 0 0}.pavhead .pbadges{margin-top:8px}.pmeter{margin:6px 0 12px}.pmtxt{margin:0 0 4px;font-size:.88rem;font-weight:700;color:#0b2f57}.pmbar{height:8px;border-radius:6px;background:#dbe6f1;overflow:hidden}.pmbar span{display:block;height:100%;background:#2e9b4f;transition:width .25s}';document.head.appendChild(st)})();
   function badges(arr){var w=el('div','pbadges');w.setAttribute('aria-label','Open to');(arr||[]).slice().sort().forEach(function(n){if(!OPENTIP[n])return;var b=el('div','pbadge '+OPENCLS[n]);b.title=OPENTIP[n];b.innerHTML=seal(n);b.appendChild(el('b','',n.replace('Open to ','Open to\n')));b.lastChild.style.whiteSpace='pre-line';w.appendChild(b)});return w.children.length?w:null}
   function groupOpen(sel){var d=group('Open to','open_to',sel);d.insertBefore(el('p','pnote','Only signed in members can see this. You can change it any time.'),d.children[1]);return d}
   function edit(opt){
@@ -75,8 +78,8 @@
     var f=el('form','f');f.noValidate=true;
     var fn=inp('text',40),ln=inp('text',40),sd=inp('checkbox');fn.autocomplete='given-name';ln.autocomplete='family-name';sd.checked=true;
     var name={get value(){return (fn.value.trim()+' '+ln.value.trim()).trim()},set value(v){v=String(v||'').trim();var i=v.lastIndexOf(' ');if(i<0){fn.value=v;ln.value=''}else{fn.value=v.slice(0,i).trim();ln.value=v.slice(i+1).trim()}},focus:function(){(fn.value.trim()?ln:fn).focus()}};
-    var co=inp('text',100),role=inp('text',100),exp=inp('text',200),bio=el('textarea'),li=inp('url',200),web=inp('text',200),em=inp('email',120),ph=inp('tel',40),se=inp('checkbox'),sp=inp('checkbox');
-    bio.maxLength=600;
+    var co=inp('text',100),role=inp('text',100),yrs=inp('number',2),exp=inp('text',200),bio=el('textarea'),li=inp('url',200),web=inp('text',200),em=inp('email',120),ph=inp('tel',40),se=inp('checkbox'),sp=inp('checkbox');
+    bio.maxLength=600;yrs.min='0';yrs.max='70';yrs.step='1';yrs.inputMode='numeric';yrs.style.maxWidth='120px';
     var photo={blob:null,remove:false,url:null,prev:null},ph0=el('div','photorow'),phBox=el('span','photoav'),phBtns=el('div','photobtns'),phAdd=el('button','btn line','Add a photo'),phDel=el('button','btn line','Remove photo'),phFile=inp('file');
     phFile.accept='image/*';phFile.hidden=true;phAdd.type='button';phDel.type='button';phDel.hidden=true;phBtns.appendChild(phAdd);phBtns.appendChild(phDel);phBtns.appendChild(phFile);ph0.appendChild(phBox);ph0.appendChild(phBtns);
     function paintPhoto(){phBox.innerHTML='';var shown=photo.prev||(photo.remove?'':photo.url);phBox.appendChild(avatarEl(shown,name.value||md.full_name||u.email,72));phAdd.textContent=shown?'Change photo':'Add a photo';phDel.hidden=!shown}
@@ -97,7 +100,7 @@
     f.addEventListener('input',meterUpdate);f.addEventListener('change',meterUpdate);
     setTimeout(meterUpdate,0);setTimeout(meterUpdate,1500);
     f.appendChild(ph0);
-    f.appendChild(field('pf_fn','First name *',fn));f.appendChild(field('pf_ln','Last name *',ln,'Your first and last name always show to other members.'));f.appendChild(field('pf_co','Company',co));f.appendChild(field('pf_web','Company website',web,'Optional. Your company name will link to it. For example www.yourcompany.com'));f.appendChild(field('pf_role','Current role',role));
+    f.appendChild(field('pf_fn','First name *',fn));f.appendChild(field('pf_ln','Last name *',ln,'Your first and last name always show to other members.'));f.appendChild(field('pf_co','Company',co));f.appendChild(field('pf_web','Company website',web,'Optional. Your company name will link to it. For example www.yourcompany.com'));f.appendChild(field('pf_role','Current role',role));f.appendChild(field('pf_yrs','Years of A&H experience',yrs,'Optional. Whole years in accident and health.'));
     var gw=el('div','pgroups');f.appendChild(gw);
     f.appendChild(field('pf_exp','Anything else you are known for',exp,'Optional. Separate with commas.'));
     f.appendChild(field('pf_bio','Short description',bio,'Up to 600 characters.'));
@@ -114,7 +117,7 @@
     var prev=el('button','btn line','Preview profile');prev.type='button';
     prev.onclick=function(){
       var shown=photo.prev||(photo.remove?'':photo.url),site=web.value.trim();
-      var d={display_name:name.value.trim()||'Member',company:co.value.trim()||null,role_title:role.value.trim()||null,website:site||null,expertise:tags(exp.value).join(', ')||null,open_to:picked(f,'open_to'),member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:li.value.trim()||null,avatar_url:shown||null,email:se.checked?(em.value.trim()||null):null,phone:sp.checked?(ph.value.trim()||null):null};
+      var d={display_name:name.value.trim()||'Member',company:co.value.trim()||null,role_title:role.value.trim()||null,ah_years:yearsOf(yrs.value),website:site||null,expertise:tags(exp.value).join(', ')||null,open_to:picked(f,'open_to'),member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:li.value.trim()||null,avatar_url:shown||null,email:se.checked?(em.value.trim()||null):null,phone:sp.checked?(ph.value.trim()||null):null};
       var pm=modal('Preview of your profile'),pb=pm.box,body=el('div');
       pb.appendChild(el('p','hint','This is how other signed in members see your profile. Nothing is saved until you press Save profile.'));pb.appendChild(body);
       fill(body,d,d.display_name,pb.querySelector('h2'));
@@ -139,7 +142,7 @@
       add.onclick=function(){done();[li,bio].forEach(function(x){x.classList.add('pbyehi')});li.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(function(){li.focus()},300)};
       return false};
     A.client.from('member_profiles').select('*').eq('user_id',u.id).maybeSingle().then(function(r){loaded=true;var d=r&&r.data;if(!d)return;
-      name.value=d.display_name||name.value;co.value=d.company||'';role.value=d.role_title||'';exp.value=d.expertise||'';bio.value=d.bio||'';li.value=d.linkedin||'';photo.url=d.avatar_url||null;paintPhoto();web.value=d.website||'';
+      name.value=d.display_name||name.value;co.value=d.company||'';role.value=d.role_title||'';yrs.value=d.ah_years==null?'':d.ah_years;exp.value=d.expertise||'';bio.value=d.bio||'';li.value=d.linkedin||'';photo.url=d.avatar_url||null;paintPhoto();web.value=d.website||'';
       gw.innerHTML='';gw.appendChild(groupOpen(d.open_to||[]));gw.appendChild(group('Professional type','types',d.member_types||[]));gw.appendChild(group('Products I work with','products',d.products||[]));gw.appendChild(group('My skills','skills',d.skills||[]));
       sd.checked=d.show_in_directory!==false;se.checked=!!d.share_email;sp.checked=!!d.share_phone;if(d.contact_email)em.value=d.contact_email;ph.value=d.phone||''});
     function say(t,bad){out.className='out show';out.textContent=t;out.style.borderColor=bad?'#9b2c2c':''}
@@ -147,6 +150,7 @@
       if(!fn.value.trim()){say('Please enter your first name.',true);fn.focus();return}
       if(!ln.value.trim()){say('Please enter your last name.',true);ln.focus();return}
       var site=safeSite(web.value);if(site===null){say('Enter a website address such as www.yourcompany.com.',true);web.focus();return}
+      if(yrs.value.trim()&&yearsOf(yrs.value)===null){say('Years of A&H experience should be a whole number from 0 to 70.',true);yrs.focus();return}
       var link=safeLinkedIn(li.value);if(link===null){say('The LinkedIn link should be a linkedin.com address.',true);li.focus();return}
       if(se.checked&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){say('Enter the email address you want to show.',true);em.focus();return}
       if(sp.checked&&!ph.value.trim()){say('Enter the phone number you want to show.',true);ph.focus();return}
@@ -156,9 +160,10 @@
         chain=A.client.storage.from('avatars').upload(np,photo.blob,{contentType:'image/jpeg'}).then(function(r){if(r.error)throw r.error;newUrl=A.client.storage.from('avatars').getPublicUrl(np).data.publicUrl})}
       else if(photo.remove)newUrl=null;
       chain.then(function(){
-      var row={user_id:u.id,display_name:name.value.trim(),company:co.value.trim()||null,role_title:role.value.trim()||null,expertise:tags(exp.value).join(', ')||null,open_to:picked(f,'open_to'),member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:link||null,website:site||null,avatar_url:newUrl||null,
+      var row={user_id:u.id,display_name:name.value.trim(),company:co.value.trim()||null,role_title:role.value.trim()||null,ah_years:yearsOf(yrs.value),expertise:tags(exp.value).join(', ')||null,open_to:picked(f,'open_to'),member_types:picked(f,'types'),products:picked(f,'products'),skills:picked(f,'skills'),bio:bio.value.trim()||null,linkedin:link||null,website:site||null,avatar_url:newUrl||null,
         show_in_directory:sd.checked,share_email:se.checked,contact_email:em.value.trim()||null,share_phone:sp.checked,phone:ph.value.trim()||null,updated_at:new Date().toISOString()};
       return A.client.from('member_profiles').upsert(row,{onConflict:'user_id'}).then(function(r){
+        if(r.error&&/ah_years/.test(r.error.message||'')){delete row.ah_years;return A.client.from('member_profiles').upsert(row,{onConflict:'user_id'})}return r}).then(function(r){
         save.disabled=false;if(r.error){say('We could not save your profile. '+r.error.message,true);return}
         if(oldPath&&(photo.blob||photo.remove)&&u.id===oldPath.split('/')[0])A.client.storage.from('avatars').remove([oldPath]);
         delete cache[u.id];
@@ -173,6 +178,7 @@
     if(!d){body.appendChild(el('p','','This member has not filled in a profile yet.'));return}
     if(titleEl){titleEl.textContent=d.display_name||fallbackName||'Member profile';var pe=titleEl.parentNode.querySelector('.pavhead');if(!pe){pe=el('div','pavhead');titleEl.parentNode.insertBefore(pe,titleEl)}pe.innerHTML='';pe.appendChild(avatarEl(d.avatar_url,d.display_name||fallbackName,64))}
     if(d.role_title||d.company){var sp0=el('p','prsub');if(d.role_title)sp0.appendChild(document.createTextNode(d.role_title+(d.company?' at ':'')));if(d.company){var ws=safeSite(d.website);if(ws){var ca=el('a','cowl',d.company);ca.title='Opens the company website';ca.href=ws;ca.target='_blank';ca.rel='noopener';sp0.appendChild(ca)}else sp0.appendChild(document.createTextNode(d.company))}body.appendChild(sp0)}
+    if(d.ah_years!=null&&d.ah_years!==''){body.appendChild(el('p','pyrs',yearsText(+d.ah_years)))}
     var ob=badges(d.open_to);if(ob){var pav=titleEl&&titleEl.parentNode.querySelector('.pavhead');if(pav)pav.appendChild(ob);else body.appendChild(ob)}
     if(d.bio){var p=el('p','',d.bio);p.style.whiteSpace='pre-wrap';body.appendChild(p)}
     [['Professional type',d.member_types],['Products',d.products],['Skills',d.skills],['Also known for',tags(d.expertise)]].forEach(function(x){if(x[1]&&x[1].length){var w=el('p','');w.appendChild(el('strong','',x[0]+': '));w.appendChild(document.createTextNode(x[1].join(', ')));body.appendChild(w)}});

@@ -786,3 +786,4 @@ nav.main a.forumfeat[aria-current="page"]{background:#ffe9a0;box-shadow:0 0 0 3p
 .sidenav .sidesubh::after{content:"";position:absolute;right:10px;top:42%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-50%) rotate(45deg);transition:transform .15s}
 .sidenav .sidesubg.shut .sidesubh::after{transform:translateY(-20%) rotate(-45deg)}
 .sidenav:not(.filtering) .sidesubg.shut > :not(.sidesubh){display:none !important}
+.dircard .dyrs{color:#4b5b68;font-size:.85rem;font-weight:600;margin-top:2px}
