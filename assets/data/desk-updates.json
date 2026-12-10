@@ -20,29 +20,6 @@
       "note": "Updated from Dyer Bell's email signature (Jamie, December 10, 2026)."
     },
     {
-      "id": "2026-12-10-almenara-reg",
-      "type": "registration",
-      "match": {
-        "eventSlug": "2026-holiday-party",
-        "email": "dyerbell@hotmail.com",
-        "name": "Dyer Bell"
-      },
-      "set": {
-        "first": "Manuel",
-        "last": "Almenara",
-        "company": "Bluefields Specialty",
-        "email": "",
-        "notes": "Paid by Dyer Bell"
-      },
-      "person": {
-        "first": "Manuel",
-        "last": "Almenara",
-        "company": "Bluefields Specialty",
-        "email": ""
-      },
-      "note": "Second 2026 Holiday Party registration paid by Dyer Bell is for Manuel Almenara of Bluefields Specialty (Jamie, December 10, 2026)."
-    },
-    {
       "id": "2026-12-10-dyer-bell-email",
       "match": {
         "email": "dyer.bell@aon.com",
