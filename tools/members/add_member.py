@@ -158,7 +158,7 @@ def build_profile(sp, tnames, fam):
         f'<li><a href="/topics/{t}/" target="_blank" rel="noopener">{e(tnames[t])}</a></li>' for t in groups[f]) + '</ul>'
         for f in sorted(groups, key=key))
     main = (f'<main id="main">\n<div class="page-head"><div class="wrap"><p class="crumbs"><a href="/members/" target="_blank" rel="noopener">Members directory</a> / '
-            f'<a href="/members/{gslug}/" target="_blank" rel="noopener">{gtitle}</a></p><h1>{e(name)}</h1><p>{gtype} in the ASRA membership.</p></div></div>'
+            f'<a href="/members/{gslug}/" target="_blank" rel="noopener">{gtitle}</a></p>' + (f'<img src="{sp["logo"]}" alt="{e(name)} logo" style="display:block;width:auto;max-width:100%;height:auto;max-height:64px;margin:10px 0 14px;border-radius:8px">' if sp.get('logo') else '') + f'<h1>{e(name)}</h1><p>{gtype} in the ASRA membership.</p></div></div>'
             f'<div class="wrap band profile"><p class="lead">{e(sp["lead"])}</p>'
             f'<p><a class="btn" data-m="{e(name)}" data-from="member profile" href="{utm(sp["url"], "profile", slug)}" target="_blank" rel="noopener">Visit {e(name)} website</a></p>'
             f'<section><h2>Lines of business</h2><p>{e(and_join(sorted(sp["lines"], key=key)))}.</p></section>'

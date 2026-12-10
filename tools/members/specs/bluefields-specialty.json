@@ -1,0 +1,34 @@
+{
+ "name": "Bluefields Specialty",
+ "slug": "bluefields-specialty",
+ "group": "broker",
+ "url": "https://bluefields.insure/",
+ "logo": "/assets/img/logos/bluefields.png?v=2",
+ "aliases": [
+  "bluefields",
+  "bluefields specialty",
+  "bluefields specialty insurance"
+ ],
+ "seed_type": "MGA",
+ "lead": "Bluefields Specialty Insurance is a technology first platform that builds curated insurance programs for underserved specialty markets, handling program design, launch, loss control and scaling. Its first brand, vQuip, offers episodic adventure rental insurance for outdoor recreation rental businesses in powersports, marine and winter operations. Bluefields works with agents, brokers, experienced underwriters and founders with niche market expertise.",
+ "lines": [
+  "Special risk"
+ ],
+ "listed": [
+  "Embedded loss control",
+  "Program design, launch, optimization and scaling",
+  "Program structuring",
+  "Proprietary data and technology",
+  "vQuip adventure rental insurance (powersports, marine and winter rentals)"
+ ],
+ "serves": [
+  "agents and brokers",
+  "experienced underwriters",
+  "founders with niche market expertise",
+  "outdoor recreation rental businesses"
+ ],
+ "topics": [
+  "activity-and-adventure-insurance",
+  "managing-general-agent-and-underwriter-programs"
+ ]
+}
