@@ -1,0 +1,83 @@
+/* Regulatory section */
+.reg-head{background:linear-gradient(120deg,#0b2f57 0%,#123f72 55%,#0878b8 100%);color:#fff;padding:40px 0 30px}
+.reg-head h1{margin:0 0 8px;color:#fff}
+.reg-head p{margin:0 0 6px;max-width:780px;color:#e3f1f9}
+.reg-src{font-size:.86rem;color:#cfe3f3;margin-top:10px}
+.reg-wrap{max-width:1180px;margin:0 auto;padding:22px 20px 48px}
+.reg-guest{background:#fff;border:1px solid #d3e2ec;border-radius:12px;padding:22px}
+.reg-warn{background:#fff6e0;border:1px solid #f0c96b;border-left:6px solid #c88a00;border-radius:10px;padding:12px 16px;margin:0 0 18px;color:#3d2e00;line-height:1.5}
+.reg-sum{color:#3b4a57;margin:6px 0 14px}
+.reg-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid #d3e2ec;margin-bottom:16px}
+.reg-tabs button{font:inherit;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 14px;color:#4b5b68;cursor:pointer;white-space:nowrap}
+.reg-tabs button[aria-selected="true"]{color:#0b2f57;border-bottom-color:#0878b8}
+.reg-bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;background:#fff;border:1px solid #d3e2ec;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.reg-f{display:flex;flex-direction:column;gap:5px;min-width:180px}
+.reg-f.reg-grow{flex:1 1 220px}
+.reg-f label,.reg-lbl{font-size:.8rem;font-weight:700;color:#3b4a57;text-transform:uppercase;letter-spacing:.04em}
+.reg-f select,.reg-f input{font:inherit;padding:8px 10px;border:1px solid #b9cfe0;border-radius:8px;background:#fff;color:#16202a;max-width:100%}
+.reg-chips{display:flex;flex-wrap:wrap;gap:6px}
+.reg-chip{font:inherit;font-size:.92rem;padding:7px 12px;border-radius:999px;border:1px solid #b9cfe0;background:#fff;color:#0b2f57;cursor:pointer}
+.reg-chip[aria-pressed="true"]{background:#0b2f57;border-color:#0b2f57;color:#fff}
+.reg-list{display:grid;gap:12px}
+.reg-item{background:#fff;border:1px solid #d3e2ec;border-left:6px solid #0878b8;border-radius:12px;padding:14px 16px}
+.reg-item.proposed{border-left-color:#c88a00}
+.reg-item h3{margin:6px 0 6px;font-size:1.08rem;color:#0b2f57;line-height:1.3}
+.reg-item p{margin:0 0 8px;line-height:1.55}
+.reg-meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.85rem;color:#4b5b68}
+.reg-badge{display:inline-block;font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#e3f1f9;color:#0b2f57}
+.reg-badge.adopted{background:#0878b8;color:#fff}
+.reg-badge.proposed{background:#c88a00;color:#fff}
+.reg-badge.new{background:#c8553d;color:#fff}
+.reg-tag{font-size:.78rem;padding:2px 8px;border:1px solid #d3e2ec;border-radius:999px;color:#3b4a57;background:#f6f9fb}
+.reg-srcs{margin:0;padding-left:18px;font-size:.9rem}
+.reg-srcs li{margin:2px 0}
+.reg-empty{background:#fff;border:1px dashed #b9cfe0;border-radius:12px;padding:18px;color:#4b5b68}
+.reg-state h2{margin:4px 0 12px;color:#0b2f57}
+.reg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.reg-card{background:#fff;border:1px solid #d3e2ec;border-radius:12px;padding:14px 16px}
+.reg-card h3{margin:0 0 8px;font-size:1rem;color:#0b2f57}
+.reg-card p{margin:6px 0;line-height:1.5;font-size:.94rem}
+.reg-card .reg-cite{font-size:.9rem;color:#16202a}
+.reg-card .reg-from{font-size:.82rem;color:#4b5b68}
+.reg-pill{display:inline-block;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.reg-pill.ok{background:#dff2ea;color:#14593f}
+.reg-pill.mid{background:#fff1cc;color:#6b4b00}
+.reg-pill.rel{background:#e3f1f9;color:#0b2f57}
+.reg-pill.no{background:#eef0f2;color:#4b5b68}
+.reg-pill.bad{background:#fbe3de;color:#8a2a16}
+.reg-tw{overflow:auto;max-height:72vh;background:#fff;border:1px solid #d3e2ec;border-radius:12px}
+.reg-t{width:100%;border-collapse:collapse;font-size:.93rem}
+.reg-t th{position:sticky;top:0;z-index:2;background:#0b2f57;color:#fff;text-align:left;padding:9px 12px}
+.reg-t td{border-top:1px solid #e6eef4;padding:9px 12px;vertical-align:top;line-height:1.45}
+.reg-t td small{display:block;color:#4b5b68;margin-top:3px}
+.reg-about{background:#fff;border:1px solid #d3e2ec;border-radius:12px;padding:18px 20px;line-height:1.6}
+.reg-about h2{color:#0b2f57;font-size:1.15rem;margin:14px 0 6px}
+.reg-about h2:first-child{margin-top:0}
+.reg-disc{font-size:.88rem;color:#3b4a57;border-top:1px solid #e6eef4;padding-top:12px;margin-top:16px}
+.reg-groups{margin:6px 0 0;padding-left:18px}
+.reg-groups li{margin:2px 0}
+.reg-groups small{color:#4b5b68}
+
+/* ASRA ALERT news ticker */
+.reg-alert{display:flex;align-items:stretch;background:#0b1f3a;color:#fff;border-bottom:3px solid #c8553d;overflow:hidden;position:relative;z-index:5}
+.reg-alert-tag{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#c8553d;color:#fff;font:700 .95rem/1 'Montserrat',system-ui,sans-serif;letter-spacing:.08em;padding:10px 16px;text-transform:uppercase;animation:regFlash 1.2s steps(1,end) infinite}
+.reg-alert-tag:before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+.reg-alert-track{flex:1 1 auto;overflow:hidden;position:relative;display:flex;align-items:center}
+.reg-alert-run{display:inline-flex;gap:48px;white-space:nowrap;padding-left:100%;animation:regScroll var(--dur,40s) linear infinite;font-size:.95rem}
+.reg-alert:hover .reg-alert-run,.reg-alert:focus-within .reg-alert-run{animation-play-state:paused}
+.reg-alert-run a{color:#fff;text-decoration:none}
+.reg-alert-run a:hover,.reg-alert-run a:focus{text-decoration:underline}
+.reg-alert-run b{color:#ffcf73;margin-right:6px}
+@keyframes regFlash{0%{background:#c8553d}50%{background:#8a2a16}}
+@keyframes regScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){
+  .reg-alert-tag{animation:none}
+  .reg-alert-run{animation:none;padding-left:16px;white-space:normal;flex-wrap:wrap;gap:6px 24px}
+}
+@media (max-width:640px){
+  .reg-f{min-width:0;flex:1 1 100%}
+  .reg-grid{grid-template-columns:1fr}
+  .reg-alert-tag{padding:8px 10px;font-size:.82rem}
+}
+.reg-sub{color:#0b2f57;font-size:1.05rem;margin:18px 0 10px}
+.reg-item .reg-from{margin:6px 0 2px;font-size:.88rem}
