@@ -1,0 +1,42 @@
+{
+ "name": "Allstate Health Solutions",
+ "slug": "allstate-health-solutions",
+ "group": "carrier",
+ "url": "https://allstatehealth.com/",
+ "aliases": [
+  "allstate",
+  "allstate health",
+  "allstate health solutions",
+  "national general"
+ ],
+ "seed_type": "Carrier",
+ "lead": "Allstate Health Solutions, the former National General health business and now part of the Allstate Corporation, offers short term medical and supplemental coverage to individuals, families, seniors, small business owners and associations. Its products include short term medical, accident, critical illness and dental insurance, dental, vision and hearing plans for adults 55 and older, and term life.",
+ "lines": [
+  "Accident and health"
+ ],
+ "listed": [
+  "Accident insurance",
+  "Critical illness",
+  "Dental insurance",
+  "Dental, vision and hearing plans for adults 55 and older",
+  "Hospital expense protection",
+  "Short term medical",
+  "Term life insurance"
+ ],
+ "serves": [
+  "associations",
+  "individuals and families",
+  "seniors",
+  "small business owners"
+ ],
+ "topics": [
+  "affinity-and-association-benefit-programs",
+  "critical-illness-insurance",
+  "dental-and-vision-insurance",
+  "hospital-indemnity-insurance",
+  "life-insurance-annuities-and-retirement",
+  "personal-accident-insurance",
+  "short-term-medical-insurance",
+  "supplemental-and-voluntary-health-benefits"
+ ]
+}
