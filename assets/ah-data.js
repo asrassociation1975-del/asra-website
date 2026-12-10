@@ -31,7 +31,14 @@
       o.p+=r[2];o.c+=r[2]*r[3]/100;o.pol+=r[4];o.lv+=r[5];o.lines.push({m:x.m,l:x.l,p:r[2],lr:r[3],pol:r[4],lv:r[5],share:x.t[0]?r[2]/x.t[0]*100:0,rank:x.r.indexOf(r)+1})})});
     return Object.keys(map).map(function(k){var o=map[k];o.lr=o.p?o.c/o.p*100:0;o.share=tot.p?o.p/tot.p*100:0;o.n=o.lines.length;return o});
   }
-  function lineNames(){var s={};D.lines.forEach(function(x){if(st.m==='All'||x.m===st.m)s[x.l]=1});return Object.keys(s).sort(function(a,b){return a.localeCompare(b)})}
+  /* Product lines in order of relevance to ASRA members (special risk first), in three groups. Any line not listed falls to the end of the last group. */
+  var LINE_GROUPS=[['ASRA core',['Accident only or AD&D','Stop loss or excess loss','Specified or named disease','Other medical (non comprehensive)','Limited benefit','Student','Short term medical']],
+    ['Related supplemental and benefits lines',['Disability income short term','Disability income long term','Other individual business','Other group care','Dental','Vision','Credit','Long term care']],
+    ['Major medical and government programs',['Comprehensive major medical','Medicare supplement (Medigap)','Medicare Part D stand alone','Federal employee health benefit plans','TRICARE','Medicare','Medicaid',"Children's health insurance program"]]];
+  var LINE_RANK={};LINE_GROUPS.forEach(function(g){g[1].forEach(function(l){LINE_RANK[l]=Object.keys(LINE_RANK).length})});
+  function lineRank(l){return l in LINE_RANK?LINE_RANK[l]:999}
+  var MKT_RANK={Group:0,Individual:1,Other:2};
+  function lineNames(){var s={};D.lines.forEach(function(x){if(st.m==='All'||x.m===st.m)s[x.l]=1});return Object.keys(s).sort(function(a,b){return lineRank(a)-lineRank(b)||a.localeCompare(b)})}
   function byLine(lines){var m={};lines.forEach(function(x){var o=m[x.l]||(m[x.l]={l:x.l,p:0,c:0,lv:0});o.p+=x.t[0];o.c+=x.t[0]*x.t[1]/100;o.lv+=x.t[3]});return Object.keys(m).map(function(k){var o=m[k];o.lr=o.p?o.c/o.p*100:0;return o}).sort(function(a,b){return b.p-a.p})}
   function byMarket(lines){var m={};lines.forEach(function(x){m[x.m]=(m[x.m]||0)+x.t[0]});return m}
   function describe(){var a=[];a.push(st.m==='All'?'All markets':st.m+' market');a.push(st.l==='All'?'all product lines':st.l);if(st.co)a.push(st.co);if(st.q&&!st.co)a.push('companies matching “'+st.q+'”');return a.join(', ')}
@@ -39,7 +46,11 @@
 
   /* ---------- UI ---------- */
   function setChips(){[].forEach.call(document.querySelectorAll('#ahdMkt .ahd-chip'),function(b){b.setAttribute('aria-pressed',b.dataset.m===st.m?'true':'false')})}
-  function fillLines(){var sel=$('ahdLine'),names=lineNames();if(st.l!=='All'&&names.indexOf(st.l)<0)st.l='All';sel.innerHTML='<option value="All">All product lines</option>'+names.map(function(n){return '<option'+(n===st.l?' selected':'')+'>'+esc(n)+'</option>'}).join('')}
+  function fillLines(){var sel=$('ahdLine'),names=lineNames();if(st.l!=='All'&&names.indexOf(st.l)<0)st.l='All';
+    function opt(n){return '<option'+(n===st.l?' selected':'')+'>'+esc(n)+'</option>'}
+    var h='<option value="All">All product lines</option>',used={};
+    LINE_GROUPS.forEach(function(g,i){var inG=names.filter(function(n){return g[1].indexOf(n)>-1||(i===LINE_GROUPS.length-1&&!(n in LINE_RANK))});inG.forEach(function(n){used[n]=1});if(inG.length)h+='<optgroup label="'+esc(g[0])+'">'+inG.map(opt).join('')+'</optgroup>'});
+    sel.innerHTML=h}
   function fillCos(){var s={};D.lines.forEach(function(x){x.r.forEach(function(r){s[r[1]]=1})});$('ahdCoList').innerHTML=Object.keys(s).sort().map(function(n){return '<option value="'+esc(n)+'">'}).join('')}
 
   function curCo(){return st.co?st._cos.filter(function(c){return c.name===st.co})[0]||null:null}
@@ -223,7 +234,7 @@
     st._list.forEach(function(o){o.lines.forEach(function(r){det.push([r.m,r.l,r.rank,o.name,o.naic,r.p,r.lr,r.pol,r.lv,+r.share.toFixed(2)])})});
     det=[det[0]].concat(det.slice(1).sort(function(a,b){return a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[2]-b[2]}));
     var w3=XLSX.utils.aoa_to_sheet(det);w3['!cols']=[{wch:11},{wch:34},{wch:8},{wch:42},{wch:8},{wch:16},{wch:10},{wch:14},{wch:14},{wch:10}];XLSX.utils.book_append_sheet(wb,w3,'Company by line');
-    var ln=[['Market','Product line','Earned premium','Claims and reserve change','Loss ratio %','Policies or certificates','Covered lives','Companies listed']].concat(st._lines.map(function(x){return [x.m,x.l,x.t[0],Math.round(x.t[0]*x.t[1]/100),x.t[1],x.t[2],x.t[3],x.r.length]}));
+    var ln=[['Market','Product line','Earned premium','Claims and reserve change','Loss ratio %','Policies or certificates','Covered lives','Companies listed']].concat(st._lines.slice().sort(function(a,b){return lineRank(a.l)-lineRank(b.l)||MKT_RANK[a.m]-MKT_RANK[b.m]}).map(function(x){return [x.m,x.l,x.t[0],Math.round(x.t[0]*x.t[1]/100),x.t[1],x.t[2],x.t[3],x.r.length]}));
     var w4=XLSX.utils.aoa_to_sheet(ln);w4['!cols']=[{wch:11},{wch:34},{wch:16},{wch:16},{wch:10},{wch:14},{wch:14},{wch:10}];XLSX.utils.book_append_sheet(wb,w4,'Product lines');
     if(st._hist&&st._hist.length){var co1=curCo(),tr=[['Trend over time, '+trendSubject(co1)],[st._histNote.replace('Hover over a year to see how many lines it includes.','The last column shows how many lines each year includes.')],[],['Year','Earned premium','Loss ratio %'].concat(co1?['Product lines listing the company']:[])].concat(st._hist.map(function(x){return [x.y,x.p==null?'No figure':Math.round(x.p),x.lr==null?'':+x.lr.toFixed(2)].concat(co1?[x.k+' of '+x.n]:[])}));
     var w5=XLSX.utils.aoa_to_sheet(tr);w5['!cols']=[{wch:10},{wch:18},{wch:12},{wch:16}];XLSX.utils.book_append_sheet(wb,w5,'Trend over time')}
