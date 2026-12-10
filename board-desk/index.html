@@ -4278,14 +4278,31 @@ function deskUpdatesRun(){
     DESK_UPD.running = true; var names = [];
     return todo.reduce(function(pr, u){ return pr.then(function(){
       var m = u.match || {}, em = lower(m.email||""), nk = nameKey(m.name||"");
+      if (u.type==="registration"){
+        var hit = null;
+        A.regs.forEach(function(g, id){ if (hit || !g || g.eventSlug!==m.eventSlug) return; var pr = A.people.get(g.personId) || {};
+          var gem = lower(cleanEmail(g.email||pr.email||"")), gnk = nameKey((norm(g.first||pr.first)+" "+norm(g.last||pr.last)));
+          if (em && gem===em && (!nk || gnk.indexOf(nk)===0)) hit = { id:id, g:g }; });
+        if (!hit) return;
+        var rset = Object.assign({}, u.set||{}); rset.notes = [norm(hit.g.notes), norm(rset.notes)].filter(Boolean).filter(function(x,i,a){ return a.indexOf(x)===i; }).join(". ");
+        return S.db.collection("registrations").doc(hit.id).update(rset).then(function(){
+          return (u.person && hit.g.personId) ? S.db.collection("people").doc(hit.g.personId).update(u.person) : null;
+        }).then(function(){ done[u.id] = new Date().toISOString(); names.push(norm((u.set||{}).first)+" "+norm((u.set||{}).last)+" (registration)"); });
+      }
       var c = S.contacts.filter(function(x){ return em && emailsOf(x).map(lower).indexOf(em)>=0; })[0] || S.contacts.filter(function(x){ return nk && nameKey(x.name)===nk; })[0];
       var now = new Date().toISOString(), set = Object.assign({}, u.set || {}), log = { ts:now, type:"Note", text:u.note || "Updated automatically." };
+      if (c && u.addEmails){
+        var me2 = (c.moreEmails||[]).slice(), have2 = emailsOf(c).map(lower);
+        u.addEmails.forEach(function(x){ if (x && x.value && have2.indexOf(lower(x.value))<0){ me2.push({ label:x.label||"", value:x.value }); have2.push(lower(x.value)); } });
+        set.moreEmails = me2;
+      }
       if (c){
         if (set.phone && c.phone && norm(c.phone).replace(/\D/g,"") !== norm(set.phone).replace(/\D/g,"")){ var mp = (c.morePhones||[]).slice(); if (!mp.some(function(x){ return norm(x.value).replace(/\D/g,"")===norm(c.phone).replace(/\D/g,""); })) mp.push({ label:c.phoneLabel||"", value:c.phone }); set.morePhones = mp; }
         if (set.email && c.email && lower(c.email) !== lower(set.email)){ var me = (c.moreEmails||[]).filter(function(x){ return lower(x.value)!==lower(set.email); }); if (!me.some(function(x){ return lower(x.value)===lower(c.email); })) me.push({ label:c.emailLabel||"", value:c.email }); set.moreEmails = me; }
         set.noteLog = (c.noteLog||[]).concat([log]);
         return S.db.collection("contacts").doc(c._id).update(set).then(function(){ done[u.id] = now; names.push(set.name || c.name); });
       }
+      if (!u.set) return;
       var rec = Object.assign({ name:"", company:"", title:"", category:"Member", tags:[], email:"", emailLabel:"", phone:"", phoneLabel:"", website:"", address:"", moreEmails:[], morePhones:[], docs:[] }, set, { noteLog:[log] });
       return S.db.collection("contacts").doc(newId("kt")).set(rec).then(function(){ done[u.id] = now; names.push(rec.name); });
     }).catch(function(){}); }, Promise.resolve()).then(function(){
