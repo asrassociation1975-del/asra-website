@@ -778,3 +778,6 @@ nav.main a.forumfeat[aria-current="page"]{background:#ffe9a0;box-shadow:0 0 0 3p
 .confreset{border:1.5px solid #0b2f57;border-radius:8px;padding:8px 15px;background:#fff;color:#0b2f57;font:inherit;font-weight:700;cursor:pointer}
 
 @media(min-width:0){.nwsec{scroll-margin-top:calc(var(--hh,64px) + 12px)}}
+/* For Members subgroups */
+.sidenav .sidesubh{margin:14px 0 4px;padding:0 10px 4px;font-family:var(--body);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy2);border-bottom:1px solid var(--line)}
+.sidenav .sidesubh + a.sidefeat{margin-top:8px}

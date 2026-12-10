@@ -559,6 +559,7 @@ window.ASRA_FORM_ENDPOINT='https://formspree.io/f/mjyrvyjl';
     [].forEach.call(nav.querySelectorAll('.sidegrp'),function(g){
       var shown=0;
       [].forEach.call(g.querySelectorAll('a'),function(a){var m=!q||a.textContent.toLowerCase().indexOf(q)>-1;a.style.display=m?'':'none';if(m)shown++});
+      [].forEach.call(g.querySelectorAll('.sidesubh'),function(h){var e=h.nextElementSibling,v=false;while(e&&!e.classList.contains('sidesubh')){if(e.tagName==='A'&&e.style.display!=='none')v=true;e=e.nextElementSibling}h.style.display=v?'':'none'});
       g.style.display=shown?'':'none';if(shown)any=true;
     });
     var hmatch=false;[].forEach.call(nav.querySelectorAll('.sidehome'),function(h){var m=!q||h.textContent.toLowerCase().indexOf(q)>-1;h.style.display=m?'':'none';if(m)hmatch=true});
