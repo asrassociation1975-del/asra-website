@@ -24,6 +24,23 @@ function chart(daily){
   daily.forEach(function(x,i){if(i%step===0)lab+='<text x="'+(pl+i*bw)+'" y="'+(H-6)+'" font-size="11" fill="currentColor" opacity=".7">'+esc(x.d.slice(5))+'</text>';});
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Views and visitors per day" style="width:100%;height:auto;max-height:230px"><text x="0" y="'+(pt+8)+'" font-size="11" fill="currentColor" opacity=".7">'+max+'</text><line x1="'+pl+'" x2="'+W+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="currentColor" opacity=".25"/>'+g+lab+'</svg><p class="sub" style="margin:4px 0 0"><span style="color:#9ec5e6">&#9632;</span> Views &nbsp; <span style="color:#1F4E82">&#9632;</span> Visitors</p>';
 }
+function secs(x){x=Math.round(x||0);return x<60?x+" sec":Math.floor(x/60)+" min "+(x%60)+" sec";}
+var KIND={outbound:"Clicked out",download:"Download",contact:"Email or phone",search:"Searched",filter:"Filtered",form:"Sent a form",tour:"Took the tour"};
+function actions(e){
+  if(e===undefined)return "";
+  if(e===null)return '<div class="card"><p class="sub" style="margin:0">Action tracking (clicks, downloads, searches, time on page) is not switched on in Supabase yet. Run supabase/analytics-events.sql once.</p></div>';
+  var t=e.totals||{},h='<div class="ch-tiles">'+tile("Clicks to other sites",t.outbound,"Member company and event links")+tile("Downloads",t.downloads)+tile("Searches",t.searches,"Words typed in search boxes")+tile("Forms sent",t.forms)+'<div class="ch-tile"><div class="l">Average time on a page</div><div class="n">'+esc(secs(t.avg_secs))+'</div><div class="s">While the page is on screen</div></div>'+'<div class="ch-tile"><div class="l">Average scroll</div><div class="n">'+n(t.avg_scroll)+'%</div><div class="s">How far down people read</div></div></div>';
+  h+=sec("Clicks to other websites","Which outside sites people went to from ASRA, such as member companies and event pages",table([{t:"Website"},{t:"Clicks",num:1},{t:"Visitors",num:1},{t:"Last clicked from"}],(e.outbound||[]).map(function(m){return '<tr><td>'+esc(m.site)+'</td><td class="num-col">'+n(m.clicks)+'</td><td class="num-col">'+n(m.visitors)+'</td><td>'+pageLink(m.last_from)+'</td></tr>';})));
+  h+=sec("Time on page and scroll","Average time with the page on screen, and how far down people scrolled",table([{t:"Page"},{t:"Visits",num:1},{t:"Average time",num:1},{t:"Average scroll",num:1}],(e.engagement||[]).map(function(m){return '<tr><td>'+pageLink(m.page)+'</td><td class="num-col">'+n(m.visits)+'</td><td class="num-col">'+esc(secs(m.avg_secs))+'</td><td class="num-col">'+n(m.avg_scroll)+'%</td></tr>';})));
+  h+=sec("What people searched for","Words typed into search and filter boxes on the site",table([{t:"Search"},{t:"Times",num:1},{t:"Page"}],(e.searches||[]).map(function(m){return '<tr><td>'+esc(m.term)+'</td><td class="num-col">'+n(m.times)+'</td><td>'+pageLink(m.page)+'</td></tr>';})),false);
+  h+=sec("Filters used","Menu choices on pages such as the events and A&H data pages",table([{t:"Page"},{t:"Choice"},{t:"Times",num:1}],(e.filters||[]).map(function(m){return '<tr><td>'+pageLink(m.page)+'</td><td>'+esc(m.choice)+'</td><td class="num-col">'+n(m.times)+'</td></tr>';})),false);
+  h+=sec("Downloads","Files and data downloads",table([{t:"Item"},{t:"Downloads",num:1},{t:"Visitors",num:1}],(e.downloads||[]).map(function(m){return '<tr><td>'+esc(m.item)+'</td><td class="num-col">'+n(m.clicks)+'</td><td class="num-col">'+n(m.visitors)+'</td></tr>';})),false);
+  h+=sec("Email and phone clicks","Email addresses and phone numbers people clicked",table([{t:"Address or number"},{t:"Clicks",num:1},{t:"Last clicked from"}],(e.contacts||[]).map(function(m){return '<tr><td>'+esc(m.target)+'</td><td class="num-col">'+n(m.clicks)+'</td><td>'+pageLink(m.last_from)+'</td></tr>';})),false);
+  h+=sec("Forms sent","Which forms were sent. What people typed is never recorded"+(e.tours?". The site tour was started "+n(e.tours)+" times":""),table([{t:"Form"},{t:"Page"},{t:"Sent",num:1}],(e.forms||[]).map(function(m){return '<tr><td>'+esc(m.form)+'</td><td>'+pageLink(m.page)+'</td><td class="num-col">'+n(m.submits)+'</td></tr>';})),false);
+  h+=sec("Recent member actions","Latest 50 actions by signed in members",table([{t:"When"},{t:"Member"},{t:"Action"},{t:"What"},{t:"Page"}],(e.member_actions||[]).map(function(m){return '<tr><td>'+esc(fdt(m.at))+'</td><td>'+esc(m.email)+'</td><td>'+esc(KIND[m.kind]||m.kind)+'</td><td>'+esc(m.what)+'</td><td>'+pageLink(m.path)+'</td></tr>';})),false);
+  return h;
+}
+var EV;
 function render(d,err){
   if(!root)return;
   var ctl='<div class="ch-controls"><label for="anDays" style="font-weight:600">Period</label><select id="anDays">'+[[7,"Last 7 days"],[30,"Last 30 days"],[90,"Last 90 days"],[365,"Last 12 months"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===days?' selected':'')+'>'+o[1]+'</option>';}).join("")+'</select><button type="button" class="btn secondary small" id="anRefresh">Refresh</button></div>';
@@ -32,6 +49,7 @@ function render(d,err){
   var t=d.totals||{},ret=Math.max((t.visitors||0)-(d.new_visitors||0),0),per=t.visitors?(t.views/t.visitors).toFixed(1):"0";
   var h='<div class="ch-wrap">'+ctl;
   h+='<div class="ch-tiles">'+tile("Page views",t.views)+tile("Visitors",t.visitors,"Unique browsers")+tile("New visitors",d.new_visitors,"First visit in this period")+tile("Returning",ret)+tile("Signed in members",t.members)+'<div class="ch-tile"><div class="l">Views per visitor</div><div class="n">'+per+'</div></div></div>';
+  h+=actions(EV);
   h+=sec("Views per day","Eastern time",chart(d.daily||[]));
   h+=sec("Members who visited","Signed in members only; guests cannot be named",table([{t:"Member email"},{t:"Page views",num:1},{t:"Pages",num:1},{t:"Last seen"}],(d.members||[]).map(function(m){return '<tr><td>'+esc(m.email)+'</td><td class="num-col">'+n(m.views)+'</td><td class="num-col">'+n(m.pages)+'</td><td>'+esc(fdt(m.last_seen))+'</td></tr>';})));
   h+=sec("Recent member activity","Latest 40 views by signed in members",table([{t:"When"},{t:"Member"},{t:"Page"}],(d.recent||[]).map(function(m){return '<tr><td>'+esc(fdt(m.viewed_at))+'</td><td>'+esc(m.email)+'</td><td>'+pageLink(m.path)+'</td></tr>';})),false);
@@ -40,7 +58,7 @@ function render(d,err){
   h+=sec("Devices","",table([{t:"Device"},{t:"Views",num:1}],(d.devices||[]).map(function(m){return '<tr><td>'+esc(m.device)+'</td><td class="num-col">'+n(m.views)+'</td></tr>';})),false);
   h+=sec("Where visitors are (by time zone)","A rough guide to location. We do not store IP addresses",table([{t:"Time zone"},{t:"Views",num:1},{t:"Visitors",num:1}],(d.regions||[]).map(function(m){return '<tr><td>'+esc(m.tz)+'</td><td class="num-col">'+n(m.views)+'</td><td class="num-col">'+n(m.visitors)+'</td></tr>';})),false);
   var off=false;try{off=!!localStorage.getItem("asra_notrack");}catch(e){}
-  h+='<div class="card"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="anSkip"'+(off?' checked':'')+'><span>Do not count my visits from this browser. Use this on every computer you use so your own browsing does not inflate the numbers.</span></label><p class="sub" style="margin:8px 0 0">Counts leave out the Board Desk itself, search engine robots, and anyone whose browser sends Do Not Track or Global Privacy Control. Numbers began when tracking was switched on.</p></div></div>';
+  h+='<div class="card"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="anSkip"'+(off?' checked':'')+'><span>Do not count my visits from this browser. Use this on every computer you use so your own browsing does not inflate the numbers.</span></label><p class="sub" style="margin:8px 0 0">Clicks, downloads, searches and time on page are recorded the same way. What people type into forms is never recorded. Counts leave out the Board Desk itself, search engine robots, and anyone whose browser sends Do Not Track or Global Privacy Control. Numbers began when tracking was switched on.</p></div></div>';
   root.innerHTML=h;bind();
 }
 function bind(){
@@ -50,7 +68,7 @@ function bind(){
 }
 function load(){
   if(busy||!D)return;busy=true;render(null);
-  D.client.rpc("analytics_summary",{days:days}).then(function(r){busy=false;if(r.error)render(null,"Could not load analytics: "+r.error.message);else render(r.data);},function(e){busy=false;render(null,"Could not load analytics.");});
+  Promise.all([D.client.rpc("analytics_summary",{days:days}),D.client.rpc("analytics_events",{days:days}).then(function(x){return x},function(){return {error:1}})]).then(function(rs){busy=false;var r=rs[0];EV=rs[1]&&!rs[1].error?rs[1].data:null;if(r.error)render(null,"Could not load analytics: "+r.error.message);else render(r.data);},function(e){busy=false;render(null,"Could not load analytics.");});
 }
 function show(){
   if(!root)return;
