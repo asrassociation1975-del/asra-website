@@ -1,4 +1,6 @@
 (function(){
+function friendly(m){m=String(m||'');if(/rate limit|too many/i.test(m))return 'We could not send the email just now because too many were sent in the last hour. Please try again in an hour, or contact ASRA and we will send you an invite.';if(/already registered|already been registered/i.test(m))return 'That email already has an account. Sign in, or use Reset password if you do not know the password.';return m}
+
   var A=window.ASRAAuth,$=function(i){return document.getElementById(i)};
   var tabs={in:['tab-in','pane-in'],up:['tab-up','pane-up'],rs:['tab-rs','pane-rs']};
   function show(k){Object.keys(tabs).forEach(function(x){var on=x===k;$(tabs[x][0]).setAttribute('aria-selected',on);$(tabs[x][1]).hidden=!on})}
@@ -20,7 +22,7 @@
     var n=($('up_first').value.trim()+' '+$('up_last').value.trim()).trim(),em=$('up_email').value.trim(),pw=$('up_pw').value;
     if(!$('up_first').value.trim()||!$('up_last').value.trim()||!em||pw.length<8){out('out-up','Please enter your first name, last name, email and a password of at least 8 characters.',true);return}
     A.client.auth.signUp({email:em,password:pw,options:{data:{full_name:n,company:$('up_company').value.trim()},emailRedirectTo:location.origin+'/members-home/'}}).then(function(r){
-      if(r.error)out('out-up',r.error.message,true);else out('out-up','Check your email to confirm your account, then sign in.');
+      if(r.error)out('out-up',friendly(r.error.message),true);else out('out-up','Check your email to confirm your account, then sign in.');
     });
   });
   var hash0=location.hash;
@@ -35,7 +37,7 @@
       A.ready.then(function(){return A.client.auth.getSession()}).then(function(r){
         if(!r.data.session){out('out-pw','This link has expired. Ask for a new invite or use Reset password.',true);return}
         A.client.auth.updateUser({password:pw}).then(function(x){
-          if(x.error)out('out-pw',x.error.message,true);else{out('out-pw',/type=invite/.test(hash0)?'Password saved. Next, you will set up your profile.':'Password saved. Taking you to Members Home.');setTimeout(function(){location.href=/type=invite/.test(hash0)?'/members-home/?welcome=1':'/members-home/'},900)}
+          if(x.error)out('out-pw',friendly(x.error.message),true);else{out('out-pw',/type=invite/.test(hash0)?'Password saved. Next, you will set up your profile.':'Password saved. Taking you to Members Home.');setTimeout(function(){location.href=/type=invite/.test(hash0)?'/members-home/?welcome=1':'/members-home/'},900)}
         });
       });
     });
@@ -43,7 +45,7 @@
   $('pane-rs').addEventListener('submit',function(e){
     if(!guard(e,'out-rs'))return;
     A.client.auth.resetPasswordForEmail($('rs_email').value.trim(),{redirectTo:location.origin+'/signin/'}).then(function(r){
-      if(r.error)out('out-rs',r.error.message,true);else out('out-rs','If that email has an account, a reset link is on its way.');
+      if(r.error)out('out-rs',friendly(r.error.message),true);else out('out-rs','If that email has an account, a reset link is on its way.');
     });
   });
 })();
