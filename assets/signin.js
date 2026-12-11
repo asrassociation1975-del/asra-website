@@ -6,7 +6,7 @@
   if(/mode=signup/.test(location.search))show('up');
   var note=$('authNotice');
   if(!A.configured){note.hidden=false;note.textContent='Member sign in is not turned on yet. It will be switched on when the site launches. Nothing you type here is sent anywhere.'}
-  function nextUrl(){try{var n=new URLSearchParams(location.search).get('next');if(n&&/^\/forum\/(\?[^\s]*)?$/.test(n))return n}catch(e){}return '/forum/'}
+  function nextUrl(){try{var n=new URLSearchParams(location.search).get('next');if(n&&/^\/[a-z0-9][a-z0-9\-\/]*(\?[^\s]*)?$/i.test(n))return n}catch(e){}return '/members-home/'}
   function out(id,msg,bad){var o=$(id);o.className='out show';o.textContent=msg;o.style.borderColor=bad?'#9b2c2c':''}
   function guard(e,id){e.preventDefault();if(!A.configured){out(id,'Member sign in is not turned on yet.',true);return false}return true}
   $('pane-in').addEventListener('submit',function(e){
@@ -19,7 +19,7 @@
     if(!guard(e,'out-up'))return;
     var n=($('up_first').value.trim()+' '+$('up_last').value.trim()).trim(),em=$('up_email').value.trim(),pw=$('up_pw').value;
     if(!$('up_first').value.trim()||!$('up_last').value.trim()||!em||pw.length<8){out('out-up','Please enter your first name, last name, email and a password of at least 8 characters.',true);return}
-    A.client.auth.signUp({email:em,password:pw,options:{data:{full_name:n,company:$('up_company').value.trim()},emailRedirectTo:location.origin+'/forum/'}}).then(function(r){
+    A.client.auth.signUp({email:em,password:pw,options:{data:{full_name:n,company:$('up_company').value.trim()},emailRedirectTo:location.origin+'/members-home/'}}).then(function(r){
       if(r.error)out('out-up',r.error.message,true);else out('out-up','Check your email to confirm your account, then sign in.');
     });
   });
@@ -35,7 +35,7 @@
       A.ready.then(function(){return A.client.auth.getSession()}).then(function(r){
         if(!r.data.session){out('out-pw','This link has expired. Ask for a new invite or use Reset password.',true);return}
         A.client.auth.updateUser({password:pw}).then(function(x){
-          if(x.error)out('out-pw',x.error.message,true);else{out('out-pw',/type=invite/.test(hash0)?'Password saved. Next, you will set up your profile.':'Password saved. Taking you to the forum.');setTimeout(function(){location.href=/type=invite/.test(hash0)?'/forum/?welcome=1':'/forum/'},900)}
+          if(x.error)out('out-pw',x.error.message,true);else{out('out-pw',/type=invite/.test(hash0)?'Password saved. Next, you will set up your profile.':'Password saved. Taking you to Members Home.');setTimeout(function(){location.href=/type=invite/.test(hash0)?'/members-home/?welcome=1':'/members-home/'},900)}
         });
       });
     });
