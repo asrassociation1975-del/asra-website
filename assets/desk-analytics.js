@@ -1,4 +1,4 @@
-/* ASRA Board Desk, Website Analytics tab. Reads the analytics_summary function (board members only). Setup: supabase/analytics.sql. */
+/* ASRA Board Desk, Website Analytics tab. Reads the analytics_summary function (board members only). Setup: supabase/analytics.sql. Google Analytics numbers come from the desk-ga Edge Function (supabase/functions/desk-ga, setup in README.txt). */
 (function(){
 "use strict";
 var D=null,root=null,days=30,busy=false;
@@ -40,6 +40,38 @@ function actions(e){
   h+=sec("Recent member actions","Latest 50 actions by signed in members",table([{t:"When"},{t:"Member"},{t:"Action"},{t:"What"},{t:"Page"}],(e.member_actions||[]).map(function(m){return '<tr><td>'+esc(fdt(m.at))+'</td><td>'+esc(m.email)+'</td><td>'+esc(KIND[m.kind]||m.kind)+'</td><td>'+esc(m.what)+'</td><td>'+pageLink(m.path)+'</td></tr>';})),false);
   return h;
 }
+var GA,gaSeq=0;
+function fsec(t){return t?fdt(t):"";}
+function gaHtml(){
+  var head='<h3 style="margin:0 0 6px">Google Analytics</h3>';
+  if(GA===undefined)return '<div class="card">'+head+'<p class="sub" style="margin:0">Loading Google Analytics...</p></div>';
+  if(!GA||GA.error){
+    var m=!GA?"Google Analytics data could not be loaded right now.":GA.error==="setup"?"Google Analytics is not connected yet. "+(GA.message||""):GA.error==="Board members only."?"Only board members can see Google Analytics numbers.":"Google Analytics data could not be loaded right now. "+(GA.message||"");
+    return '<div class="card">'+head+'<p style="margin:0">'+esc(m)+'</p><p class="sub" style="margin:6px 0 0">The rest of this tab is not affected. Setup steps are in README.txt in the website project.</p></div>';
+  }
+  var t=GA.totals||{},per=t.sessions?(t.views/t.sessions).toFixed(1):"0";
+  var h='<div class="card" style="margin-bottom:0">'+head+'<p class="sub" style="margin:0 0 8px">Numbers from Google for the same period, refreshed every 15 minutes'+(GA.fetched_at?" (last updated "+esc(fsec(GA.fetched_at))+")":"")+'. They will not match ASRA&rsquo;s own counts above, and that is expected: ad blockers and some browsers block Google but not our counter; Google and ASRA screen out bots in different ways; Google counts users and sessions by its own rules; the &ldquo;Do not count my visits&rdquo; box below only affects ASRA&rsquo;s counts; and Google&rsquo;s reports can run a day or two behind. Both skip visitors who send Do Not Track or Global Privacy Control.</p>';
+  if(GA.stale)h+='<p class="sub" style="margin:0 0 8px;color:#b3261e">Google could not be reached just now, so these are the last saved numbers. '+esc(GA.stale)+'</p>';
+  h+='<div class="ch-tiles">'+tile("Users",t.users,"Counted by Google")+tile("New users",t.new_users)+tile("Sessions",t.sessions,"Visits")+tile("Page views",t.views)+'<div class="ch-tile"><div class="l">Views per session</div><div class="n">'+per+'</div></div></div></div>';
+  h+=sec("Google: top pages","Top 25 by page views",table([{t:"Page"},{t:"Views",num:1},{t:"Users",num:1}],(GA.pages||[]).map(function(m){return '<tr><td>'+pageLink(m.path)+'</td><td class="num-col">'+n(m.views)+'</td><td class="num-col">'+n(m.users)+'</td></tr>';})),false);
+  h+=sec("Google: where visitors came from","Source and medium, top 15 by sessions",table([{t:"Source and medium"},{t:"Sessions",num:1},{t:"Users",num:1}],(GA.sources||[]).map(function(m){return '<tr><td>'+esc(m.source)+'</td><td class="num-col">'+n(m.sessions)+'</td><td class="num-col">'+n(m.users)+'</td></tr>';})),false);
+  h+=sec("Google: countries","Top 15 by users",table([{t:"Country"},{t:"Users",num:1},{t:"Sessions",num:1}],(GA.countries||[]).map(function(m){return '<tr><td>'+esc(m.country)+'</td><td class="num-col">'+n(m.users)+'</td><td class="num-col">'+n(m.sessions)+'</td></tr>';})),false);
+  h+=sec("Google: devices","Desktop, mobile and tablet",table([{t:"Device"},{t:"Users",num:1},{t:"Sessions",num:1}],(GA.devices||[]).map(function(m){return '<tr><td>'+esc(m.device?m.device.charAt(0).toUpperCase()+m.device.slice(1):"")+'</td><td class="num-col">'+n(m.users)+'</td><td class="num-col">'+n(m.sessions)+'</td></tr>';})),false);
+  return h;
+}
+function paintGA(){var b=document.getElementById("gaBox");if(b)b.innerHTML=gaHtml();}
+function loadGA(){
+  var my=++gaSeq;GA=undefined;paintGA();
+  var done=function(v){if(my!==gaSeq)return;GA=v;paintGA();};
+  try{
+    D.client.functions.invoke("desk-ga",{body:{days:days}}).then(function(r){
+      if(r&&r.data)return done(r.data);
+      var ctx=r&&r.error&&r.error.context;
+      if(ctx&&ctx.json)return ctx.json().then(done,function(){done(null);});
+      done(null);
+    },function(){done(null);});
+  }catch(e){done(null);}
+}
 var EV;
 function render(d,err){
   if(!root)return;
@@ -52,6 +84,7 @@ function render(d,err){
   h+=actions(EV);
   var CL="https://clarity.microsoft.com/projects/view/zsjfrkamss/";
   h+='<div class="card"><h3 style="margin:0 0 6px">Microsoft Clarity</h3><p class="sub" style="margin:0 0 10px">Session recordings, heatmaps and AI summaries of how visitors use the site. Clarity is installed on every public page and runs alongside the counts above. Visitors who send Do Not Track or Global Privacy Control are not recorded. Data can take up to two hours to appear after changes.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn secondary small" href="'+CL+'dashboard" target="_blank" rel="noopener">Dashboard</a><a class="btn secondary small" href="'+CL+'recordings" target="_blank" rel="noopener">Recordings</a><a class="btn secondary small" href="'+CL+'heatmaps" target="_blank" rel="noopener">Heatmaps</a></div><p class="sub" style="margin:8px 0 0">Sign in to Clarity with the ASRAssociation Microsoft account.</p></div>';
+  h+='<div id="gaBox">'+gaHtml()+'</div>';
   h+=sec("Views per day","Eastern time",chart(d.daily||[]));
   h+=sec("Members who visited","Signed in members only; guests cannot be named",table([{t:"Member email"},{t:"Page views",num:1},{t:"Pages",num:1},{t:"Last seen"}],(d.members||[]).map(function(m){return '<tr><td>'+esc(m.email)+'</td><td class="num-col">'+n(m.views)+'</td><td class="num-col">'+n(m.pages)+'</td><td>'+esc(fdt(m.last_seen))+'</td></tr>';})));
   h+=sec("Recent member activity","Latest 40 views by signed in members",table([{t:"When"},{t:"Member"},{t:"Page"}],(d.recent||[]).map(function(m){return '<tr><td>'+esc(fdt(m.viewed_at))+'</td><td>'+esc(m.email)+'</td><td>'+pageLink(m.path)+'</td></tr>';})),false);
@@ -70,6 +103,7 @@ function bind(){
 }
 function load(){
   if(busy||!D)return;busy=true;render(null);
+  loadGA();
   Promise.all([D.client.rpc("analytics_summary",{days:days}),D.client.rpc("analytics_events",{days:days}).then(function(x){return x},function(){return {error:1}})]).then(function(rs){busy=false;var r=rs[0];EV=rs[1]&&!rs[1].error?rs[1].data:null;if(r.error)render(null,"Could not load analytics: "+r.error.message);else render(r.data);},function(e){busy=false;render(null,"Could not load analytics.");});
 }
 function show(){

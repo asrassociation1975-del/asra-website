@@ -14,3 +14,23 @@ Before launch
 
 Notes
 Pages use clean addresses such as /events/. Every link opens in a new tab.
+
+Google Analytics in the Board Desk (Website Analytics tab)
+The tab shows Google Analytics 4 numbers (property ASRA Website, ID 569543690) next to ASRA's own counts. The browser never sees the Google key: a Supabase Edge Function named desk-ga signs in to Google as the service account asraga@asra-analytics-517617.iam.gserviceaccount.com, checks that the caller is a signed in board member, and returns summary numbers only. Results are saved for 15 minutes in the ga_cache table to stay well inside Google's limits.
+
+One time setup
+1. In Google Cloud (project ASRA Analytics), open IAM and Admin, Service Accounts, asraga, Keys, Add key, Create new key, JSON. A key file downloads. Keep it private and never put it in this project or in a chat.
+2. In Supabase, open Edge Functions, Secrets, and add a secret named GA_SA_KEY. Paste the whole contents of the key file as the value. (Optional: a secret named GA_PROPERTY_ID if the property ever changes. It defaults to 569543690.)
+3. In the Supabase SQL editor, run supabase/ga-cache.sql once.
+4. Deploy the function from this project folder with the Supabase command line tool: supabase functions deploy desk-ga --no-verify-jwt
+   Or, in the Supabase dashboard, open Edge Functions, create a function named desk-ga, paste in supabase/functions/desk-ga/index.ts, turn off "Verify JWT" (the function does its own board member check), and deploy.
+5. Delete the downloaded key file from your computer once the secret is saved.
+Until these steps are done, the tab shows "Google Analytics is not connected yet" and everything else keeps working.
+
+Rotating the key (about once a year, or right away if the key may have been seen by anyone)
+1. In Google Cloud, create a new JSON key for asraga (step 1 above).
+2. In Supabase, edit the GA_SA_KEY secret and replace the value with the new file contents. No redeploy is needed.
+3. Open the Website Analytics tab and confirm the Google numbers load (wait up to 15 minutes, or until the saved results expire).
+4. In Google Cloud, delete the old key under asraga, Keys. Then delete the new key file from your computer.
+
+If the tab says Google refused access, check that asraga still has the Viewer role in Google Analytics (Admin, Property access management) and that the Google Analytics Data API is still enabled in the ASRA Analytics project.
