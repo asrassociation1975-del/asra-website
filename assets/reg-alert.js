@@ -8,7 +8,7 @@
   function fmt(d){var p=String(d).split('-');return p.length===3?when(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):p.length===2?when(d).toLocaleDateString('en-US',{month:'short',year:'numeric'}):p[0]}
   function run(){
     if(!document.documentElement.classList.contains('is-member'))return;
-    fetch('/assets/data/regulatory.json?v=20261209a').then(function(r){return r.json()}).then(function(D){
+    fetch('/assets/data/regulatory.json?v=20261213a').then(function(r){return r.json()}).then(function(D){
       var cut=new Date();cut.setHours(0,0,0,0);cut.setDate(cut.getDate()-DAYS);
       var now=new Date();
       var items=D.items.filter(function(x){var t=when(x.d);return String(x.d).length>4&&t>=cut&&t<=now}).sort(function(a,b){return when(b.d)-when(a.d)});

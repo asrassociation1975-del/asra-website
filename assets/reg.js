@@ -234,7 +234,7 @@
     if(h){var el=document.getElementById(h);if(el&&el.classList.contains('reg-item')){tab('tNew');el.scrollIntoView({block:'start'});el.style.boxShadow='0 0 0 3px #c8553d';}}
   }
   function start(){
-    Promise.all([fetch('/assets/data/regulatory.json?v=20261209a').then(function(r){if(!r.ok)throw 0;return r.json()})]).then(function(r){
+    Promise.all([fetch('/assets/data/regulatory.json?v=20261213a').then(function(r){if(!r.ok)throw 0;return r.json()})]).then(function(r){
       D=r[0];$('regUpd').textContent=fmt(D.updated);
       fillNewFilters();wire();loadThreads();window.addEventListener('hashchange',route);$('regApp').hidden=false;$('regLoad').hidden=true;renderNew();route();
       fetch('/assets/data/eligibility.json?v=20261209b').then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(j){E=j;
