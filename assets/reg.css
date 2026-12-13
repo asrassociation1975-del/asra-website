@@ -100,6 +100,7 @@
 .ml-item:first-child{border-top:0}
 .ml-num{flex:0 0 64px;font-weight:700;color:#0878b8}
 .ml-item b{display:block;color:#16202a;line-height:1.35}
+.ml-desc{margin:4px 0 0;color:#3d4b57;font-size:.95rem;line-height:1.5}
 .ml-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:.9rem}
 /* Phones: show every tab at once as a two column grid instead of a sideways scroller that hides the last tabs */
 @media (max-width:700px){
