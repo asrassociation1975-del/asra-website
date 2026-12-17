@@ -1,0 +1,73 @@
+/* ASRA Event Photo Gallery: a clothesline of instant prints that drifts across the page. */
+.gal-band{background:linear-gradient(180deg,#eef5fb 0%,#f8fbfe 70%);padding:28px 0 8px;overflow:hidden}
+.gal-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 6px}
+.gal-chip{font:600 .95rem Montserrat,system-ui,sans-serif;border:2px solid #0b2f57;background:#fff;color:#0b2f57;border-radius:999px;padding:7px 16px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.gal-chip:hover{transform:translateY(-2px)}
+.gal-chip[aria-pressed="true"]{background:#0b2f57;color:#fff}
+.gal-chip span{font-weight:400;opacity:.75}
+
+.gal-stage{position:relative;height:470px;margin:8px 0 0;touch-action:pan-y}
+.gal-line{position:absolute;left:-2%;right:-2%;top:34px;height:60px;pointer-events:none}
+.gal-line svg{width:100%;height:100%;display:block}
+.gal-track{position:absolute;left:0;top:0;display:flex;gap:34px;padding:0 30px;will-change:transform;cursor:grab}
+.gal-track.dragging{cursor:grabbing}
+.gal-hang{flex:0 0 auto;padding-top:46px;transform-origin:50% 40px;animation:galSway 5.5s ease-in-out infinite}
+.gal-hang:nth-child(3n+2){animation-duration:6.4s;animation-delay:-1.8s}
+.gal-hang:nth-child(3n){animation-duration:4.9s;animation-delay:-3.1s}
+@keyframes galSway{0%,100%{rotate:var(--tilt,-3deg)}50%{rotate:calc(var(--tilt,-3deg) * -0.6)}}
+.gal-pin{position:absolute;left:50%;top:30px;width:16px;height:40px;margin-left:-8px;border-radius:4px;background:linear-gradient(90deg,#c9a36b,#e8c993 45%,#b88d52);box-shadow:0 2px 3px rgba(0,0,0,.25);z-index:3}
+.gal-pin::after{content:"";position:absolute;left:3px;right:3px;top:17px;height:6px;border-radius:50%;background:#8c6a3b;opacity:.55}
+.gal-hang{position:relative}
+.gal-print{display:block;position:relative;background:#fffdf8;padding:12px 12px 0;width:250px;border:0;border-radius:3px;box-shadow:0 10px 22px rgba(11,47,87,.18),0 2px 4px rgba(0,0,0,.08);cursor:zoom-in;transition:transform .35s cubic-bezier(.2,.9,.3,1.3),box-shadow .35s,filter .35s;text-align:center;font:inherit;color:inherit}
+.gal-print img{display:block;width:226px;height:226px;object-fit:cover;border-radius:1px;background:#dfe7ee}
+.gal-print .cap{display:block;font-family:"Homemade Apple",cursive;font-size:.92rem;line-height:1.5;color:#173a63;padding:12px 4px 14px;min-height:62px}
+.gal-print .ev{display:block;font:600 .68rem Montserrat,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6b7b8c;padding:0 0 10px}
+.gal-stage:hover .gal-print{filter:saturate(.75) brightness(.97)}
+.gal-hang:hover{animation-play-state:paused;z-index:5}
+.gal-hang:hover .gal-print,.gal-print:focus-visible{transform:rotate(calc(var(--tilt,-3deg) * -1)) scale(1.13) translateY(-8px);box-shadow:0 22px 40px rgba(11,47,87,.32);filter:none;outline:none}
+.gal-print:focus-visible{box-shadow:0 0 0 4px #f3b33d,0 22px 40px rgba(11,47,87,.32)}
+.gal-print::after{content:"Click to enlarge";position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);background:rgba(11,47,87,.85);color:#fff;font:600 .78rem Montserrat,system-ui,sans-serif;padding:6px 12px;border-radius:999px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+.gal-hang:hover .gal-print::after{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+.gal-ctrls{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 18px}
+.gal-btn{width:46px;height:46px;border-radius:50%;border:2px solid #0b2f57;background:#fff;color:#0b2f57;font-size:1.25rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s,transform .2s}
+.gal-btn:hover{background:#0b2f57;color:#fff;transform:scale(1.06)}
+.gal-btn.wide{width:auto;border-radius:999px;padding:0 18px;font:600 .9rem Montserrat,system-ui,sans-serif}
+.gal-hint{text-align:center;color:#52606d;font-size:.92rem;margin:0 0 6px}
+
+/* lightbox */
+.gal-lb{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(6,22,42,.92);padding:24px}
+.gal-lb.open{display:flex}
+.gal-lb .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.gal-lb.open .flash{animation:galFlash .45s ease-out}
+@keyframes galFlash{0%{opacity:.85}100%{opacity:0}}
+.gal-lb figure{margin:0;max-width:min(1100px,92vw);text-align:center;animation:galPop .4s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes galPop{0%{transform:scale(.85) rotate(-3deg);opacity:0}100%{transform:none;opacity:1}}
+.gal-lb .frame{background:#fffdf8;padding:14px 14px 0;border-radius:4px;box-shadow:0 30px 60px rgba(0,0,0,.45);display:inline-block}
+.gal-lb img{display:block;max-width:min(1060px,86vw);max-height:68vh;width:auto;height:auto;border-radius:2px}
+.gal-lb figcaption{font-family:"Homemade Apple",cursive;color:#173a63;font-size:1.05rem;padding:14px 8px 16px}
+.gal-lb .meta{color:#c9d6e3;font:600 .85rem Montserrat,system-ui,sans-serif;margin-top:12px;letter-spacing:.04em}
+.gal-lb .x,.gal-lb .nav{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:50%;width:52px;height:52px;font-size:1.6rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.gal-lb .x:hover,.gal-lb .nav:hover{background:rgba(255,255,255,.3)}
+.gal-lb .x{top:18px;right:18px}
+.gal-lb .nav.prev{left:18px;top:50%;margin-top:-26px}
+.gal-lb .nav.next{right:18px;top:50%;margin-top:-26px}
+.gal-lb .strip{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.gal-lb .strip button{border:2px solid transparent;padding:0;border-radius:4px;overflow:hidden;cursor:pointer;opacity:.55;background:none;transition:opacity .2s,border-color .2s}
+.gal-lb .strip button[aria-current="true"]{opacity:1;border-color:#f3b33d}
+.gal-lb .strip img{width:58px;height:42px;object-fit:cover;max-height:none;max-width:none;border-radius:0}
+
+.gal-share{text-align:center;padding:28px 0 36px}
+.gal-share h2{margin:0 0 6px}
+
+@media (max-width:700px){
+  .gal-stage{height:400px}
+  .gal-print{width:200px;padding:10px 10px 0}
+  .gal-print img{width:180px;height:180px}
+  .gal-lb .nav{width:44px;height:44px}
+  .gal-lb .nav.prev{left:6px}.gal-lb .nav.next{right:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  .gal-hang{animation:none;rotate:var(--tilt,-3deg)}
+  .gal-lb.open .flash,.gal-lb figure{animation:none}
+}
