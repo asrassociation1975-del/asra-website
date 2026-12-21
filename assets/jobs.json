@@ -1,5 +1,5 @@
 {
-"checked": "2026-12-09",
+"checked": "2026-12-21",
 "jobs": [
 {
 "e": "Aflac",
@@ -52,10 +52,10 @@
 },
 {
 "e": "Allianz Partners",
-"t": "Inside Sales Associate (travel insurance)",
+"t": "Regional Head of Operations, Travel, Americas",
 "l": "Richmond, VA",
 "c": "Travel",
-"u": "https://internal-careers.allianz.com/job/Richmond-Inside-Sales-Associate-VA-23233/1457042733/"
+"u": "https://internal-careers.allianz.com/job/Richmond-Regional-Head-of-Operations%2C-Travel-Americas-VA-23233/1465028533/"
 },
 {
 "e": "Allianz Partners",
@@ -63,13 +63,6 @@
 "l": "Richmond, VA",
 "c": "Travel",
 "u": "https://internal-careers.allianz.com/job/Richmond-Regional-Head-of-Sales%2C-Travel-Partnerships%2C-North-America-VA-23233/1458612533/"
-},
-{
-"e": "Allianz Partners",
-"t": "Regional Head of Travel Operations, North America",
-"l": "Richmond, VA",
-"c": "Travel",
-"u": "https://internal-careers.allianz.com/job/Richmond-Regional-Head-of-Travel-Operations-North-America-VA-23233/1460540433/"
 },
 {
 "e": "Allied National",
@@ -184,13 +177,6 @@
 "u": "https://battleface.bamboohr.com/jobs/view.php?id=225"
 },
 {
-"e": "battleface",
-"t": "Travel Assistance & Concierge Coordinator",
-"l": "Remote",
-"c": "Travel",
-"u": "https://battleface.bamboohr.com/jobs/view.php?id=237"
-},
-{
 "e": "Berkley Accident and Health",
 "t": "Claims Correspondence Analyst",
 "l": "Marlborough, MA",
@@ -224,13 +210,6 @@
 "l": "Hamilton Square, NJ",
 "c": "Stop loss",
 "u": "https://careers-berkley.icims.com/jobs/13805/job"
-},
-{
-"e": "Berkley Accident and Health",
-"t": "Stop Loss Claims Auditor",
-"l": "Hamilton Square, NJ",
-"c": "Stop loss",
-"u": "https://careers-berkley.icims.com/jobs/14128/job"
 },
 {
 "e": "Berkley Accident and Health",
@@ -318,13 +297,6 @@
 },
 {
 "e": "Crum & Forster",
-"t": "Claims Program Manager, A&H Specialty",
-"l": "Remote",
-"c": "A&H",
-"u": "https://careers-cfins.icims.com/jobs/5195/job"
-},
-{
-"e": "Crum & Forster",
 "t": "Director, Claims Program Management, Occupational Risk",
 "l": "Remote",
 "c": "Occupational accident",
@@ -392,13 +364,6 @@
 "l": "Multiple cities",
 "c": "Pet",
 "u": "https://job-boards.greenhouse.io/fetch"
-},
-{
-"e": "Fetch Pet Insurance",
-"t": "Regional Shelter Sales Manager, Central Region",
-"l": "Remote",
-"c": "Pet",
-"u": "https://job-boards.greenhouse.io/fetch/jobs/4398476009"
 },
 {
 "e": "Fetch Pet Insurance",
@@ -521,13 +486,6 @@
 },
 {
 "e": "International SOS",
-"t": "Carrier Claims Liaison",
-"l": "Trevose, PA",
-"c": "Assistance and cost containment",
-"u": "https://careers.internationalsos.com/job/Trevose-Carrier-Claims-Liaison-PA-19053/1425593000/"
-},
-{
-"e": "International SOS",
 "t": "Coordinating Nurse (medical assistance)",
 "l": "Phoenix, AZ",
 "c": "Assistance and cost containment",
@@ -546,13 +504,6 @@
 "l": "Phoenix, AZ",
 "c": "Assistance and cost containment",
 "u": "https://careers.internationalsos.com/job/Phoenix-Security-Manager%2C-Aviation-&-Maritime-AZ-85016/1444733300/"
-},
-{
-"e": "Jencap",
-"t": "Senior Underwriter, Medical Stop Loss",
-"l": "Phoenix, AZ (remote)",
-"c": "Stop loss",
-"u": "https://job-boards.greenhouse.io/jencapinc/jobs/5186894007"
 },
 {
 "e": "Jencap",
@@ -640,6 +591,13 @@
 },
 {
 "e": "Symetra",
+"t": "2027 Stop Loss Underwriting Internship",
+"l": "Remote",
+"c": "Stop loss",
+"u": "https://symetra.eightfold.ai/careers/job/446721342227"
+},
+{
+"e": "Symetra",
 "t": "AVP & Actuary, Stop Loss Captives",
 "l": "Remote",
 "c": "Stop loss",
@@ -679,6 +637,13 @@
 "l": "Remote",
 "c": "Stop loss",
 "u": "https://symetra.eightfold.ai/careers/job/446721346757"
+},
+{
+"e": "Symetra",
+"t": "Senior Unit Manager, Supplemental Health Underwriting",
+"l": "Remote",
+"c": "Supplemental health",
+"u": "https://symetra.eightfold.ai/careers/job/446722223339"
 },
 {
 "e": "Symetra",
@@ -728,6 +693,13 @@
 "l": "Chicago, Detroit or Minneapolis",
 "c": "Pet",
 "u": "https://jobs.smartrecruiters.com/Trupanion1/744000159963279"
+},
+{
+"e": "Trupanion",
+"t": "Senior Actuarial Manager",
+"l": "Seattle, WA (hybrid)",
+"c": "Pet",
+"u": "https://jobs.smartrecruiters.com/Trupanion1/744000167759059-senior-actuarial-manager"
 },
 {
 "e": "Trupanion",
